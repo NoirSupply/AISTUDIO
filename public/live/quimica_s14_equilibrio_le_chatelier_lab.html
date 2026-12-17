@@ -5,278 +5,451 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>UNI • Química S14 — Equilibrio Químico y Principio de Le Chatelier</title>
   <link rel="stylesheet" href="./vendor/katex/katex.min.css" />
-  <link rel="stylesheet" href="lab-core.css?v=8" />
+  <link rel="stylesheet" href="lab-core.css?v=10" />
 </head>
 <body>
-  <div class="wrap lab2d-wrap">
+  <div class="wrap">
+    <!-- Barra superior de controles + estado en vivo -->
     <div class="control-row">
-      <div class="btn-group" role="group" aria-label="Control de catalizador">
+      <div class="btn-group" role="group" aria-label="Control del reactor Haber-Bosch">
         <button type="button" class="step-btn" id="btn-cat" aria-pressed="false">Catalizador (<span class="tex" data-tex="E_a">Eₐ</span>): OFF</button>
+        <button type="button" class="step-btn" id="btn-slow" aria-pressed="false">Cámara lenta</button>
       </div>
-      <div class="btn-group lab2d-reset-wrap">
+      <div class="btn-group">
         <button type="button" class="step-btn" id="btn-reset">Reiniciar</button>
+      </div>
+      <div class="cockpit-meta" aria-live="polite">
+        <span class="meta-state" id="regime-txt">Equilibrio dinámico</span>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span class="meta-read" id="step-note">Qc/Kc = 1,00 · P = 82,1 atm · Kc = 1,00</span>
       </div>
     </div>
 
-    <div class="lab2d-layout">
-      <div class="lab2d-stage-col">
-        <section class="lab2d-canvas-card" aria-label="Reactor reversible Haber-Bosch con pistón móvil">
-          <div class="lab2d-canvas-head">
-            <span class="lab2d-canvas-title">Reactor: <span class="tex" data-tex="\text{N}_2 + 3\text{H}_2 \rightleftharpoons 2\text{NH}_3 + \text{calor}">N₂ + 3H₂ ⇌ 2NH₃ + calor</span></span>
-            <span class="lab2d-legend">
+    <!-- Franja horizontal de 5 sliders directos -->
+    <div class="sliders-wrap">
+      <div class="sliders">
+        <div class="slider-box" style="--c:#60a5fa">
+          <div class="slider-top">
+            <span>Moles <span class="tex" data-tex="\text{N}_2">N₂</span></span>
+            <span class="val tabnum" id="val-n2">1,00 mol</span>
+          </div>
+          <input id="sl-n2" type="range" min="0.1" max="6" step="0.02" value="1" aria-label="Moles de nitrógeno" />
+        </div>
+
+        <div class="slider-box" style="--c:#38bdf8">
+          <div class="slider-top">
+            <span>Moles <span class="tex" data-tex="\text{H}_2">H₂</span></span>
+            <span class="val tabnum" id="val-h2">2,00 mol</span>
+          </div>
+          <input id="sl-h2" type="range" min="0.1" max="6" step="0.02" value="2" aria-label="Moles de hidrógeno" />
+        </div>
+
+        <div class="slider-box" style="--c:#34d399">
+          <div class="slider-top">
+            <span>Moles <span class="tex" data-tex="\text{NH}_3">NH₃</span></span>
+            <span class="val tabnum" id="val-nh3">1,41 mol</span>
+          </div>
+          <input id="sl-nh3" type="range" min="0.1" max="6" step="0.02" value="1.41" aria-label="Moles de amoníaco" />
+        </div>
+
+        <div class="slider-box" style="--c:#a78bfa">
+          <div class="slider-top">
+            <span>Volumen (<span class="tex" data-tex="V">V</span>)</span>
+            <span class="val tabnum" id="val-v">2,0 L</span>
+          </div>
+          <input id="sl-v" type="range" min="1" max="4" step="0.1" value="2" aria-label="Volumen del reactor en litros" />
+        </div>
+
+        <div class="slider-box" style="--c:#f59e0b">
+          <div class="slider-top">
+            <span>Temperatura (<span class="tex" data-tex="T">T</span>)</span>
+            <span class="val tabnum" id="val-t">500 K</span>
+          </div>
+          <input id="sl-t" type="range" min="150" max="800" step="10" value="500" aria-label="Temperatura absoluta en kelvin" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Espacio de trabajo abierto en 2 columnas -->
+    <div class="workspace">
+      <div class="stage-col">
+        <section class="panel panel-reactor" aria-label="Reactor presurizado Haber-Bosch con manómetro, pistón hidráulico, chaqueta térmica y catalizador">
+          <div class="panel-head">
+            <span class="panel-title">Reactor Haber-Bosch · <span class="tex" data-tex="\text{N}_2 + 3\text{H}_2 \rightleftharpoons 2\text{NH}_3 + \text{calor}">N₂ + 3H₂ ⇌ 2NH₃ + calor</span></span>
+            <span class="legend">
               <span class="lab2d-leg-item"><i class="lab2d-leg-dot" style="--c:#60a5fa"></i><span><span class="tex" data-tex="\text{N}_2">N₂</span></span></span>
               <span class="lab2d-leg-item"><i class="lab2d-leg-dot" style="--c:#38bdf8"></i><span><span class="tex" data-tex="\text{H}_2">H₂</span></span></span>
               <span class="lab2d-leg-item"><i class="lab2d-leg-dot" style="--c:#34d399"></i><span><span class="tex" data-tex="\text{NH}_3">NH₃</span></span></span>
             </span>
           </div>
-          <div class="lab2d-svg-box">
-            <svg id="svg-reactor" viewBox="0 0 640 384" role="img" aria-label="Simulador cinético molecular con pistón móvil para el equilibrio Haber-Bosch">
-              <defs>
-                <radialGradient id="rx-bg" cx="46%" cy="52%" r="70%">
-                  <stop offset="0%" stop-color="#0d0e15" />
-                  <stop offset="68%" stop-color="#06060a" />
-                  <stop offset="100%" stop-color="#040406" />
-                </radialGradient>
-                <linearGradient id="piston-metal" x1="0" y1="0" x2="1" y2="0">
-                  <stop offset="0%" stop-color="#27272a" />
-                  <stop offset="45%" stop-color="#52525b" />
-                  <stop offset="100%" stop-color="#1f1f24" />
-                </linearGradient>
-                <radialGradient id="atom-n" cx="34%" cy="30%" r="68%">
-                  <stop offset="0%" stop-color="#bfdbfe" />
-                  <stop offset="52%" stop-color="#3b82f6" />
-                  <stop offset="100%" stop-color="#1d4ed8" />
-                </radialGradient>
-                <radialGradient id="atom-h" cx="35%" cy="30%" r="68%">
-                  <stop offset="0%" stop-color="#e0f2fe" />
-                  <stop offset="55%" stop-color="#38bdf8" />
-                  <stop offset="100%" stop-color="#0284c7" />
-                </radialGradient>
-                <radialGradient id="atom-nh3" cx="34%" cy="30%" r="68%">
-                  <stop offset="0%" stop-color="#a7f3d0" />
-                  <stop offset="55%" stop-color="#10b981" />
-                  <stop offset="100%" stop-color="#047857" />
-                </radialGradient>
-                <clipPath id="chamber-clip">
-                  <rect id="clip-rect" x="34" y="34" width="380" height="304" rx="6" />
-                </clipPath>
-              </defs>
 
-              <rect x="16" y="14" width="608" height="356" rx="8" fill="url(#rx-bg)" stroke="rgba(255,255,255,0.06)" stroke-width="1" />
+          <svg id="svg-reactor" viewBox="0 0 700 404" role="img" aria-label="Simulador cinético molecular de reactor Haber-Bosch con manómetro digital, controlador térmico, pistón hidráulico y malla catalítica">
+            <defs>
+              <pattern id="stage-grid" width="28" height="28" patternUnits="userSpaceOnUse">
+                <path d="M 28 0 L 0 0 0 28" fill="none" stroke="rgba(255,255,255,0.028)" stroke-width="0.75" />
+              </pattern>
+              <radialGradient id="stage-glow" cx="44%" cy="54%" r="60%">
+                <stop offset="0%" stop-color="#172033" stop-opacity="0.46" />
+                <stop offset="65%" stop-color="#0b0f19" stop-opacity="0.16" />
+                <stop offset="100%" stop-color="#07090f" stop-opacity="0" />
+              </radialGradient>
 
-              <!-- Cilindro del reactor (x: 34..562, y: 34..338) -->
-              <rect x="32" y="32" width="532" height="308" rx="7" fill="#050508" stroke="rgba(255,255,255,0.16)" stroke-width="1.6" />
-              <rect id="chamber-tint" x="34" y="34" width="380" height="304" rx="5" fill="#f59e0b" fill-opacity="0.04" />
+              <!-- Aleación anodizada mate del reactor y pistón -->
+              <linearGradient id="vessel-steel" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#475569" />
+                <stop offset="30%" stop-color="#334155" />
+                <stop offset="72%" stop-color="#1e293b" />
+                <stop offset="100%" stop-color="#0f172a" />
+              </linearGradient>
+              <linearGradient id="piston-metal" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#1e293b" />
+                <stop offset="35%" stop-color="#475569" />
+                <stop offset="68%" stop-color="#334155" />
+                <stop offset="100%" stop-color="#0f172a" />
+              </linearGradient>
+              <linearGradient id="rod-chrome" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#334155" />
+                <stop offset="38%" stop-color="#64748b" />
+                <stop offset="70%" stop-color="#334155" />
+                <stop offset="100%" stop-color="#1e293b" />
+              </linearGradient>
 
-              <!-- Marcas de escala de volumen (1,0 a 4,0 L) -->
-              <g id="vol-ticks">
-                <line x1="166" y1="340" x2="166" y2="348" stroke="#71717a" stroke-width="1.2" />
-                <text x="166" y="362" class="svg-tick" text-anchor="middle">1,0 L</text>
-                <line x1="298" y1="340" x2="298" y2="348" stroke="#71717a" stroke-width="1.2" />
-                <text x="298" y="362" class="svg-tick" text-anchor="middle">2,0 L</text>
-                <line x1="430" y1="340" x2="430" y2="348" stroke="#71717a" stroke-width="1.2" />
-                <text x="430" y="362" class="svg-tick" text-anchor="middle">3,0 L</text>
-                <line x1="562" y1="340" x2="562" y2="348" stroke="#71717a" stroke-width="1.2" />
-                <text x="562" y="362" class="svg-tick" text-anchor="middle">4,0 L</text>
+              <!-- Reflejo sutil de mirilla de borosilicato -->
+              <linearGradient id="sight-glass" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.06" />
+                <stop offset="14%" stop-color="#ffffff" stop-opacity="0.01" />
+                <stop offset="88%" stop-color="#ffffff" stop-opacity="0.005" />
+                <stop offset="100%" stop-color="#ffffff" stop-opacity="0.045" />
+              </linearGradient>
+
+              <!-- Átomos 3D -->
+              <radialGradient id="atom-n" cx="34%" cy="30%" r="68%">
+                <stop offset="0%" stop-color="#bfdbfe" />
+                <stop offset="52%" stop-color="#3b82f6" />
+                <stop offset="100%" stop-color="#1d4ed8" />
+              </radialGradient>
+              <radialGradient id="atom-h" cx="35%" cy="30%" r="68%">
+                <stop offset="0%" stop-color="#e0f2fe" />
+                <stop offset="55%" stop-color="#38bdf8" />
+                <stop offset="100%" stop-color="#0284c7" />
+              </radialGradient>
+              <radialGradient id="atom-nh3" cx="34%" cy="30%" r="68%">
+                <stop offset="0%" stop-color="#a7f3d0" />
+                <stop offset="55%" stop-color="#10b981" />
+                <stop offset="100%" stop-color="#047857" />
+              </radialGradient>
+
+              <clipPath id="chamber-clip">
+                <rect id="clip-rect" x="54" y="108" width="244" height="206" rx="5" />
+              </clipPath>
+              <clipPath id="stage-clip">
+                <rect x="0" y="0" width="700" height="404" />
+              </clipPath>
+            </defs>
+
+            <rect width="700" height="404" fill="#07090f" />
+            <rect width="700" height="404" fill="url(#stage-grid)" />
+            <rect width="700" height="404" fill="url(#stage-glow)" />
+
+            <g clip-path="url(#stage-clip)">
+              <!-- INSTRUMENTACIÓN SUPERIOR DEL REACTOR -->
+              <!-- Tubo conector del manómetro -->
+              <rect x="114" y="78" width="10" height="22" fill="url(#piston-metal)" stroke="rgba(255,255,255,0.12)" stroke-width="0.9" />
+
+              <!-- Manómetro flat-precision (arco radial + lectura digital amplia) -->
+              <g id="pressure-gauge">
+                <rect x="30" y="14" width="180" height="64" rx="10" fill="#0d111a" stroke="rgba(255,255,255,0.11)" stroke-width="1" />
+                <rect id="gauge-accent" x="30" y="14" width="180" height="2" rx="1" fill="#38bdf8" opacity="0.88" />
+
+                <!-- Arco radial 0..320 atm (cx=63, cy=54, r=19) -->
+                <path d="M 44 54 A 19 19 0 0 1 82 54" fill="none" stroke="rgba(255,255,255,0.10)" stroke-width="3" stroke-linecap="round" />
+                <path id="gauge-arc" d="M 44 54 A 19 19 0 0 1 51 39" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" />
+                <circle id="gauge-dot" cx="51" cy="39" r="3" fill="#e0f2fe" stroke="#38bdf8" stroke-width="1.3" />
+                <text x="63" y="57" text-anchor="middle" font-size="9.6" fill="#94a3b8" class="svg-tick">atm</text>
+                <text x="44" y="69" text-anchor="middle" font-size="9.6" fill="#64748b" class="svg-tick">0</text>
+                <text x="82" y="69" text-anchor="middle" font-size="9.6" fill="#64748b" class="svg-tick">320</text>
+
+                <line x1="96" y1="24" x2="96" y2="70" stroke="rgba(255,255,255,0.08)" stroke-width="1" />
+
+                <!-- Zona digital sin caja interior -->
+                <text x="153" y="33" text-anchor="middle" font-size="9.6" fill="#64748b" letter-spacing="0.08em" class="svg-tick">PRESIÓN</text>
+                <text id="gauge-read" x="153" y="57" text-anchor="middle" font-size="13.5" fill="#f1f5f9" class="svg-num">82,1 atm</text>
               </g>
 
-              <!-- Capa molecular recortada a la cámara activa -->
+              <!-- Controlador digital flat-precision (T, V, Kc, desplazamiento) -->
+              <g id="controller-unit">
+                <rect x="224" y="14" width="448" height="64" rx="10" fill="#0d111a" stroke="rgba(255,255,255,0.11)" stroke-width="1" />
+                <rect id="ctrl-accent" x="224" y="14" width="448" height="2" rx="1" fill="#34d399" opacity="0.88" />
+                <text x="240" y="33" font-size="9.6" fill="#64748b" letter-spacing="0.08em" class="svg-tick">CONTROLADOR · HABER-BOSCH</text>
+                <text x="656" y="33" text-anchor="end" font-size="9.6" fill="#64748b" letter-spacing="0.08em" class="svg-tick">ESTADO</text>
+                <text id="hud-reactor" x="240" y="57" font-size="12.2" fill="#e2e8f0" class="svg-num">V = 2,0 L · T = 500 K · Kc = 1,00</text>
+                <text id="hud-shift" x="656" y="57" text-anchor="end" font-size="11.8" fill="#34d399" class="svg-lbl">Equilibrio (Qc = Kc)</text>
+              </g>
+
+              <!-- CUERPO DEL REACTOR PRESURIZADO (x = 54..542 -> 488 px = 4,0 L; pistón 542..564 despejado de tapa x=570) -->
+              <!-- Brida izquierda atornillada -->
+              <rect x="30" y="96" width="22" height="230" rx="5" fill="url(#vessel-steel)" stroke="rgba(255,255,255,0.15)" stroke-width="1" />
+              <circle cx="41" cy="112" r="2.8" fill="#0b0f18" stroke="#64748b" stroke-width="1" />
+              <circle cx="41" cy="211" r="2.8" fill="#0b0f18" stroke="#64748b" stroke-width="1" />
+              <circle cx="41" cy="310" r="2.8" fill="#0b0f18" stroke="#64748b" stroke-width="1" />
+
+              <!-- Carcasa cilíndrica del reactor -->
+              <rect x="52" y="100" width="522" height="222" rx="7" fill="#06080e" stroke="rgba(255,255,255,0.15)" stroke-width="1.5" />
+              <rect x="52" y="98" width="522" height="8" rx="2" fill="url(#vessel-steel)" />
+              <rect x="52" y="316" width="522" height="8" rx="2" fill="url(#vessel-steel)" />
+              <!-- Tapa derecha guía del vástago -->
+              <rect x="570" y="96" width="16" height="230" rx="4" fill="url(#vessel-steel)" stroke="rgba(255,255,255,0.14)" stroke-width="1" />
+
+              <!-- Tinte térmico dentro de la cámara activa -->
+              <rect id="chamber-tint" x="54" y="108" width="244" height="206" rx="4" fill="#f59e0b" fill-opacity="0.05" />
+
+              <!-- Capa molecular + lecho catalítico recortados a la cámara activa -->
               <g clip-path="url(#chamber-clip)">
+                <!-- Malla catalítica de Fe/Pt (siempre contenida dentro de V = 1,0 L -> 122 px) -->
+                <g id="catalyst-bed" opacity="0.12">
+                  <rect x="56" y="298" width="484" height="14" rx="3" fill="#10b981" fill-opacity="0.22" stroke="#34d399" stroke-width="1" stroke-dasharray="4 3" />
+                  <text x="64" y="308.5" font-size="10.1" fill="#6ee7b7" class="svg-tick">Catalizador Fe/Pt</text>
+                </g>
                 <g id="flash-layer"></g>
                 <g id="mol-layer"></g>
               </g>
 
-              <!-- Pistón metálico móvil y vástago -->
+              <!-- Reflejo de vidrio de la mirilla -->
+              <rect x="54" y="108" width="510" height="206" rx="4" fill="url(#sight-glass)" pointer-events="none" />
+
+              <!-- Pistón hidráulico metálico + doble sello O-ring + vástago -->
               <g id="piston-group">
-                <rect id="piston-rod" x="430" y="176" width="180" height="20" rx="4" fill="url(#piston-metal)" stroke="rgba(255,255,255,0.14)" stroke-width="1" />
-                <rect id="piston-head" x="414" y="34" width="18" height="304" rx="4" fill="url(#piston-metal)" stroke="rgba(255,255,255,0.28)" stroke-width="1.2" />
-                <line id="piston-seal-1" x1="417" y1="42" x2="417" y2="330" stroke="#60a5fa" stroke-width="1.4" opacity="0.45" />
+                <rect id="piston-rod" x="318" y="201" width="354" height="20" rx="4" fill="url(#rod-chrome)" stroke="rgba(255,255,255,0.12)" stroke-width="0.9" />
+                <rect id="piston-head" x="298" y="108" width="22" height="206" rx="4" fill="url(#piston-metal)" stroke="rgba(255,255,255,0.22)" stroke-width="1" />
+                <line id="piston-seal-1" x1="302" y1="114" x2="302" y2="308" stroke="#38bdf8" stroke-width="1.6" opacity="0.72" />
+                <line id="piston-seal-2" x1="316" y1="114" x2="316" y2="308" stroke="#38bdf8" stroke-width="1.2" opacity="0.42" />
               </g>
 
-              <!-- Lectura sutil en esquina del reactor -->
-              <text id="hud-reactor" x="46" y="54" font-size="11.5" fill="#d4d4d8" class="svg-num">V = 2,0 L · T = 500 K · P = 82,1 atm</text>
-              <text id="hud-shift" x="46" y="72" font-size="11.5" fill="#34d399" class="svg-lbl">Equilibrio dinámico (directa = inversa)</text>
-            </svg>
-          </div>
+              <!-- CHAQUETA TÉRMICA INFERIOR (serpentines que cambian de azul frío a naranja según T) -->
+              <g id="thermal-jacket">
+                <rect x="64" y="328" width="496" height="22" rx="6" fill="#0d111a" stroke="rgba(255,255,255,0.10)" stroke-width="1" />
+                <g id="jacket-coils">
+                  <rect x="82" y="334" width="44" height="10" rx="4" fill="#f59e0b" fill-opacity="0.45" stroke="#fbbf24" stroke-width="0.9" />
+                  <rect x="140" y="334" width="44" height="10" rx="4" fill="#f59e0b" fill-opacity="0.45" stroke="#fbbf24" stroke-width="0.9" />
+                  <rect x="198" y="334" width="44" height="10" rx="4" fill="#f59e0b" fill-opacity="0.45" stroke="#fbbf24" stroke-width="0.9" />
+                  <rect x="256" y="334" width="44" height="10" rx="4" fill="#f59e0b" fill-opacity="0.45" stroke="#fbbf24" stroke-width="0.9" />
+                  <rect x="314" y="334" width="44" height="10" rx="4" fill="#f59e0b" fill-opacity="0.45" stroke="#fbbf24" stroke-width="0.9" />
+                  <rect x="372" y="334" width="44" height="10" rx="4" fill="#f59e0b" fill-opacity="0.45" stroke="#fbbf24" stroke-width="0.9" />
+                  <rect x="430" y="334" width="44" height="10" rx="4" fill="#f59e0b" fill-opacity="0.45" stroke="#fbbf24" stroke-width="0.9" />
+                  <rect x="488" y="334" width="44" height="10" rx="4" fill="#f59e0b" fill-opacity="0.45" stroke="#fbbf24" stroke-width="0.9" />
+                </g>
+              </g>
+
+              <!-- Marcas de escala de volumen (1,0 a 4,0 L alineadas a x = 54 + 122·V) -->
+              <g id="vol-ticks">
+                <line x1="176" y1="358" x2="176" y2="365" stroke="#64748b" stroke-width="1" />
+                <text x="176" y="378" class="svg-tick" text-anchor="middle">1,0 L</text>
+                <line x1="298" y1="358" x2="298" y2="365" stroke="#64748b" stroke-width="1" />
+                <text x="298" y="378" class="svg-tick" text-anchor="middle">2,0 L</text>
+                <line x1="420" y1="358" x2="420" y2="365" stroke="#64748b" stroke-width="1" />
+                <text x="420" y="378" class="svg-tick" text-anchor="middle">3,0 L</text>
+                <line x1="542" y1="358" x2="542" y2="365" stroke="#64748b" stroke-width="1" />
+                <text x="542" y="378" class="svg-tick" text-anchor="middle">4,0 L</text>
+                <text id="jacket-lbl" x="672" y="378" text-anchor="end" font-size="10.8" fill="#fbbf24" class="svg-tick">Térmica · 500 K</text>
+              </g>
+            </g>
+          </svg>
         </section>
 
-        <p class="lab2d-note" id="caption">
-          Altera moles, volumen o temperatura: el sistema ajusta <span class="tex" data-tex="Q_c">Q_c</span> hasta igualar <span class="tex" data-tex="K_c(T)">K_c(T)</span> según el principio de Le Chatelier.
-        </p>
+        <div class="caption-bar" id="caption">
+          <strong>Equilibrio alcanzado (<span class="tex" data-tex="Q_c = K_c">Qc = Kc</span>):</strong> las velocidades directa e inversa se igualan; las concentraciones permanecen constantes aunque las colisiones continúan.
+        </div>
       </div>
 
-      <aside class="lab2d-deck" aria-label="Panel de control, velocidades y entalpía">
-        <div class="lab2d-deck-tabs" role="tablist">
-          <button type="button" class="lab2d-tab-btn active" role="tab" data-pane="ctrl" aria-selected="true">Controles</button>
-          <button type="button" class="lab2d-tab-btn" role="tab" data-pane="graphs" aria-selected="false">Gráficas</button>
-        </div>
-
-        <div class="lab2d-deck-pane" data-pane="ctrl" role="tabpanel">
-          <div class="lab2d-stats">
-            <div class="lab2d-stat">
-              <span class="lab2d-stat-label">Cociente <span class="tex" data-tex="Q_c / K_c">Q_c / K_c</span></span>
-              <span class="lab2d-stat-val" id="stat-qkc" style="color:#34d399">1,00</span>
-              <span class="lab2d-stat-sub is-ok" id="stat-dir">En equilibrio</span>
-            </div>
-            <div class="lab2d-stat">
-              <span class="lab2d-stat-label">Presión total <span class="tex" data-tex="P">P</span></span>
-              <span class="lab2d-stat-val" id="stat-p">82,1 atm</span>
-              <span class="lab2d-stat-sub" id="stat-kc">Kc = 1,00</span>
-            </div>
+      <!-- Columna derecha: Inspector editorial unificado -->
+      <div class="charts-col">
+        <section class="panel inspector-panel" aria-label="Panel de magnitudes de equilibrio, velocidades, perfil de entalpía y leyes">
+          <div class="inspector-tabs" role="tablist">
+            <button type="button" class="inspector-tab active" role="tab" data-insp="metrics" aria-selected="true">Magnitudes</button>
+            <button type="button" class="inspector-tab" role="tab" data-insp="charts" aria-selected="false">Gráficas y leyes</button>
           </div>
 
-          <div class="lab2d-section">
-            <span class="lab2d-section-title">Concentraciones molares</span>
-            <div class="lab2d-eq-list">
-              <div class="lab2d-eq-row">
-                <span class="lab2d-eq-left">
+          <!-- Pestaña 1: Magnitudes -->
+          <div class="inspector-pane" data-insp-pane="metrics" role="tabpanel">
+            <div class="kpi-grid">
+              <div class="kpi-card">
+                <span class="kpi-lbl">Cociente <span class="tex" data-tex="Q_c / K_c">Qc / Kc</span></span>
+                <span class="kpi-val" id="stat-qkc" style="color:#34d399">1,00</span>
+                <span class="kpi-sub is-ok" id="stat-dir">Equilibrio dinámico</span>
+              </div>
+              <div class="kpi-card">
+                <span class="kpi-lbl">Presión total (<span class="tex" data-tex="P">P</span>)</span>
+                <span class="kpi-val" id="stat-p" style="color:#e4e4e7">82,1 atm</span>
+                <span class="kpi-sub is-blue" id="stat-kc">Kc = 1,00</span>
+              </div>
+            </div>
+
+            <div class="eq-list">
+              <div class="eq-row">
+                <span class="eq-left">
                   <i class="lab2d-leg-dot" style="--c:#60a5fa"></i>
-                  <span class="lab2d-eq-math" id="eq-n2">[N₂] = 0,50 M</span>
+                  <span id="eq-n2">[N₂] = 0,50 M</span>
                 </span>
-                <span class="lab2d-eq-tag" id="tag-n2">1,00 mol</span>
+                <span class="eq-tag" id="tag-n2">1,00 mol</span>
               </div>
-              <div class="lab2d-eq-row">
-                <span class="lab2d-eq-left">
+              <div class="eq-row">
+                <span class="eq-left">
                   <i class="lab2d-leg-dot" style="--c:#38bdf8"></i>
-                  <span class="lab2d-eq-math" id="eq-h2">[H₂] = 1,00 M</span>
+                  <span id="eq-h2">[H₂] = 1,00 M</span>
                 </span>
-                <span class="lab2d-eq-tag" id="tag-h2">2,00 mol</span>
+                <span class="eq-tag" id="tag-h2">2,00 mol</span>
               </div>
-              <div class="lab2d-eq-row">
-                <span class="lab2d-eq-left">
+              <div class="eq-row">
+                <span class="eq-left">
                   <i class="lab2d-leg-dot" style="--c:#34d399"></i>
-                  <span class="lab2d-eq-math" id="eq-nh3">[NH₃] = 0,71 M</span>
+                  <span id="eq-nh3">[NH₃] = 0,71 M</span>
                 </span>
-                <span class="lab2d-eq-tag" id="tag-nh3">1,41 mol</span>
+                <span class="eq-tag" id="tag-nh3">1,41 mol</span>
               </div>
+            </div>
+
+            <div class="metrics-list">
+              <div class="metric-row">
+                <div class="metric-top">
+                  <span class="metric-name">Fracción molar <span class="tex" data-tex="\text{N}_2">N₂</span></span>
+                  <span class="metric-val" id="m-n2-pct" style="color:#60a5fa">22,7 %</span>
+                </div>
+                <div class="metric-track"><div class="metric-fill" id="bar-n2" style="width:23%; background:#60a5fa"></div></div>
+              </div>
+              <div class="metric-row">
+                <div class="metric-top">
+                  <span class="metric-name">Fracción molar <span class="tex" data-tex="\text{H}_2">H₂</span></span>
+                  <span class="metric-val" id="m-h2-pct" style="color:#38bdf8">45,3 %</span>
+                </div>
+                <div class="metric-track"><div class="metric-fill" id="bar-h2" style="width:45%; background:#38bdf8"></div></div>
+              </div>
+              <div class="metric-row">
+                <div class="metric-top">
+                  <span class="metric-name">Rendimiento <span class="tex" data-tex="\text{NH}_3">NH₃</span></span>
+                  <span class="metric-val" id="m-nh3-pct" style="color:#34d399">32,0 %</span>
+                </div>
+                <div class="metric-track"><div class="metric-fill" id="bar-nh3" style="width:32%; background:#34d399"></div></div>
+              </div>
+            </div>
+
+            <div class="status-banner" id="status-box">
+              <span class="tex" data-tex="Q_c = 1{,}00 \quad\cdot\quad K_c(500\text{ K}) = 1{,}00">Qc = 1,00 · Kc = 1,00</span>
             </div>
           </div>
 
-          <div class="lab2d-section">
-            <span class="lab2d-section-title">Perturbaciones (autoajuste en vivo)</span>
-            <div class="lab2d-sliders">
-              <div class="lab2d-slider-row" style="--c:#60a5fa">
-                <div class="lab2d-slider-top">
-                  <span>Moles <span class="tex" data-tex="\text{N}_2">N₂</span></span>
-                  <span class="lab2d-slider-val" id="val-n2">1,00 mol</span>
-                </div>
-                <input id="sl-n2" type="range" min="0.1" max="6" step="0.02" value="1" aria-label="Moles de nitrógeno" />
+          <!-- Pestaña 2: Velocidades + Perfil de entalpía + Leyes -->
+          <div class="inspector-pane" data-insp-pane="charts" role="tabpanel" hidden>
+            <div class="inspector-chart-wrap">
+              <div class="inspector-chart-head">
+                <span class="inspector-chart-title">Velocidades directa (<span class="tex" data-tex="v_d">v dir</span>) e inversa (<span class="tex" data-tex="v_i">v inv</span>)</span>
+                <span class="legend">
+                  <span class="lab2d-leg-item"><i class="lab2d-leg-line" style="background:#60a5fa"></i><span><span class="tex" data-tex="v_d">v dir</span></span></span>
+                  <span class="lab2d-leg-item"><i class="lab2d-leg-line dashed" style="--c:#f59e0b"></i><span><span class="tex" data-tex="v_i">v inv</span></span></span>
+                </span>
               </div>
-
-              <div class="lab2d-slider-row" style="--c:#38bdf8">
-                <div class="lab2d-slider-top">
-                  <span>Moles <span class="tex" data-tex="\text{H}_2">H₂</span></span>
-                  <span class="lab2d-slider-val" id="val-h2">2,00 mol</span>
-                </div>
-                <input id="sl-h2" type="range" min="0.1" max="6" step="0.02" value="2" aria-label="Moles de hidrógeno" />
-              </div>
-
-              <div class="lab2d-slider-row" style="--c:#34d399">
-                <div class="lab2d-slider-top">
-                  <span>Moles <span class="tex" data-tex="\text{NH}_3">NH₃</span></span>
-                  <span class="lab2d-slider-val" id="val-nh3">1,41 mol</span>
-                </div>
-                <input id="sl-nh3" type="range" min="0.1" max="6" step="0.02" value="1.41" aria-label="Moles de amoníaco" />
-              </div>
-
-              <div class="lab2d-slider-row" style="--c:#a78bfa">
-                <div class="lab2d-slider-top">
-                  <span>Volumen <span class="tex" data-tex="V">V</span></span>
-                  <span class="lab2d-slider-val" id="val-v">2,0 L</span>
-                </div>
-                <input id="sl-v" type="range" min="1" max="4" step="0.1" value="2" aria-label="Volumen del reactor en litros" />
-              </div>
-
-              <div class="lab2d-slider-row" style="--c:#f59e0b">
-                <div class="lab2d-slider-top">
-                  <span>Temperatura <span class="tex" data-tex="T">T</span></span>
-                  <span class="lab2d-slider-val" id="val-t">500 K</span>
-                </div>
-                <input id="sl-t" type="range" min="150" max="800" step="10" value="500" aria-label="Temperatura absoluta en kelvin" />
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="lab2d-deck-pane" data-pane="graphs" role="tabpanel" hidden>
-          <div class="lab2d-section">
-            <span class="lab2d-section-title">Velocidades directa (<span class="tex" data-tex="v_d">v_d</span>) e inversa (<span class="tex" data-tex="v_i">v_i</span>)</span>
-            <div class="lab2d-mini-chart">
-              <svg id="svg-vel" viewBox="0 0 320 118" role="img" aria-label="Evolución temporal de velocidad directa e inversa">
-                <line x1="28" y1="14" x2="28" y2="96" stroke="#52525b" stroke-width="1.1" />
-                <line x1="28" y1="96" x2="308" y2="96" stroke="#52525b" stroke-width="1.1" />
-                <text x="23" y="20" class="svg-tick" text-anchor="end">v</text>
-                <text x="306" y="110" class="svg-tick" text-anchor="end">t</text>
-                <path id="vel-d-path" d="" fill="none" stroke="#60a5fa" stroke-width="2" stroke-linecap="round" />
-                <path id="vel-i-path" d="" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-dasharray="4 3" />
-                <text x="38" y="20" font-size="10.5" fill="#60a5fa" class="svg-lbl">v<tspan dy="2.5" font-size="8">d</tspan><tspan dy="-2.5"> (→)</tspan></text>
-                <text x="96" y="20" font-size="10.5" fill="#f59e0b" class="svg-lbl">v<tspan dy="2.5" font-size="8">i</tspan><tspan dy="-2.5"> (←)</tspan></text>
+              <svg id="svg-vel" viewBox="0 0 540 124" role="img" aria-label="Evolución temporal de velocidad directa e inversa hacia el equilibrio">
+                <defs>
+                  <linearGradient id="vel-d-area-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#60a5fa" stop-opacity="0.22" />
+                    <stop offset="100%" stop-color="#60a5fa" stop-opacity="0.01" />
+                  </linearGradient>
+                </defs>
+                <rect width="540" height="124" fill="#080a10" />
+                <g stroke="rgba(255,255,255,0.045)" stroke-width="1">
+                  <line x1="42" y1="36" x2="518" y2="36" />
+                  <line x1="42" y1="68" x2="518" y2="68" />
+                </g>
+                <line x1="42" y1="14" x2="42" y2="100" stroke="rgba(255,255,255,0.16)" stroke-width="1" />
+                <line x1="42" y1="100" x2="518" y2="100" stroke="rgba(255,255,255,0.16)" stroke-width="1" />
+                <text x="35" y="21" class="svg-tick" text-anchor="end">v</text>
+                <text x="518" y="114" class="svg-tick" text-anchor="end">tiempo t →</text>
+                <path id="vel-d-area" d="" fill="url(#vel-d-area-grad)" />
+                <path id="vel-d-path" d="" fill="none" stroke="#60a5fa" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+                <path id="vel-i-path" d="" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 3" />
+                <circle id="vel-d-dot" cx="44" cy="98" r="3.4" fill="#60a5fa" stroke="#080a10" stroke-width="1.2" opacity="0" />
+                <circle id="vel-i-dot" cx="44" cy="98" r="3.4" fill="#f59e0b" stroke="#080a10" stroke-width="1.2" opacity="0" />
               </svg>
             </div>
-          </div>
 
-          <div class="lab2d-section">
-            <span class="lab2d-section-title">Perfil de entalpía (<span class="tex" data-tex="\Delta H < 0">ΔH &lt; 0</span>) y catalizador</span>
-            <div class="lab2d-mini-chart">
-              <svg id="svg-profile" viewBox="0 0 320 128" role="img" aria-label="Perfil de energía de activación con y sin catalizador">
-                <line x1="28" y1="14" x2="28" y2="106" stroke="#52525b" stroke-width="1.1" />
-                <line x1="28" y1="106" x2="308" y2="106" stroke="#52525b" stroke-width="1.1" />
-                <text x="23" y="20" class="svg-tick" text-anchor="end">H</text>
-                <text x="306" y="120" class="svg-tick" text-anchor="end">avance</text>
+            <div class="inspector-chart-wrap">
+              <div class="inspector-chart-head">
+                <span class="inspector-chart-title">Perfil de entalpía (<span class="tex" data-tex="\Delta H < 0">ΔH &lt; 0</span>) y catalizador</span>
+              </div>
+              <svg id="svg-profile" viewBox="0 0 540 130" role="img" aria-label="Perfil de energía de activación con y sin catalizador para reacción exotérmica">
+                <defs>
+                  <linearGradient id="prof-area-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#94a3b8" stop-opacity="0.16" />
+                    <stop offset="100%" stop-color="#94a3b8" stop-opacity="0.01" />
+                  </linearGradient>
+                  <linearGradient id="prof-cat-area-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#34d399" stop-opacity="0.22" />
+                    <stop offset="100%" stop-color="#34d399" stop-opacity="0.01" />
+                  </linearGradient>
+                </defs>
+                <rect width="540" height="130" fill="#080a10" />
+                <g stroke="rgba(255,255,255,0.045)" stroke-width="1">
+                  <line x1="42" y1="44" x2="518" y2="44" />
+                  <line x1="42" y1="76" x2="518" y2="76" />
+                </g>
+                <line x1="42" y1="14" x2="42" y2="108" stroke="rgba(255,255,255,0.16)" stroke-width="1" />
+                <line x1="42" y1="108" x2="518" y2="108" stroke="rgba(255,255,255,0.16)" stroke-width="1" />
+                <text x="35" y="21" class="svg-tick" text-anchor="end">H</text>
+                <text x="518" y="122" class="svg-tick" text-anchor="end">avance de reacción →</text>
 
+                <!-- Sombreado bajo curva activa -->
+                <path id="prof-area" d="M 56 108 L 56 68 L 130 68 C 192 68, 224 24, 280 24 C 336 24, 368 90, 428 90 L 504 90 L 504 108 Z" fill="url(#prof-area-grad)" />
                 <!-- Curva sin catalizador -->
-                <path d="M 36 66 L 78 66 C 118 66, 134 22, 166 22 C 198 22, 214 88, 252 88 L 298 88" fill="none" stroke="#a1a1aa" stroke-width="1.8" />
+                <path d="M 56 68 L 130 68 C 192 68, 224 24, 280 24 C 336 24, 368 90, 428 90 L 504 90" fill="none" stroke="#94a3b8" stroke-width="2" />
                 <!-- Curva con catalizador -->
-                <path id="prof-cat" d="M 36 66 L 78 66 C 118 66, 134 44, 166 44 C 198 44, 214 88, 252 88 L 298 88" fill="none" stroke="#34d399" stroke-width="2" stroke-dasharray="4 3" opacity="0.32" />
+                <path id="prof-cat" d="M 56 68 L 130 68 C 192 68, 224 46, 280 46 C 336 46, 368 90, 428 90 L 504 90" fill="none" stroke="#34d399" stroke-width="2.2" stroke-dasharray="5 3" opacity="0.28" />
                 <!-- Nivel térmico T -->
-                <line id="prof-t-line" x1="28" y1="54" x2="304" y2="54" stroke="#f59e0b" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.7" />
-                <text id="prof-t-lbl" x="300" y="50" font-size="10" fill="#fbbf24" text-anchor="end" class="svg-tick">T = 500 K</text>
+                <line id="prof-t-line" x1="42" y1="56" x2="516" y2="56" stroke="#f59e0b" stroke-width="1.15" stroke-dasharray="3 3" opacity="0.72" />
+                <text id="prof-t-lbl" x="514" y="51" font-size="10.8" fill="#fbbf24" text-anchor="end" class="svg-tick">T = 500 K</text>
 
-                <text x="46" y="61" font-size="10" fill="#93c5fd" class="svg-tick">N₂+3H₂</text>
-                <text x="260" y="83" font-size="10" fill="#6ee7b7" class="svg-tick">2NH₃</text>
-                <text id="prof-ea-lbl" x="166" y="16" font-size="10" fill="#d4d4d8" text-anchor="middle" class="svg-tick">Ea sin cat.</text>
-                <circle id="prof-react-dot" cx="166" cy="54" r="4.2" fill="#60a5fa" stroke="#050508" stroke-width="1.4" />
+                <text x="64" y="61" font-size="10.8" fill="#93c5fd" class="svg-tick">N₂ + 3H₂</text>
+                <text x="434" y="102" font-size="10.8" fill="#6ee7b7" class="svg-tick">2NH₃</text>
+                <text id="prof-ea-lbl" x="280" y="17" font-size="10.8" fill="#d4d4d8" text-anchor="middle" class="svg-tick">Ea sin catalizador</text>
+                <circle id="prof-dot-halo" cx="280" cy="56" r="9.5" fill="#34d399" fill-opacity="0.18" />
+                <circle id="prof-react-dot" cx="280" cy="56" r="4.6" fill="#34d399" stroke="#080a10" stroke-width="1.5" />
               </svg>
             </div>
-          </div>
 
-          <div class="lab2d-section">
-            <span class="lab2d-section-title">Criterio de Le Chatelier</span>
-            <div class="lab2d-rule-list">
-              <div class="lab2d-rule">
-                <span class="lab2d-rule-title">Constante y cociente</span>
-                <span class="lab2d-rule-math"><span class="tex" data-tex="Q_c = \dfrac{[\text{NH}_3]^2}{[\text{N}_2][\text{H}_2]^3},\quad \text{solo } T \text{ cambia } K_c">Qc = [NH₃]² / ([N₂][H₂]³)</span></span>
+            <div class="rule-list">
+              <div class="rule-card">
+                <span class="rule-title">Constante Kc y cociente Qc</span>
+                <span class="rule-math"><span class="tex" data-tex="Q_c = \dfrac{[\text{NH}_3]^2}{[\text{N}_2][\text{H}_2]^3},\qquad \text{solo } T \text{ modifica } K_c">Qc = [NH₃]² / ([N₂][H₂]³)</span></span>
               </div>
-              <div class="lab2d-rule">
-                <span class="lab2d-rule-title">Catalizador</span>
-                <span class="lab2d-rule-desc">Disminuye <span class="tex" data-tex="E_a">Eₐ</span> y acelera <span class="tex" data-tex="v_d">v_d</span> y <span class="tex" data-tex="v_i">v_i</span> por igual: alcanza el equilibrio más rápido sin desplazarlo.</span>
+              <div class="rule-card">
+                <span class="rule-title">Principio de Le Chatelier</span>
+                <span class="rule-math"><span class="tex" data-tex="V\downarrow \implies \text{hacia } 2\text{ mol NH}_3 \;\;|\;\; \text{Cat.}: E_a\downarrow,\; K_c\text{ cte}">V↓ → 2NH₃ | Cat.: Kc cte</span></span>
               </div>
             </div>
           </div>
-        </div>
-      </aside>
+        </section>
+      </div>
     </div>
   </div>
 
   <script src="./vendor/katex/katex.min.js"></script>
-  <script src="lab-core.js?v=9"></script>
+  <script src="lab-core.js?v=10"></script>
   <script>
     (function () {
       "use strict";
 
       const R_GAS = 0.08206;
-      const CH_X0 = 34;
-      const CH_Y0 = 34;
-      const CH_H = 304;
-      const CH_W_MAX = 528; // V = 4.0 L -> x = 562
+      const CH_X0 = 54;
+      const CH_Y0 = 108;
+      const CH_H = 206;
+      const CH_W_MAX = 488; // V = 4.0 L -> x = 542 (pistón 542..564, libre de tapa en x = 570)
 
       const state = {
         n2: 1.0,
         h2: 2.0,
-        nh3: Math.sqrt(2.0), // Kc(500K)=1 -> [NH3]^2/([N2][H2]^3)=1 en V=2 => (nh3/2)^2 / ((1/2)(2/2)^3)=1 => nh3^2=2
+        nh3: Math.sqrt(2.0), // Kc(500K)=1 en V=2 L
         V: 2.0,
         T: 500,
         catOn: false,
+        slowMo: false,
         dragging: { n2: false, h2: false, nh3: false }
       };
 
@@ -286,12 +459,17 @@
       const slV = document.getElementById("sl-v");
       const slT = document.getElementById("sl-t");
       const btnCat = document.getElementById("btn-cat");
+      const btnSlow = document.getElementById("btn-slow");
 
       const valN2 = document.getElementById("val-n2");
       const valH2 = document.getElementById("val-h2");
       const valNH3 = document.getElementById("val-nh3");
       const valV = document.getElementById("val-v");
       const valT = document.getElementById("val-t");
+
+      const regimeTxt = document.getElementById("regime-txt");
+      const stepNote = document.getElementById("step-note");
+      const statusBox = document.getElementById("status-box");
 
       const elStatQKc = document.getElementById("stat-qkc");
       const elStatDir = document.getElementById("stat-dir");
@@ -303,27 +481,45 @@
       const elTagN2 = document.getElementById("tag-n2");
       const elTagH2 = document.getElementById("tag-h2");
       const elTagNH3 = document.getElementById("tag-nh3");
+      const mN2Pct = document.getElementById("m-n2-pct");
+      const mH2Pct = document.getElementById("m-h2-pct");
+      const mNH3Pct = document.getElementById("m-nh3-pct");
+      const barN2 = document.getElementById("bar-n2");
+      const barH2 = document.getElementById("bar-h2");
+      const barNH3 = document.getElementById("bar-nh3");
 
       const elClipRect = document.getElementById("clip-rect");
       const elTint = document.getElementById("chamber-tint");
+      const elCatBed = document.getElementById("catalyst-bed");
       const elPistonHead = document.getElementById("piston-head");
       const elPistonRod = document.getElementById("piston-rod");
-      const elPistonSeal = document.getElementById("piston-seal-1");
+      const elPistonSeal1 = document.getElementById("piston-seal-1");
+      const elPistonSeal2 = document.getElementById("piston-seal-2");
+      const elGaugeAccent = document.getElementById("gauge-accent");
+      const elGaugeArc = document.getElementById("gauge-arc");
+      const elGaugeDot = document.getElementById("gauge-dot");
+      const elGaugeRead = document.getElementById("gauge-read");
+      const elCtrlAccent = document.getElementById("ctrl-accent");
+      const elJacketCoils = Array.from(document.querySelectorAll("#jacket-coils rect"));
+      const elJacketLbl = document.getElementById("jacket-lbl");
       const elHudReactor = document.getElementById("hud-reactor");
       const elHudShift = document.getElementById("hud-shift");
       const elMolLayer = document.getElementById("mol-layer");
       const elFlashLayer = document.getElementById("flash-layer");
 
+      const elVelDArea = document.getElementById("vel-d-area");
       const elVelD = document.getElementById("vel-d-path");
       const elVelI = document.getElementById("vel-i-path");
+      const elVelDDot = document.getElementById("vel-d-dot");
+      const elVelIDot = document.getElementById("vel-i-dot");
+      const elProfArea = document.getElementById("prof-area");
       const elProfCat = document.getElementById("prof-cat");
       const elProfTLine = document.getElementById("prof-t-line");
       const elProfTLbl = document.getElementById("prof-t-lbl");
       const elProfEaLbl = document.getElementById("prof-ea-lbl");
+      const elProfDotHalo = document.getElementById("prof-dot-halo");
       const elProfDot = document.getElementById("prof-react-dot");
       const elCaption = document.getElementById("caption");
-
-      const deckTabs = LabKit.initDeckTabs();
 
       function getKc(T) {
         return Math.exp(2500 * (1 / Math.max(80, T) - 1 / 500));
@@ -333,15 +529,16 @@
         return CH_W_MAX * (state.V / 4.0);
       }
 
-      // Pool molecular 2D
       const molecules = [];
       const flashes = [];
       const velHist = [];
-      const MAX_HIST = 70;
+      const MAX_HIST = 74;
       let histAccum = 0;
       let uiAccum = 0;
       let flashAccum = 0;
       let lastRegime = "";
+      let lastStatusTex = "";
+
       const texCache = new WeakMap();
       function setTex(el, tex, fallback) {
         if (!el || texCache.get(el) === tex) return;
@@ -355,45 +552,44 @@
           LabKit.svgEl("line", { x1: -6, y1: -2.2, x2: 6, y2: -2.2, stroke: "#93c5fd", "stroke-width": 1.1 }, g);
           LabKit.svgEl("line", { x1: -6, y1: 0, x2: 6, y2: 0, stroke: "#93c5fd", "stroke-width": 1.1 }, g);
           LabKit.svgEl("line", { x1: -6, y1: 2.2, x2: 6, y2: 2.2, stroke: "#93c5fd", "stroke-width": 1.1 }, g);
-          LabKit.svgEl("circle", { cx: -6, cy: 0, r: 5.8, fill: "url(#atom-n)" }, g);
-          LabKit.svgEl("circle", { cx: 6, cy: 0, r: 5.8, fill: "url(#atom-n)" }, g);
+          LabKit.svgEl("circle", { cx: -6, cy: 0, r: 5.5, fill: "url(#atom-n)" }, g);
+          LabKit.svgEl("circle", { cx: 6, cy: 0, r: 5.5, fill: "url(#atom-n)" }, g);
         } else if (type === "H2") {
-          LabKit.svgEl("line", { x1: -3.5, y1: 0, x2: 3.5, y2: 0, stroke: "#bae6fd", "stroke-width": 1.4 }, g);
-          LabKit.svgEl("circle", { cx: -3.5, cy: 0, r: 3.7, fill: "url(#atom-h)" }, g);
-          LabKit.svgEl("circle", { cx: 3.5, cy: 0, r: 3.7, fill: "url(#atom-h)" }, g);
+          LabKit.svgEl("line", { x1: -3.4, y1: 0, x2: 3.4, y2: 0, stroke: "#bae6fd", "stroke-width": 1.4 }, g);
+          LabKit.svgEl("circle", { cx: -3.4, cy: 0, r: 3.5, fill: "url(#atom-h)" }, g);
+          LabKit.svgEl("circle", { cx: 3.4, cy: 0, r: 3.5, fill: "url(#atom-h)" }, g);
         } else {
-          LabKit.svgEl("circle", { cx: -5.5, cy: 4.5, r: 3.2, fill: "url(#atom-h)" }, g);
-          LabKit.svgEl("circle", { cx: 5.5, cy: 4.5, r: 3.2, fill: "url(#atom-h)" }, g);
-          LabKit.svgEl("circle", { cx: 0, cy: 6.2, r: 3.2, fill: "url(#atom-h)" }, g);
-          LabKit.svgEl("circle", { cx: 0, cy: -1.5, r: 6.2, fill: "url(#atom-nh3)" }, g);
+          LabKit.svgEl("circle", { cx: -5.2, cy: 4.3, r: 3.1, fill: "url(#atom-h)" }, g);
+          LabKit.svgEl("circle", { cx: 5.2, cy: 4.3, r: 3.1, fill: "url(#atom-h)" }, g);
+          LabKit.svgEl("circle", { cx: 0, cy: 5.8, r: 3.1, fill: "url(#atom-h)" }, g);
+          LabKit.svgEl("circle", { cx: 0, cy: -1.4, r: 5.8, fill: "url(#atom-nh3)" }, g);
         }
         return g;
       }
 
       function spawnMolecule(type) {
         const w = getChamberWidth();
-        const r = type === "H2" ? 7 : 11;
+        const r = type === "H2" ? 6.5 : 10.5;
         const ang = Math.random() * Math.PI * 2;
-        const spd = (type === "H2" ? 1.55 : type === "NH3" ? 1.05 : 0.92) * (65 + state.T * 0.14);
-        const m = {
+        const spd = (type === "H2" ? 1.55 : type === "NH3" ? 1.05 : 0.92) * (62 + state.T * 0.13);
+        molecules.push({
           type,
           r,
           x: CH_X0 + r + Math.random() * Math.max(20, w - 2 * r),
-          y: CH_Y0 + r + Math.random() * (CH_H - 2 * r),
+          y: CH_Y0 + r + Math.random() * (CH_H - 2 * r - 12),
           vx: Math.cos(ang) * spd,
           vy: Math.sin(ang) * spd,
           rot: Math.random() * 360,
-          vrot: (Math.random() - 0.5) * 140,
+          vrot: (Math.random() - 0.5) * 135,
           el: createMolNode(type)
-        };
-        molecules.push(m);
+        });
       }
 
       function syncPopulation() {
         const targets = {
-          N2: Math.max(1, Math.min(20, Math.round(state.n2 * 3.5))),
-          H2: Math.max(1, Math.min(28, Math.round(state.h2 * 4.5))),
-          NH3: Math.max(1, Math.min(22, Math.round(state.nh3 * 3.8)))
+          N2: Math.max(1, Math.min(18, Math.round(state.n2 * 3.2))),
+          H2: Math.max(1, Math.min(26, Math.round(state.h2 * 4.2))),
+          NH3: Math.max(1, Math.min(20, Math.round(state.nh3 * 3.5)))
         };
         ["N2", "H2", "NH3"].forEach((type) => {
           const list = molecules.filter((m) => m.type === type);
@@ -428,34 +624,33 @@
       }
 
       function syncSlidersFromState() {
-        if (!state.dragging.n2) {
-          slN2.value = state.n2.toFixed(2);
-          LabKit.syncRange(slN2);
-        }
-        if (!state.dragging.h2) {
-          slH2.value = state.h2.toFixed(2);
-          LabKit.syncRange(slH2);
-        }
-        if (!state.dragging.nh3) {
-          slNH3.value = state.nh3.toFixed(2);
-          LabKit.syncRange(slNH3);
-        }
+        if (!state.dragging.n2) { slN2.value = state.n2.toFixed(2); LabKit.syncRange(slN2); }
+        if (!state.dragging.h2) { slH2.value = state.h2.toFixed(2); LabKit.syncRange(slH2); }
+        if (!state.dragging.nh3) { slNH3.value = state.nh3.toFixed(2); LabKit.syncRange(slNH3); }
       }
 
       function updateUI(vd, vi) {
         const cN2 = state.n2 / state.V;
         const cH2 = state.h2 / state.V;
         const cNH3 = state.nh3 / state.V;
+        const nTot = state.n2 + state.h2 + state.nh3;
         const Kc = getKc(state.T);
         const Qc = (cNH3 * cNH3) / Math.max(1e-7, cN2 * cH2 * cH2 * cH2);
         const ratio = Qc / Math.max(1e-7, Kc);
-        const P = ((state.n2 + state.h2 + state.nh3) * R_GAS * state.T) / state.V;
+        const P = (nTot * R_GAS * state.T) / state.V;
 
         valN2.textContent = `${LabKit.fmt(state.n2, 2)} mol`;
         valH2.textContent = `${LabKit.fmt(state.h2, 2)} mol`;
         valNH3.textContent = `${LabKit.fmt(state.nh3, 2)} mol`;
         valV.textContent = `${LabKit.fmt(state.V, 1)} L`;
         valT.textContent = `${Math.round(state.T)} K`;
+
+        const ratioTxt = ratio >= 100 ? "> 99" : ratio < 0.01 ? "< 0,01" : LabKit.fmt(ratio, 2);
+        const kcTxt = Kc >= 100 ? Kc.toFixed(0) : LabKit.fmt(Kc, 2);
+        elStatQKc.textContent = ratioTxt;
+        elStatP.textContent = `${LabKit.fmt(P, 1)} atm`;
+        elStatKc.textContent = `Kc = ${kcTxt}`;
+        stepNote.textContent = `Qc/Kc = ${ratioTxt} · P = ${LabKit.fmt(P, 1)} atm · Kc = ${kcTxt}`;
 
         setTex(elEqN2, `[\\text{N}_2] = ${LabKit.fmtTex(cN2, 2)}\\text{ M}`, `[N₂] = ${LabKit.fmt(cN2, 2)} M`);
         setTex(elEqH2, `[\\text{H}_2] = ${LabKit.fmtTex(cH2, 2)}\\text{ M}`, `[H₂] = ${LabKit.fmt(cH2, 2)} M`);
@@ -464,26 +659,62 @@
         elTagH2.textContent = `${LabKit.fmt(state.h2, 2)} mol`;
         elTagNH3.textContent = `${LabKit.fmt(state.nh3, 2)} mol`;
 
-        elStatQKc.textContent = ratio >= 100 ? "> 99" : ratio < 0.01 ? "< 0,01" : LabKit.fmt(ratio, 2);
-        elStatP.textContent = `${LabKit.fmt(P, 1)} atm`;
-        setTex(elStatKc, `K_c = ${Kc >= 100 ? Kc.toFixed(0) : LabKit.fmtTex(Kc, 2)}`, `Kc = ${Kc >= 100 ? Kc.toFixed(0) : LabKit.fmt(Kc, 2)}`);
+        const pN2 = (state.n2 / nTot) * 100;
+        const pH2 = (state.h2 / nTot) * 100;
+        const pNH3 = (state.nh3 / nTot) * 100;
+        mN2Pct.textContent = `${LabKit.fmt(pN2, 1)} %`;
+        mH2Pct.textContent = `${LabKit.fmt(pH2, 1)} %`;
+        mNH3Pct.textContent = `${LabKit.fmt(pNH3, 1)} %`;
+        barN2.style.width = `${LabKit.clamp(pN2, 2, 100).toFixed(1)}%`;
+        barH2.style.width = `${LabKit.clamp(pH2, 2, 100).toFixed(1)}%`;
+        barNH3.style.width = `${LabKit.clamp(pNH3, 2, 100).toFixed(1)}%`;
 
-        // Pistón y tinte térmico
+        const stTex = `Q_c = ${Qc >= 100 ? ">99" : LabKit.fmtTex(Qc, 2)} \\quad\\cdot\\quad K_c(${Math.round(state.T)}\\text{ K}) = ${Kc >= 100 ? Kc.toFixed(0) : LabKit.fmtTex(Kc, 2)}`;
+        if (stTex !== lastStatusTex) {
+          lastStatusTex = stTex;
+          LabKit.renderTex(statusBox, stTex, `Qc = ${LabKit.fmt(Qc, 2)} · Kc = ${kcTxt}`);
+        }
+
+        // Pistón hidráulico, cámara y malla catalítica
         const w = getChamberWidth();
         const px = CH_X0 + w;
         elClipRect.setAttribute("width", w.toFixed(1));
         elTint.setAttribute("width", w.toFixed(1));
         const hot = LabKit.clamp((state.T - 150) / 650, 0, 1);
+        const thermCol = hot > 0.52 ? "#f97316" : hot < 0.35 ? "#38bdf8" : "#94a3b8";
         elTint.setAttribute("fill", hot > 0.5 ? "#f59e0b" : "#38bdf8");
         elTint.setAttribute("fill-opacity", (0.03 + Math.abs(hot - 0.5) * 0.14).toFixed(3));
+        elCatBed.setAttribute("opacity", state.catOn ? "0.95" : "0.10");
 
         elPistonHead.setAttribute("x", px.toFixed(1));
-        elPistonRod.setAttribute("x", (px + 16).toFixed(1));
-        elPistonRod.setAttribute("width", Math.max(16, 616 - px).toFixed(1));
-        elPistonSeal.setAttribute("x1", (px + 3).toFixed(1));
-        elPistonSeal.setAttribute("x2", (px + 3).toFixed(1));
+        elPistonRod.setAttribute("x", (px + 20).toFixed(1));
+        elPistonRod.setAttribute("width", Math.max(20, 672 - px).toFixed(1));
+        elPistonSeal1.setAttribute("x1", (px + 4).toFixed(1));
+        elPistonSeal1.setAttribute("x2", (px + 4).toFixed(1));
+        elPistonSeal2.setAttribute("x1", (px + 18).toFixed(1));
+        elPistonSeal2.setAttribute("x2", (px + 18).toFixed(1));
 
-        elHudReactor.textContent = `V = ${LabKit.fmt(state.V, 1)} L · T = ${Math.round(state.T)} K · P = ${LabKit.fmt(P, 1)} atm`;
+        // Chaqueta térmica inferior (serpentines)
+        const coilOp = (0.22 + Math.abs(hot - 0.42) * 0.85).toFixed(2);
+        for (let i = 0; i < elJacketCoils.length; i++) {
+          LabKit.setAttrs(elJacketCoils[i], { fill: thermCol, stroke: thermCol, "fill-opacity": coilOp });
+        }
+        elJacketLbl.textContent = `Térmica · ${Math.round(state.T)} K`;
+        elJacketLbl.setAttribute("fill", thermCol);
+
+        // Manómetro flat-precision (0..320 atm, arco radial cx=63, cy=54, r=19)
+        elGaugeRead.textContent = `${LabKit.fmt(P, 1)} atm`;
+        const pFrac = LabKit.clamp(P / 320, 0, 1);
+        const pAng = Math.PI - pFrac * Math.PI;
+        const gx = 63 + Math.cos(pAng) * 19;
+        const gy = 54 - Math.sin(pAng) * 19;
+        const gCol = pFrac > 0.65 ? "#f59e0b" : "#38bdf8";
+        elGaugeAccent.setAttribute("fill", gCol);
+        elGaugeArc.setAttribute("stroke", gCol);
+        elGaugeArc.setAttribute("d", pFrac < 0.01 ? "M 44 54 L 44 54" : `M 44 54 A 19 19 0 0 1 ${gx.toFixed(1)} ${gy.toFixed(1)}`);
+        LabKit.setAttrs(elGaugeDot, { cx: gx.toFixed(1), cy: gy.toFixed(1), stroke: gCol });
+
+        elHudReactor.textContent = `V = ${LabKit.fmt(state.V, 1)} L · T = ${Math.round(state.T)} K · Kc = ${kcTxt}`;
 
         const regime = Math.abs(Math.log(Math.max(1e-4, ratio))) < 0.06 ? "eq" : ratio < 1 ? "fwd" : "rev";
         if (regime !== lastRegime) {
@@ -491,49 +722,74 @@
           if (regime === "eq") {
             elStatQKc.style.color = "#34d399";
             elStatDir.textContent = "Equilibrio dinámico";
-            elStatDir.className = "lab2d-stat-sub is-ok";
-            elHudShift.textContent = "Equilibrio dinámico (directa = inversa)";
+            elStatDir.className = "kpi-sub is-ok";
+            regimeTxt.textContent = "Equilibrio dinámico";
+            regimeTxt.style.color = "#6ee7b7";
+            elHudShift.textContent = "Equilibrio (Qc = Kc)";
             elHudShift.setAttribute("fill", "#34d399");
-            elCaption.innerHTML = `<strong>Equilibrio alcanzado (<span class="tex" data-tex="Q_c = K_c">Q_c = K_c</span>):</strong> las velocidades directa e inversa se igualan; las concentraciones permanecen constantes aunque las colisiones continúan.`;
+            elCtrlAccent.setAttribute("fill", "#34d399");
+            elCaption.innerHTML = `<strong>Equilibrio alcanzado (<span class="tex" data-tex="Q_c = K_c">Qc = Kc</span>):</strong> las velocidades directa e inversa se igualan; las concentraciones permanecen constantes aunque las colisiones continúan.`;
           } else if (regime === "fwd") {
             elStatQKc.style.color = "#60a5fa";
             elStatDir.textContent = "Desplaza a productos (→)";
-            elStatDir.className = "lab2d-stat-sub is-blue";
-            elHudShift.textContent = "Qc < Kc → formación de NH₃ (directa > inversa)";
+            elStatDir.className = "kpi-sub is-blue";
+            regimeTxt.textContent = "Desplaza → (síntesis NH₃)";
+            regimeTxt.style.color = "#7dd3fc";
+            elHudShift.textContent = "Qc < Kc → forma NH₃";
             elHudShift.setAttribute("fill", "#60a5fa");
-            elCaption.innerHTML = `<strong>Desplazamiento directo (<span class="tex" data-tex="Q_c < K_c">Q_c &lt; K_c</span>):</strong> predomina la síntesis de <span class="tex" data-tex="\\text{NH}_3">NH₃</span> (4 mol gas → 2 mol gas, exotérmica) hasta restaurar <span class="tex" data-tex="Q_c = K_c">Q_c = K_c</span>.`;
+            elCtrlAccent.setAttribute("fill", "#60a5fa");
+            elCaption.innerHTML = `<strong>Desplazamiento directo (<span class="tex" data-tex="Q_c < K_c">Qc &lt; Kc</span>):</strong> predomina la síntesis de <span class="tex" data-tex="\\text{NH}_3">NH₃</span> (4 mol gas → 2 mol gas, exotérmica) hasta restaurar <span class="tex" data-tex="Q_c = K_c">Qc = Kc</span>.`;
           } else {
             elStatQKc.style.color = "#f59e0b";
             elStatDir.textContent = "Desplaza a reactivos (←)";
-            elStatDir.className = "lab2d-stat-sub is-warn";
-            elHudShift.textContent = "Qc > Kc ← descomposición de NH₃ (inversa > directa)";
+            elStatDir.className = "kpi-sub is-warn";
+            regimeTxt.textContent = "Desplaza ← (descomposición)";
+            regimeTxt.style.color = "#fbbf24";
+            elHudShift.textContent = "Qc > Kc ← descompone NH₃";
             elHudShift.setAttribute("fill", "#f59e0b");
-            elCaption.innerHTML = `<strong>Desplazamiento inverso (<span class="tex" data-tex="Q_c > K_c">Q_c &gt; K_c</span>):</strong> el <span class="tex" data-tex="\\text{NH}_3">NH₃</span> se descompone en <span class="tex" data-tex="\\text{N}_2 + 3\\text{H}_2">N₂ + 3H₂</span> absorbiendo calor hasta volver al equilibrio.`;
+            elCtrlAccent.setAttribute("fill", "#f59e0b");
+            elCaption.innerHTML = `<strong>Desplazamiento inverso (<span class="tex" data-tex="Q_c > K_c">Qc &gt; Kc</span>):</strong> el <span class="tex" data-tex="\\text{NH}_3">NH₃</span> se descompone en <span class="tex" data-tex="\\text{N}_2 + 3\\text{H}_2">N₂ + 3H₂</span> absorbiendo calor hasta volver al equilibrio.`;
           }
           LabKit.renderStaticTex(elCaption);
         }
 
-        // Perfil de entalpía
+        // Perfil de entalpía (evaluación exacta sobre la curva Bezier cúbica activa)
         elProfCat.setAttribute("opacity", state.catOn ? "0.95" : "0.25");
-        elProfEaLbl.textContent = state.catOn ? "Ea reducida (cat. ON)" : "Ea sin catalizador";
+        elProfEaLbl.textContent = state.catOn ? "Ea reducida (catalizador ON)" : "Ea sin catalizador";
         elProfEaLbl.setAttribute("fill", state.catOn ? "#34d399" : "#d4d4d8");
-        const ty = 92 - hot * 64;
+        const peakY = state.catOn ? 46 : 24;
+        elProfArea.setAttribute("d", `M 56 108 L 56 68 L 130 68 C 192 68, 224 ${peakY}, 280 ${peakY} C 336 ${peakY}, 368 90, 428 90 L 504 90 L 504 108 Z`);
+        elProfArea.setAttribute("fill", state.catOn ? "url(#prof-cat-area-grad)" : "url(#prof-area-grad)");
+        const ty = 88 - hot * 60;
         elProfTLine.setAttribute("y1", ty.toFixed(1));
         elProfTLine.setAttribute("y2", ty.toFixed(1));
-        elProfTLbl.setAttribute("y", (ty - 4).toFixed(1));
+        elProfTLbl.setAttribute("y", Math.max(18, ty - 4).toFixed(1));
         elProfTLbl.textContent = `T = ${Math.round(state.T)} K`;
 
-        const prog = LabKit.clamp(cNH3 / Math.max(0.05, cNH3 + cN2 + cH2 * 0.33), 0.12, 0.88);
-        const dotX = 48 + prog * 234;
-        const peakY = state.catOn ? 44 : 22;
-        const dotY = prog < 0.5
-          ? LabKit.lerp(66, peakY, Math.sin(prog * Math.PI))
-          : LabKit.lerp(88, peakY, Math.sin(prog * Math.PI));
-        LabKit.setAttrs(elProfDot, {
-          cx: dotX.toFixed(1),
-          cy: dotY.toFixed(1),
-          fill: ratio < 0.94 ? "#60a5fa" : ratio > 1.06 ? "#f59e0b" : "#34d399"
-        });
+        const prog = LabKit.clamp(cNH3 / Math.max(0.05, cNH3 + cN2 + cH2 * 0.33), 0.08, 0.92);
+        const dotX = 68 + prog * 412;
+        const cubic1D = (p0, p1, p2, p3, t) => {
+          const u = 1 - t;
+          return u * u * u * p0 + 3 * u * u * t * p1 + 3 * u * t * t * p2 + t * t * t * p3;
+        };
+        const bezierYForX = (x0, x1, x2, x3, y0, y1, y2, y3, targetX) => {
+          let lo = 0, hi = 1;
+          for (let k = 0; k < 14; k++) {
+            const mid = 0.5 * (lo + hi);
+            if (cubic1D(x0, x1, x2, x3, mid) < targetX) lo = mid;
+            else hi = mid;
+          }
+          return cubic1D(y0, y1, y2, y3, 0.5 * (lo + hi));
+        };
+        let dotY;
+        if (dotX <= 130) dotY = 68;
+        else if (dotX <= 280) dotY = bezierYForX(130, 192, 224, 280, 68, 68, peakY, peakY, dotX);
+        else if (dotX <= 428) dotY = bezierYForX(280, 336, 368, 428, peakY, peakY, 90, 90, dotX);
+        else dotY = 90;
+
+        const dotCol = ratio < 0.94 ? "#60a5fa" : ratio > 1.06 ? "#f59e0b" : "#34d399";
+        LabKit.setAttrs(elProfDotHalo, { cx: dotX.toFixed(1), cy: dotY.toFixed(1), fill: dotCol });
+        LabKit.setAttrs(elProfDot, { cx: dotX.toFixed(1), cy: dotY.toFixed(1), fill: dotCol });
 
         // Gráfica de velocidades
         if (velHist.length >= 2) {
@@ -543,19 +799,25 @@
           }
           let dPath = "";
           let iPath = "";
+          let lastX = 44, lastYd = 98, lastYi = 98;
           for (let i = 0; i < velHist.length; i++) {
-            const x = 30 + (i / (MAX_HIST - 1)) * 276;
-            const yd = 94 - (velHist[i].vd / maxV) * 70;
-            const yi = 94 - (velHist[i].vi / maxV) * 70;
+            const x = 44 + (i / (MAX_HIST - 1)) * 472;
+            const yd = 98 - (velHist[i].vd / maxV) * 74;
+            const yi = 98 - (velHist[i].vi / maxV) * 74;
             dPath += (i === 0 ? "M" : "L") + `${x.toFixed(1)} ${yd.toFixed(1)} `;
             iPath += (i === 0 ? "M" : "L") + `${x.toFixed(1)} ${yi.toFixed(1)} `;
+            lastX = x; lastYd = yd; lastYi = yi;
           }
           elVelD.setAttribute("d", dPath);
           elVelI.setAttribute("d", iPath);
+          elVelDArea.setAttribute("d", `${dPath} L ${lastX.toFixed(1)} 100 L 44 100 Z`);
+          LabKit.setAttrs(elVelDDot, { cx: lastX.toFixed(1), cy: lastYd.toFixed(1), opacity: "1" });
+          LabKit.setAttrs(elVelIDot, { cx: lastX.toFixed(1), cy: lastYi.toFixed(1), opacity: "1" });
         }
       }
 
       function step(dt) {
+        const effDt = dt * (state.slowMo ? 0.35 : 1.0);
         const cN2 = state.n2 / state.V;
         const cH2 = state.h2 / state.V;
         const cNH3 = state.nh3 / state.V;
@@ -569,9 +831,8 @@
         const vd = kd * Math.pow(cN2 * Math.pow(cH2, 3), 0.35);
         const vi = ki * Math.pow(cNH3 * cNH3, 0.35);
 
-        // Relajación suave hacia el equilibrio cuando el usuario no arrastra moles
         if (!state.dragging.n2 && !state.dragging.h2 && !state.dragging.nh3) {
-          const net = (vd - vi) * dt * 0.55;
+          const net = (vd - vi) * effDt * 0.55;
           const dN2 = -net;
           const dH2 = -3 * net;
           const dNH3 = 2 * net;
@@ -586,24 +847,23 @@
 
         syncPopulation();
 
-        // Física 2D de moléculas
         const w = getChamberWidth();
         const xMax = CH_X0 + w;
+        const yBot = CH_Y0 + CH_H - (state.catOn ? 14 : 2);
         const speedScale = Math.sqrt(state.T / 500) * (state.catOn ? 1.18 : 1.0);
 
         for (let i = 0; i < molecules.length; i++) {
           const m = molecules[i];
-          m.x += m.vx * speedScale * dt;
-          m.y += m.vy * speedScale * dt;
-          m.rot += m.vrot * dt;
+          m.x += m.vx * speedScale * effDt;
+          m.y += m.vy * speedScale * effDt;
+          m.rot += m.vrot * effDt;
 
           if (m.x < CH_X0 + m.r) { m.x = CH_X0 + m.r; m.vx = Math.abs(m.vx); }
           if (m.x > xMax - m.r) { m.x = xMax - m.r; m.vx = -Math.abs(m.vx); }
           if (m.y < CH_Y0 + m.r) { m.y = CH_Y0 + m.r; m.vy = Math.abs(m.vy); }
-          if (m.y > CH_Y0 + CH_H - m.r) { m.y = CH_Y0 + CH_H - m.r; m.vy = -Math.abs(m.vy); }
+          if (m.y > yBot - m.r) { m.y = yBot - m.r; m.vy = -Math.abs(m.vy); }
         }
 
-        // Colisiones elásticas simples
         for (let i = 0; i < molecules.length; i++) {
           for (let j = i + 1; j < molecules.length; j++) {
             const a = molecules[i];
@@ -637,8 +897,7 @@
           m.el.setAttribute("transform", `translate(${m.x.toFixed(1)} ${m.y.toFixed(1)}) rotate(${m.rot.toFixed(0)})`);
         }
 
-        // Destellos reactivos proporcionales a vd / vi
-        flashAccum += dt * (vd + vi) * 1.8;
+        flashAccum += effDt * (vd + vi) * 1.8;
         if (flashAccum > 0.7 && molecules.length > 0) {
           flashAccum = 0;
           const m = molecules[Math.floor(Math.random() * molecules.length)];
@@ -648,7 +907,7 @@
 
         for (let i = flashes.length - 1; i >= 0; i--) {
           const f = flashes[i];
-          f.life -= dt;
+          f.life -= effDt;
           if (f.life <= 0) {
             f.el.remove();
             flashes.splice(i, 1);
@@ -659,7 +918,7 @@
           }
         }
 
-        histAccum += dt;
+        histAccum += effDt;
         if (histAccum >= 0.09) {
           histAccum = 0;
           velHist.push({ vd, vi });
@@ -672,6 +931,18 @@
           updateUI(vd, vi);
         }
       }
+
+      const inspTabs = Array.from(document.querySelectorAll(".inspector-tab"));
+      const inspPanes = Array.from(document.querySelectorAll(".inspector-pane"));
+      function selectInspector(key) {
+        inspTabs.forEach((b) => {
+          const on = b.dataset.insp === key;
+          b.classList.toggle("active", on);
+          b.setAttribute("aria-selected", String(on));
+        });
+        inspPanes.forEach((p) => { p.hidden = p.dataset.inspPane !== key; });
+      }
+      inspTabs.forEach((b) => b.addEventListener("click", () => selectInspector(b.dataset.insp)));
 
       function bindMoleSlider(el, key) {
         el.addEventListener("pointerdown", () => { state.dragging[key] = true; });
@@ -696,6 +967,12 @@
         LabKit.renderStaticTex(btnCat);
       });
 
+      btnSlow.addEventListener("click", () => {
+        state.slowMo = !state.slowMo;
+        btnSlow.classList.toggle("active", state.slowMo);
+        btnSlow.setAttribute("aria-pressed", state.slowMo ? "true" : "false");
+      });
+
       LabKit.bindReset("#btn-reset", () => {
         state.n2 = 1.0;
         state.h2 = 2.0;
@@ -703,10 +980,13 @@
         state.V = 2.0;
         state.T = 500;
         state.catOn = false;
+        state.slowMo = false;
         btnCat.classList.remove("active");
         btnCat.setAttribute("aria-pressed", "false");
         btnCat.innerHTML = `Catalizador (<span class="tex" data-tex="E_a">Eₐ</span>): OFF`;
         LabKit.renderStaticTex(btnCat);
+        btnSlow.classList.remove("active");
+        btnSlow.setAttribute("aria-pressed", "false");
         slN2.value = "1.00";
         slH2.value = "2.00";
         slNH3.value = state.nh3.toFixed(2);
@@ -714,10 +994,12 @@
         slT.value = "500";
         [slN2, slH2, slNH3, slV, slT].forEach(LabKit.syncRange);
         velHist.length = 0;
-        deckTabs.select("ctrl");
+        selectInspector("metrics");
         updateUI(0.25, 0.25);
       });
 
+      LabKit.renderStaticTex(document.body);
+      [slN2, slH2, slNH3, slV, slT].forEach(LabKit.syncRange);
       syncPopulation();
       updateUI(0.25, 0.25);
       const loop = LabKit.createLoop(step);

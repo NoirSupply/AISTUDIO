@@ -81,7 +81,7 @@ export default function App() {
                   : 'border-transparent text-zinc-400 hover:text-zinc-200'
               }`}
             >
-              Vista Real (19 Labs)
+              Vista Real (21 Labs)
             </button>
             <button
               type="button"
@@ -132,7 +132,7 @@ export default function App() {
               <span className="text-zinc-500">Activo:</span>
               <span className="truncate text-zinc-200">{currentRouteLabel}</span>
               <span className="text-zinc-700" aria-hidden="true">·</span>
-              <span className="text-zinc-400 truncate">19 labs offline + Three.js 3D + KaTeX</span>
+              <span className="text-zinc-400 truncate">21 labs offline + Three.js 3D + KaTeX</span>
             </div>
 
             <div className="flex items-center gap-2 shrink-0">

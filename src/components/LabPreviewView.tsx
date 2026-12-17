@@ -92,6 +92,16 @@ const LAB_CONFIGS: Record<string, LabPresetConfig> = {
     ],
     stageTitle: 'PRIMOS, DIVISORES Y FUNCIÓN φ(N)',
   },
+  'aritmetica_s14_divisibilidad_lab.html': {
+    modes: ['1. División y conteo', '2. Newton y restos', '3. Criterios y base n', '4. Diofántica'],
+    sliders: [
+      { id: 'p1', label: 'Entero A / N', unit: '', color: '#60a5fa', min: 10, max: 120, step: 1, defaultValue: 59 },
+      { id: 'p2', label: 'Módulo B', unit: '', color: '#38bdf8', min: 2, max: 15, step: 1, defaultValue: 8 },
+      { id: 'p3', label: 'Segundo b', unit: '', color: '#a78bfa', min: 2, max: 15, step: 1, defaultValue: 6 },
+      { id: 'p4', label: 'Residuo ±x', unit: '', color: '#34d399', min: 0, max: 14, step: 1, defaultValue: 3 },
+    ],
+    stageTitle: 'DIVISIBILIDAD, RESTOS POTENCIALES Y ECUACIÓN DIOFÁNTICA',
+  },
   'geometria_s14_triedro_t3p_lab.html': {
     modes: ['Todo', '1. △OHA', '2. △OMH', '3. T3P'],
     sliders: [

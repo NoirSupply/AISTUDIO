@@ -1,0 +1,1367 @@
+<!DOCTYPE html>
+<html lang="es" data-arch="lab-amoled">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UNI • Aritmética S14 — Divisibilidad, Restos Potenciales y Ecuaciones Diofánticas</title>
+  <link rel="stylesheet" href="./vendor/katex/katex.min.css" />
+  <link rel="stylesheet" href="lab-core.css?v=11" />
+</head>
+<body>
+  <div class="wrap">
+    <div class="control-row">
+      <div class="btn-group" id="mode-group" role="group" aria-label="Temas de divisibilidad">
+        <button type="button" class="step-btn active" data-mode="div" aria-pressed="true">1. División y conteo</button>
+        <button type="button" class="step-btn" data-mode="pow" aria-pressed="false">2. Newton y restos</button>
+        <button type="button" class="step-btn" data-mode="crit" aria-pressed="false">3. Criterios y base n</button>
+        <button type="button" class="step-btn" data-mode="diof" aria-pressed="false">4. Diofántica</button>
+      </div>
+      <div class="btn-group">
+        <button type="button" class="step-btn" id="btn-slow" aria-pressed="false">Lento</button>
+        <button type="button" class="step-btn" id="btn-reset">Reiniciar</button>
+      </div>
+      <div class="cockpit-meta" aria-live="polite">
+        <span class="meta-state" id="regime-txt">División inexacta</span>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span class="meta-read" id="step-note">59 = 8̇ + 3 = 8̇ − 5</span>
+      </div>
+    </div>
+
+    <div class="sliders-wrap">
+      <div class="sliders">
+        <div class="slider-box" id="box-1">
+          <div class="slider-top">
+            <span id="lbl-1">Entero (<span class="tex" data-tex="A">A</span>)</span>
+            <span class="val tabnum" id="val-1">59</span>
+          </div>
+          <input id="sl-1" type="range" min="10" max="120" step="1" value="59" aria-label="Parámetro principal 1" />
+        </div>
+
+        <div class="slider-box" id="box-2">
+          <div class="slider-top">
+            <span id="lbl-2">Módulo (<span class="tex" data-tex="B">B</span>)</span>
+            <span class="val tabnum" id="val-2">8</span>
+          </div>
+          <input id="sl-2" type="range" min="2" max="15" step="1" value="8" aria-label="Parámetro principal 2" />
+        </div>
+
+        <div class="slider-box" id="box-3">
+          <div class="slider-top">
+            <span id="lbl-3">Segundo módulo (<span class="tex" data-tex="b">b</span>)</span>
+            <span class="val tabnum" id="val-3">6</span>
+          </div>
+          <input id="sl-3" type="range" min="2" max="15" step="1" value="6" aria-label="Parámetro 3" />
+        </div>
+
+        <div class="slider-box" id="box-4">
+          <div class="slider-top">
+            <span id="lbl-4">Residuo común (<span class="tex" data-tex="\pm x">±x</span>)</span>
+            <span class="val tabnum" id="val-4">3</span>
+          </div>
+          <input id="sl-4" type="range" min="0" max="14" step="1" value="3" aria-label="Parámetro 4" />
+        </div>
+      </div>
+    </div>
+
+    <div class="workspace">
+      <div class="stage-col">
+        <section class="panel panel-reactor" aria-label="Simulador interactivo de divisibilidad, restos potenciales, criterios y ecuaciones diofánticas">
+          <div class="panel-head">
+            <span class="panel-title" id="stage-title">División inexacta y conteo de múltiplos en <span class="tex" data-tex="\{1,\dots,N\}">{1,…,N}</span></span>
+            <span class="legend" id="stage-legend">
+              <span class="lab2d-leg-item"><i class="lab2d-leg-dot" style="--c:#38bdf8"></i><span>Defecto (<span class="tex" data-tex="+r">+r</span>)</span></span>
+              <span class="lab2d-leg-item"><i class="lab2d-leg-dot" style="--c:#f59e0b"></i><span>Exceso (<span class="tex" data-tex="-r_e">−r_e</span>)</span></span>
+            </span>
+          </div>
+
+          <svg id="svg-stage" viewBox="0 0 600 356" role="img" aria-label="Pizarra visual interactiva de divisibilidad según Semana 14">
+            <defs>
+              <pattern id="div-grid" width="30" height="30" patternUnits="userSpaceOnUse">
+                <path d="M 30 0 L 0 0 0 30" fill="none" stroke="rgba(255,255,255,0.025)" stroke-width="1" />
+              </pattern>
+              <marker id="arr-sky" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+                <path d="M 1 2 L 8.5 5 L 1 8 Z" fill="#38bdf8" />
+              </marker>
+              <marker id="arr-em" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+                <path d="M 1 2 L 8.5 5 L 1 8 Z" fill="#34d399" />
+              </marker>
+              <clipPath id="div-clip">
+                <rect x="0" y="0" width="600" height="356" rx="8" />
+              </clipPath>
+              <clipPath id="diof-clip">
+                <rect x="34" y="34" width="308" height="282" rx="6" />
+              </clipPath>
+            </defs>
+
+            <rect x="0" y="0" width="600" height="356" rx="8" fill="#07090f" />
+            <rect x="0" y="0" width="600" height="356" rx="8" fill="url(#div-grid)" />
+            <g id="stage-content" clip-path="url(#div-clip)"></g>
+          </svg>
+        </section>
+
+        <div class="caption-bar" id="caption">
+          <strong>División inexacta:</strong> <span class="tex" data-tex="A = \mathring{B} + r = \mathring{B} - r_e">A = Ḃ + r = Ḃ − r_e</span> con <span class="tex" data-tex="r + r_e = |B|">r + r_e = |B|</span>.
+        </div>
+      </div>
+
+      <div class="charts-col">
+        <section class="panel inspector-panel" aria-label="Resultados, restos potenciales de base 10 y propiedades">
+          <div class="inspector-tabs" role="tablist">
+            <button type="button" class="inspector-tab active" role="tab" data-insp="metrics" aria-selected="true">Resultados</button>
+            <button type="button" class="inspector-tab" role="tab" data-insp="charts" aria-selected="false">Restos y teoremas</button>
+          </div>
+
+          <div class="inspector-pane" data-insp-pane="metrics" role="tabpanel">
+            <div class="kpi-grid">
+              <div class="kpi-card">
+                <span class="kpi-lbl" id="kpi1-lbl">Defecto (<span class="tex" data-tex="r">r</span>)</span>
+                <span class="kpi-val" id="kpi1-val">3</span>
+                <span class="kpi-sub is-blue" id="kpi1-sub">Exceso rₑ = 5</span>
+              </div>
+              <div class="kpi-card">
+                <span class="kpi-lbl" id="kpi2-lbl">Cociente (<span class="tex" data-tex="k">k</span>)</span>
+                <span class="kpi-val" id="kpi2-val">7</span>
+                <span class="kpi-sub is-ok" id="kpi2-sub">B·(k+1) = 64</span>
+              </div>
+            </div>
+
+            <div class="eq-list">
+              <div class="eq-row">
+                <span class="eq-left">
+                  <i class="lab2d-leg-dot" style="--c:#38bdf8"></i>
+                  <span id="eq1-math"><span class="tex" data-tex="59 = 8\cdot 7 + 3">59 = 8·7 + 3</span></span>
+                </span>
+                <span class="eq-tag" id="eq1-tag">Defecto</span>
+              </div>
+              <div class="eq-row">
+                <span class="eq-left">
+                  <i class="lab2d-leg-dot" style="--c:#f59e0b"></i>
+                  <span id="eq2-math"><span class="tex" data-tex="59 = 8\cdot 8 - 5">59 = 8·8 − 5</span></span>
+                </span>
+                <span class="eq-tag" id="eq2-tag">Exceso</span>
+              </div>
+              <div class="eq-row">
+                <span class="eq-left">
+                  <i class="lab2d-leg-dot" style="--c:#34d399"></i>
+                  <span id="eq3-math"><span class="tex" data-tex="\operatorname{MCM}(8,6)=24">MCM(8,6)=24</span></span>
+                </span>
+                <span class="eq-tag" id="eq3-tag">Simultáneo</span>
+              </div>
+              <div class="eq-row">
+                <span class="eq-left">
+                  <i class="lab2d-leg-dot" style="--c:#a78bfa"></i>
+                  <span id="eq4-math"><span class="tex" data-tex="|\mathring{8}\cup\mathring{6}|=14">Unión=14</span></span>
+                </span>
+                <span class="eq-tag" id="eq4-tag">Conteo</span>
+              </div>
+            </div>
+
+            <div class="metrics-list">
+              <div class="metric-row">
+                <div class="metric-top">
+                  <span class="metric-name" id="m1-name">Fracción residual (<span class="tex" data-tex="r/B">r/B</span>)</span>
+                  <span class="metric-val" id="m1-val">3 / 8</span>
+                </div>
+                <div class="metric-track"><div class="metric-fill" id="bar-m1" style="width:37.5%; background:#38bdf8"></div></div>
+              </div>
+              <div class="metric-row">
+                <div class="metric-top">
+                  <span class="metric-name" id="m2-name">Múltiplos de <span class="tex" data-tex="a">a</span> en <span class="tex" data-tex="1\dots N">1…N</span></span>
+                  <span class="metric-val" id="m2-val">7 / 59</span>
+                </div>
+                <div class="metric-track"><div class="metric-fill" id="bar-m2" style="width:11.9%; background:#34d399"></div></div>
+              </div>
+              <div class="metric-row">
+                <div class="metric-top">
+                  <span class="metric-name" id="m3-name">Múltiplos de <span class="tex" data-tex="b">b</span> en <span class="tex" data-tex="1\dots N">1…N</span></span>
+                  <span class="metric-val" id="m3-val">9 / 59</span>
+                </div>
+                <div class="metric-track"><div class="metric-fill" id="bar-m3" style="width:15.3%; background:#a78bfa"></div></div>
+              </div>
+            </div>
+
+            <div class="status-banner" id="status-box">
+              <span class="tex" data-tex="59 = \mathring{8} + 3 = \mathring{8} - 5">59 = 8̇ + 3 = 8̇ − 5</span>
+            </div>
+          </div>
+
+          <div class="inspector-pane" data-insp-pane="charts" role="tabpanel" hidden>
+            <div class="inspector-chart-wrap">
+              <div class="inspector-chart-head">
+                <span class="inspector-chart-title" id="chart-title">Restos potenciales de base 10 (<span class="tex" data-tex="10^j \bmod 7">10ʲ mod 7</span>)</span>
+                <span class="legend">
+                  <span class="lab2d-leg-item"><i class="lab2d-leg-dot" style="--c:#38bdf8"></i><span>Resto mínimo</span></span>
+                </span>
+              </div>
+              <svg id="svg-profile" viewBox="0 0 460 154" role="img" aria-label="Gráfico de restos potenciales de 10^j módulo m para criterios decimales">
+                <rect width="460" height="154" rx="8" fill="#07090f" />
+                <g id="profile-content"></g>
+              </svg>
+            </div>
+
+            <div class="rule-list">
+              <div class="rule-card">
+                <span class="rule-title">1. División inexacta, operaciones y Newton</span>
+                <div class="rule-math">
+                  <span class="tex" data-tex="A = \mathring{B}+r = \mathring{B}-r_e\;(r+r_e=|B|),\quad (\mathring{a}\pm b)^n = \mathring{a}+(\pm b)^n">Defecto, exceso y Newton</span>
+                </div>
+              </div>
+              <div class="rule-card">
+                <span class="rule-title">2. Arquímedes y Gaussiano (<span class="tex" data-tex="\operatorname{MCD}(m,n)=1">MCD(m,n)=1</span>)</span>
+                <div class="rule-math">
+                  <span class="tex" data-tex="A\cdot B=\mathring{k},\,\text{PESI}(A,k)\Rightarrow B=\mathring{k};\quad m^g=\mathring{n}+1">Arquímedes y Gaussiano</span>
+                </div>
+              </div>
+              <div class="rule-card">
+                <span class="rule-title">3. Base n y Ecuación Diofántica lineal</span>
+                <div class="rule-math">
+                  <span class="tex" data-tex="ax+by=c\;\text{en }\mathbb{Z}\iff d\mid c,\quad x=x_0+qt,\; y=y_0-pt">Diofántica lineal</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script src="./vendor/katex/katex.min.js"></script>
+  <script src="lab-core.js?v=11"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      const stageContent = document.getElementById("stage-content");
+      const profileContent = document.getElementById("profile-content");
+      const stageTitle = document.getElementById("stage-title");
+      const stageLegend = document.getElementById("stage-legend");
+      const chartTitle = document.getElementById("chart-title");
+      const captionEl = document.getElementById("caption");
+      const regimeTxt = document.getElementById("regime-txt");
+      const stepNote = document.getElementById("step-note");
+
+      const sliders = [1, 2, 3, 4].map((idx) => ({
+        input: document.getElementById(`sl-${idx}`),
+        lbl: document.getElementById(`lbl-${idx}`),
+        val: document.getElementById(`val-${idx}`),
+        box: document.getElementById(`box-${idx}`)
+      }));
+
+      const kpi1Lbl = document.getElementById("kpi1-lbl");
+      const kpi1Val = document.getElementById("kpi1-val");
+      const kpi1Sub = document.getElementById("kpi1-sub");
+      const kpi2Lbl = document.getElementById("kpi2-lbl");
+      const kpi2Val = document.getElementById("kpi2-val");
+      const kpi2Sub = document.getElementById("kpi2-sub");
+
+      const eq1Math = document.getElementById("eq1-math");
+      const eq1Tag = document.getElementById("eq1-tag");
+      const eq2Math = document.getElementById("eq2-math");
+      const eq2Tag = document.getElementById("eq2-tag");
+      const eq3Math = document.getElementById("eq3-math");
+      const eq3Tag = document.getElementById("eq3-tag");
+      const eq4Math = document.getElementById("eq4-math");
+      const eq4Tag = document.getElementById("eq4-tag");
+
+      const m1Name = document.getElementById("m1-name");
+      const m1Val = document.getElementById("m1-val");
+      const barM1 = document.getElementById("bar-m1");
+      const m2Name = document.getElementById("m2-name");
+      const m2Val = document.getElementById("m2-val");
+      const barM2 = document.getElementById("bar-m2");
+      const m3Name = document.getElementById("m3-name");
+      const m3Val = document.getElementById("m3-val");
+      const barM3 = document.getElementById("bar-m3");
+      const statusBox = document.getElementById("status-box");
+      const btnSlow = document.getElementById("btn-slow");
+
+      // Exact criteria listed in PDF pp. 20-21
+      const PDF_CRITERIA = [2, 3, 4, 5, 7, 8, 9, 11, 13, 25, 125];
+
+      const MODE_DEFS = {
+        div: {
+          defaults: [59, 8, 6, 3], // p.7 example: 59 = 8*7 + 3 = 8*8 - 5
+          specs: [
+            { label: 'Entero / Límite (<span class="tex" data-tex="A,N">A,N</span>)', min: 10, max: 120, step: 1 },
+            { label: 'Módulo principal (<span class="tex" data-tex="B,a">B,a</span>)', min: 2, max: 15, step: 1 },
+            { label: 'Segundo módulo (<span class="tex" data-tex="b">b</span>)', min: 2, max: 15, step: 1 },
+            { label: 'Residuo común (<span class="tex" data-tex="\\pm x">±x</span>)', min: 0, max: 14, step: 1 }
+          ]
+        },
+        pow: {
+          defaults: [11, 8, 12, 7], // p.16 example: 11^k mod 8 (g=2) + p.12 example 7N = 5̇
+          specs: [
+            { label: 'Base (<span class="tex" data-tex="m">m</span>)', min: 2, max: 30, step: 1 },
+            { label: 'Módulo (<span class="tex" data-tex="n">n</span>)', min: 2, max: 15, step: 1 },
+            { label: 'Exponente (<span class="tex" data-tex="k">k</span>)', min: 1, max: 150, step: 1 },
+            { label: 'Factor Arquímedes (<span class="tex" data-tex="A">A</span>)', min: 1, max: 24, step: 1 }
+          ]
+        },
+        crit: {
+          defaults: [4, 248, 736, 7], // criterion 7 (idx 4), number 248736, base n=7
+          specs: [
+            { label: 'Criterio decimal', min: 0, max: PDF_CRITERIA.length - 1, step: 1 },
+            { label: 'Cifras altas (<span class="tex" data-tex="\\overline{abc}">abc</span>)', min: 100, max: 999, step: 1 },
+            { label: 'Cifras bajas (<span class="tex" data-tex="\\overline{def}">def</span>)', min: 0, max: 999, step: 1 },
+            { label: 'Base (<span class="tex" data-tex="n">n</span>) — pág. 24', min: 5, max: 12, step: 1 }
+          ]
+        },
+        diof: {
+          defaults: [5, 3, 29, 0], // 5x + 3y = 29 -> (4, 3) + t(3, -5)
+          specs: [
+            { label: 'Coeficiente (<span class="tex" data-tex="a">a</span>)', min: 1, max: 12, step: 1 },
+            { label: 'Coeficiente (<span class="tex" data-tex="b">b</span>)', min: 1, max: 12, step: 1 },
+            { label: 'Término (<span class="tex" data-tex="c">c</span>)', min: -20, max: 50, step: 1 },
+            { label: 'Parámetro (<span class="tex" data-tex="t \\in \\mathbb{Z}">t</span>)', min: -4, max: 4, step: 1 }
+          ]
+        }
+      };
+
+      const modeParams = {
+        div: MODE_DEFS.div.defaults.slice(),
+        pow: MODE_DEFS.pow.defaults.slice(),
+        crit: MODE_DEFS.crit.defaults.slice(),
+        diof: MODE_DEFS.diof.defaults.slice()
+      };
+
+      let state = { mode: "div", slow: false };
+      let timeSec = 0;
+
+      function gcd(a, b) {
+        a = Math.abs(Math.round(a));
+        b = Math.abs(Math.round(b));
+        while (b !== 0) {
+          const t = a % b;
+          a = b;
+          b = t;
+        }
+        return a || 1;
+      }
+
+      function lcm(a, b) {
+        return Math.round((a * b) / gcd(a, b));
+      }
+
+      function extGcd(a, b) {
+        if (b === 0) return { g: Math.abs(a), x: a >= 0 ? 1 : -1, y: 0 };
+        const res = extGcd(b, a % b);
+        return { g: res.g, x: res.y, y: res.x - Math.floor(a / b) * res.y };
+      }
+
+      function modPow(base, exp, mod) {
+        if (mod === 1) return 0;
+        let res = 1;
+        let b = ((base % mod) + mod) % mod;
+        let e = exp;
+        while (e > 0) {
+          if (e & 1) res = (res * b) % mod;
+          b = (b * b) % mod;
+          e >>= 1;
+        }
+        return res;
+      }
+
+      function signedResidue(r, m) {
+        const half = m / 2;
+        return r > half ? r - m : r;
+      }
+
+      function analyzePowers(base, mod, maxViewSteps) {
+        const b = ((base % mod) + mod) % mod;
+        const isPesi = gcd(base, mod) === 1;
+        const seq = [1 % mod];
+        const firstSeen = new Map();
+        firstSeen.set(seq[0], 0);
+        let pre = 0;
+        let period = 1;
+        let found = false;
+
+        for (let j = 1; j <= Math.max(maxViewSteps, mod + 2); j++) {
+          const nxt = (seq[j - 1] * b) % mod;
+          seq.push(nxt);
+          if (!found && firstSeen.has(nxt)) {
+            pre = firstSeen.get(nxt);
+            period = j - pre;
+            found = true;
+          } else if (!found) {
+            firstSeen.set(nxt, j);
+          }
+        }
+        const gaussian = isPesi ? period : null;
+        return { seq, pre, period, isPesi, gaussian, b };
+      }
+
+      function applyModeSliders(mode, resetToDefault) {
+        const def = MODE_DEFS[mode];
+        if (resetToDefault) modeParams[mode] = def.defaults.slice();
+        const vals = modeParams[mode];
+
+        def.specs.forEach((sp, i) => {
+          const sl = sliders[i];
+          sl.lbl.innerHTML = sp.label;
+          sl.input.min = String(sp.min);
+          sl.input.max = String(sp.max);
+          sl.input.step = String(sp.step);
+          sl.input.value = String(vals[i]);
+          LabKit.syncRange(sl.input);
+          LabKit.renderStaticTex(sl.lbl);
+        });
+      }
+
+      function addEl(parent, tag, attrs, text) {
+        const el = LabKit.svgEl(tag, attrs, parent);
+        if (text !== undefined) el.textContent = text;
+        return el;
+      }
+
+      // ─────────────────────────────────────────────────────────────────────
+      // MODE 1: División exacta/inexacta (pp. 3–7) & Conteo / MCM (pp. 5, 12)
+      // ─────────────────────────────────────────────────────────────────────
+      function computeDiv() {
+        const [A, B, b, rawX] = modeParams.div;
+        const k = Math.floor(A / B);
+        const r = A % B;
+        const exact = r === 0;
+        const ke = exact ? k : k + 1;
+        const re = exact ? 0 : B - r;
+
+        const cA = Math.floor(A / B);
+        const cB = Math.floor(A / b);
+        const mcm = lcm(B, b);
+        const cBoth = Math.floor(A / mcm);
+        const onlyXor = cA + cB - 2 * cBoth; // p. 5: múltiplos de a o b pero no de mcm
+        const union = cA + cB - cBoth;
+
+        const xLim = rawX % Math.min(B, b);
+        const mult1 = mcm + xLim;
+        return { A, B, b, k, r, exact, ke, re, cA, cB, mcm, cBoth, onlyXor, union, xLim, mult1 };
+      }
+
+      function renderDivStage(d) {
+        const { A, B, b, k, r, exact, ke, re, cA, cB, mcm, cBoth, onlyXor, union } = d;
+        const x0 = 34;
+        const totalW = 532;
+        const xSup = x0 + totalW;
+
+        addEl(stageContent, "text", { x: x0, y: 27, "font-size": 12, fill: "#cbd5e1", class: "svg-lbl" }, `División inexacta:  ${A} = ${B}̇ + ${r} = ${B}̇ − ${re}`);
+        addEl(stageContent, "text", { x: xSup, y: 27, "text-anchor": "end", "font-size": 11.8, fill: exact ? "#34d399" : "#fde68a", class: "svg-num" },
+          exact ? `Exacta (${B} | ${A})` : `r + rₑ = ${r} + ${re} = ${B}`);
+
+        const barY = 42;
+        const barH = 34;
+        const topTarget = ke * B;
+        const blockEls = [];
+        let resRectEl = null;
+
+        if (ke <= 9) {
+          const uW = totalW / topTarget;
+          for (let i = 0; i < k; i++) {
+            const bx = x0 + i * B * uW;
+            const bw = B * uW;
+            blockEls.push(addEl(stageContent, "rect", {
+              x: (bx + 1).toFixed(1), y: barY, width: Math.max(4, bw - 2).toFixed(1), height: barH, rx: 4,
+              fill: "#111726", stroke: "rgba(148,163,184,0.34)", "stroke-width": 1.1
+            }));
+            if (bw >= 26) {
+              addEl(stageContent, "text", {
+                x: (bx + bw / 2).toFixed(1), y: barY + 21, "text-anchor": "middle",
+                "font-size": 11.8, fill: "#cbd5e1", class: "svg-num"
+              }, `${B}`);
+            }
+          }
+          if (!exact) {
+            const rx = x0 + k * B * uW;
+            const rw = r * uW;
+            resRectEl = addEl(stageContent, "rect", {
+              x: (rx + 1).toFixed(1), y: barY, width: Math.max(5, rw - 2).toFixed(1), height: barH, rx: 4,
+              fill: "rgba(56,189,248,0.22)", stroke: "#38bdf8", "stroke-width": 1.3
+            });
+            if (rw >= 22) {
+              addEl(stageContent, "text", {
+                x: (rx + rw / 2).toFixed(1), y: barY + 21, "text-anchor": "middle",
+                "font-size": 11.8, fill: "#bae6fd", class: "svg-num"
+              }, `+${r}`);
+            }
+          }
+        } else {
+          const qW = exact ? totalW : totalW * 0.78;
+          const rW = exact ? 0 : totalW - qW;
+          const b1W = qW * 0.28;
+          const gapW = qW * 0.36;
+          const bLastW = qW - b1W - gapW;
+
+          blockEls.push(addEl(stageContent, "rect", {
+            x: x0, y: barY, width: (b1W - 2).toFixed(1), height: barH, rx: 4,
+            fill: "#111726", stroke: "rgba(148,163,184,0.34)", "stroke-width": 1.1
+          }));
+          addEl(stageContent, "text", { x: (x0 + b1W / 2).toFixed(1), y: barY + 21, "text-anchor": "middle", "font-size": 11.8, fill: "#cbd5e1", class: "svg-num" }, `${B}`);
+
+          blockEls.push(addEl(stageContent, "rect", {
+            x: (x0 + b1W + 2).toFixed(1), y: barY, width: (gapW - 4).toFixed(1), height: barH, rx: 4,
+            fill: "rgba(255,255,255,0.025)", stroke: "rgba(148,163,184,0.18)", "stroke-dasharray": "4 3", "stroke-width": 1
+          }));
+          addEl(stageContent, "text", { x: (x0 + b1W + gapW / 2).toFixed(1), y: barY + 21, "text-anchor": "middle", "font-size": 11.8, fill: "#94a3b8", class: "svg-num" }, `${k - 2} × ${B}`);
+
+          blockEls.push(addEl(stageContent, "rect", {
+            x: (x0 + b1W + gapW + 1).toFixed(1), y: barY, width: (bLastW - 2).toFixed(1), height: barH, rx: 4,
+            fill: "#111726", stroke: "rgba(148,163,184,0.34)", "stroke-width": 1.1
+          }));
+          addEl(stageContent, "text", { x: (x0 + b1W + gapW + bLastW / 2).toFixed(1), y: barY + 21, "text-anchor": "middle", "font-size": 11.8, fill: "#cbd5e1", class: "svg-num" }, `${B}`);
+
+          if (!exact) {
+            resRectEl = addEl(stageContent, "rect", {
+              x: (x0 + qW + 1).toFixed(1), y: barY, width: (rW - 2).toFixed(1), height: barH, rx: 4,
+              fill: "rgba(56,189,248,0.22)", stroke: "#38bdf8", "stroke-width": 1.3
+            });
+            addEl(stageContent, "text", { x: (x0 + qW + rW / 2).toFixed(1), y: barY + 21, "text-anchor": "middle", "font-size": 11.8, fill: "#bae6fd", class: "svg-num" }, `+${r}`);
+          }
+        }
+
+        const uActual = ke <= 9 ? (totalW / topTarget) : (exact ? totalW / topTarget : (totalW * 0.78) / (k * B));
+        const xInf = ke <= 9 ? x0 + k * B * uActual : (exact ? xSup : x0 + totalW * 0.78);
+        const xA = exact ? xSup : (ke <= 9 ? x0 + A * uActual : xSup);
+
+        // Exceso bar (y = 114, h = 30)
+        const exY = 114;
+        const exH = 30;
+        if (exact) {
+          addEl(stageContent, "rect", { x: x0, y: exY, width: totalW, height: exH, rx: 5, fill: "rgba(52,211,153,0.10)", stroke: "#34d399", "stroke-width": 1.2 });
+          addEl(stageContent, "text", { x: 300, y: exY + 19, "text-anchor": "middle", "font-size": 12, fill: "#6ee7b7", class: "svg-num" }, `${A} = ${B} × ${k}  (residuo 0)`);
+        } else {
+          const splitX = ke <= 9 ? xA : x0 + totalW * 0.78;
+          const nW = splitX - x0;
+          const gW = xSup - splitX;
+          addEl(stageContent, "rect", { x: x0, y: exY, width: Math.max(24, nW - 2).toFixed(1), height: exH, rx: 4, fill: "#111726", stroke: "rgba(255,255,255,0.15)", "stroke-width": 1 });
+          addEl(stageContent, "text", { x: (x0 + nW / 2).toFixed(1), y: exY + 19, "text-anchor": "middle", "font-size": 11.8, fill: "#e2e8f0", class: "svg-num" }, `A = ${A}`);
+          addEl(stageContent, "rect", { x: (splitX + 1).toFixed(1), y: exY, width: Math.max(14, gW - 1).toFixed(1), height: exH, rx: 4, fill: "rgba(245,158,11,0.18)", stroke: "#f59e0b", "stroke-width": 1.2, "stroke-dasharray": "4 3" });
+          addEl(stageContent, "text", { x: (splitX + gW / 2).toFixed(1), y: exY + 19, "text-anchor": "middle", "font-size": 11.8, fill: "#fde68a", class: "svg-num" }, `−${re}`);
+        }
+
+        // Axis between bars (y = 95)
+        const axY = 95;
+        addEl(stageContent, "line", { x1: x0, y1: axY, x2: xSup, y2: axY, stroke: "rgba(255,255,255,0.16)", "stroke-width": 1.3 });
+        addEl(stageContent, "circle", { cx: x0, cy: axY, r: 3, fill: "#94a3b8" });
+        addEl(stageContent, "text", { x: x0, y: 162, "text-anchor": "start", "font-size": 11.2, fill: "#94a3b8", class: "svg-num" }, "0");
+        if (!exact && k > 0) {
+          addEl(stageContent, "circle", { cx: xInf.toFixed(1), cy: axY, r: 3.5, fill: "#cbd5e1" });
+          addEl(stageContent, "text", { x: Math.max(92, Math.min(xInf, xSup - 170)).toFixed(1), y: 162, "text-anchor": "middle", "font-size": 11.4, fill: "#cbd5e1", class: "svg-num" }, `B·k = ${B * k}`);
+        }
+        addEl(stageContent, "circle", { cx: xA.toFixed(1), cy: axY, r: 4.5, fill: "#38bdf8", stroke: "#07090f", "stroke-width": 1.3 });
+        addEl(stageContent, "text", { x: xSup, y: 162, "text-anchor": "end", "font-size": 11.4, fill: "#fde68a", class: "svg-num" }, `B·(k+1) = ${B * ke}`);
+
+        // Divider
+        addEl(stageContent, "line", { x1: x0, y1: 178, x2: xSup, y2: 178, stroke: "rgba(255,255,255,0.08)", "stroke-width": 1 });
+
+        // Bottom: Conteo en {1,...,N} + Venn (pág. 5)
+        addEl(stageContent, "text", { x: x0, y: 200, "font-size": 12, fill: "#f8fafc", class: "svg-lbl" }, `Múltiplos en {1, 2, …, ${A}}:  ${B}̇ vs. ${b}̇`);
+        addEl(stageContent, "text", { x: xSup, y: 200, "text-anchor": "end", "font-size": 11.6, fill: "#34d399", class: "svg-num" }, `MCM(${B}, ${b}) = ${mcm}`);
+
+        // Venn diagram (left)
+        const cx1 = 122;
+        const cx2 = 192;
+        const cyV = 278;
+        const rV = 48;
+        addEl(stageContent, "circle", { cx: cx1, cy: cyV, r: rV, fill: "rgba(56,189,248,0.12)", stroke: "#38bdf8", "stroke-width": 1.3 });
+        addEl(stageContent, "circle", { cx: cx2, cy: cyV, r: rV, fill: "rgba(167,139,250,0.12)", stroke: "#a78bfa", "stroke-width": 1.3 });
+        addEl(stageContent, "text", { x: cx1 - 14, y: 222, "text-anchor": "middle", "font-size": 11.8, fill: "#bae6fd", class: "svg-num" }, `${B}̇ (${cA})`);
+        addEl(stageContent, "text", { x: cx2 + 14, y: 222, "text-anchor": "middle", "font-size": 11.8, fill: "#ddd6fe", class: "svg-num" }, `${b}̇ (${cB})`);
+        addEl(stageContent, "text", { x: cx1 - 24, y: cyV + 5, "text-anchor": "middle", "font-size": 15, fill: "#f8fafc", class: "svg-num" }, `${cA - cBoth}`);
+        addEl(stageContent, "text", { x: (cx1 + cx2) / 2, y: cyV + 5, "text-anchor": "middle", "font-size": 14, fill: "#6ee7b7", class: "svg-num" }, `${cBoth}`);
+        addEl(stageContent, "text", { x: cx2 + 24, y: cyV + 5, "text-anchor": "middle", "font-size": 15, fill: "#f8fafc", class: "svg-num" }, `${cB - cBoth}`);
+        addEl(stageContent, "text", { x: (cx1 + cx2) / 2, y: 342, "text-anchor": "middle", "font-size": 11, fill: "#94a3b8", class: "svg-lbl" }, `Intersección = ${mcm}̇`);
+
+        // Conteo panel (right)
+        const px = 290;
+        const pw = 276;
+        addEl(stageContent, "rect", { x: px, y: 214, width: pw, height: 126, rx: 8, fill: "#0c1018", stroke: "rgba(255,255,255,0.09)", "stroke-width": 1 });
+        addEl(stageContent, "text", { x: px + 14, y: 238, "font-size": 12, fill: "#cbd5e1", class: "svg-num" }, `⌊${A}/${B}⌋ = ${cA} múltiplos de ${B}`);
+        addEl(stageContent, "text", { x: px + 14, y: 261, "font-size": 12, fill: "#cbd5e1", class: "svg-num" }, `⌊${A}/${b}⌋ = ${cB} múltiplos de ${b}`);
+        addEl(stageContent, "text", { x: px + 14, y: 284, "font-size": 12, fill: "#6ee7b7", class: "svg-num" }, `⌊${A}/${mcm}⌋ = ${cBoth} de ambos (${mcm}̇)`);
+        addEl(stageContent, "line", { x1: px + 12, y1: 296, x2: px + pw - 12, y2: 296, stroke: "rgba(255,255,255,0.08)", "stroke-width": 1 });
+        addEl(stageContent, "text", { x: px + 14, y: 317, "font-size": 11.8, fill: "#f8fafc", class: "svg-num" }, `${B}̇ o ${b}̇ pero no ${mcm}̇: ${onlyXor}`);
+        addEl(stageContent, "text", { x: px + 14, y: 334, "font-size": 11.2, fill: "#94a3b8", class: "svg-num" }, `Al menos uno (${B}̇ ∪ ${b}̇): ${union}`);
+
+        return { blockEls, resRectEl, isSummary: ke > 9 };
+      }
+
+      // ─────────────────────────────────────────────────────────────────────
+      // MODE 2: Binomio de Newton, Restos Potenciales, Gaussiano & Arquímedes
+      // ─────────────────────────────────────────────────────────────────────
+      function computePow() {
+        const [m, n, k, A] = modeParams.pow;
+        const pow = analyzePowers(m, n, Math.max(k, 8));
+        const rk = modPow(m, k, n);
+        const r1 = ((m % n) + n) % n;
+        const re1 = r1 === 0 ? 0 : n - r1;
+        const useNeg = re1 > 0 && re1 < r1;
+
+        const dArch = gcd(A, n);
+        const nRed = n / dArch;
+        const kModG = pow.gaussian ? k % pow.gaussian : null;
+        return { m, n, k, A, pow, rk, r1, re1, useNeg, dArch, nRed, kModG };
+      }
+
+      function renderPowStage(d) {
+        const { m, n, k, A, pow, rk, r1, re1, useNeg, dArch, nRed, kModG } = d;
+        const seq = pow.seq;
+
+        // Left: Modular Clock Z_n (no electron orb!)
+        const cx = 172;
+        const cy = 158;
+        const R = 104;
+        addEl(stageContent, "text", { x: cx, y: 26, "text-anchor": "middle", "font-size": 12.2, fill: "#cbd5e1", class: "svg-lbl" }, `Restos potenciales: ${m}ʲ mod ${n}`);
+        addEl(stageContent, "circle", { cx, cy, r: R, fill: "none", stroke: "rgba(255,255,255,0.08)", "stroke-width": 1.1 });
+
+        const pos = [];
+        for (let i = 0; i < n; i++) {
+          const ang = -Math.PI / 2 + (i * 2 * Math.PI) / n;
+          pos.push({ x: cx + R * Math.cos(ang), y: cy + R * Math.sin(ang) });
+        }
+
+        const showSteps = Math.min(k, n + 4);
+        const hopSegments = [];
+        for (let j = 0; j < showSteps; j++) {
+          const a = pos[seq[j]];
+          const b = pos[seq[j + 1]];
+          if (!a || !b) continue;
+          if (seq[j] === seq[j + 1]) {
+            hopSegments.push({
+              from: seq[j], to: seq[j + 1],
+              el: addEl(stageContent, "circle", { cx: a.x.toFixed(1), cy: a.y.toFixed(1), r: 16, fill: "none", stroke: "rgba(56,189,248,0.42)", "stroke-width": 1.2 })
+            });
+          } else {
+            const dx = b.x - a.x;
+            const dy = b.y - a.y;
+            const len = Math.hypot(dx, dy) || 1;
+            const sh = 14.5;
+            hopSegments.push({
+              from: seq[j], to: seq[j + 1],
+              el: addEl(stageContent, "line", {
+                x1: (a.x + (dx / len) * sh).toFixed(1),
+                y1: (a.y + (dy / len) * sh).toFixed(1),
+                x2: (b.x - (dx / len) * sh).toFixed(1),
+                y2: (b.y - (dy / len) * sh).toFixed(1),
+                stroke: "rgba(148,163,184,0.34)", "stroke-width": 1.2, "marker-end": "url(#arr-sky)"
+              })
+            });
+          }
+        }
+
+        const visited = new Set(seq.slice(0, Math.min(k, seq.length - 1) + 1));
+        const nodeEls = [];
+        for (let i = 0; i < n; i++) {
+          const p = pos[i];
+          const isTarget = i === rk;
+          const isVisited = visited.has(i);
+          const circleEl = addEl(stageContent, "circle", {
+            cx: p.x.toFixed(1), cy: p.y.toFixed(1), r: isTarget ? 13 : 11.5,
+            fill: isTarget ? "#172033" : (isVisited ? "#0f172a" : "#0a0d14"),
+            stroke: isTarget ? "#38bdf8" : (isVisited ? "#94a3b8" : "rgba(255,255,255,0.16)"),
+            "stroke-width": isTarget ? 2.1 : 1.1
+          });
+          nodeEls.push({ circleEl, isTarget, isVisited });
+          addEl(stageContent, "text", {
+            x: p.x.toFixed(1), y: (p.y + 4).toFixed(1), "text-anchor": "middle",
+            "font-size": 11, fill: isTarget ? "#f8fafc" : (isVisited ? "#cbd5e1" : "#64748b"), class: "svg-num"
+          }, `${i}`);
+        }
+
+        addEl(stageContent, "text", { x: cx, y: cy - 8, "text-anchor": "middle", "font-size": 11.4, fill: "#94a3b8", class: "svg-lbl" }, `${m}^${k} mod ${n}`);
+        addEl(stageContent, "text", { x: cx, y: cy + 16, "text-anchor": "middle", "font-size": 21, fill: "#f8fafc", class: "svg-num" }, `r = ${rk}`);
+
+        // Bottom-left card: Arquímedes (pág. 12)
+        addEl(stageContent, "rect", { x: 24, y: 294, width: 296, height: 46, rx: 7, fill: "#0c1018", stroke: "rgba(255,255,255,0.09)", "stroke-width": 1 });
+        addEl(stageContent, "text", { x: 36, y: 313, "font-size": 11.5, fill: "#94a3b8", class: "svg-lbl" }, `Arquímedes (pág. 12):  ${A} · X = ${n}̇`);
+        addEl(stageContent, "text", {
+          x: 36, y: 331, "font-size": 12,
+          fill: dArch === 1 ? "#6ee7b7" : "#bae6fd", class: "svg-num"
+        }, dArch === 1 ? `MCD(${A}, ${n}) = 1 (PESI)  ⇒  X = ${n}̇` : `MCD(${A}, ${n}) = ${dArch}  ⇒  X = ${nRed === 1 ? "ℤ" : nRed + "̇"}`);
+
+        // Right card: Newton (pág. 14) + Tabla restos + Gaussiano (pág. 16)
+        const rx = 336;
+        const rw = 240;
+        addEl(stageContent, "rect", { x: rx, y: 22, width: rw, height: 318, rx: 9, fill: "#0c1018", stroke: "rgba(255,255,255,0.09)", "stroke-width": 1 });
+        addEl(stageContent, "text", { x: rx + 14, y: 43, "font-size": 12, fill: "#f8fafc", class: "svg-lbl" }, "Binomio de Newton");
+        addEl(stageContent, "text", {
+          x: rx + rw - 14, y: 43, "text-anchor": "end", "font-size": 11.5,
+          fill: pow.isPesi ? "#34d399" : "#f59e0b", class: "svg-num"
+        }, pow.isPesi ? `g = ${pow.gaussian}` : `MCD=${gcd(m, n)}>1`);
+
+        addEl(stageContent, "rect", { x: rx + 12, y: 54, width: rw - 24, height: 48, rx: 6, fill: "#090c14", stroke: "rgba(56,189,248,0.24)", "stroke-width": 1 });
+        const newtonExpr = useNeg
+          ? `(${n}̇ − ${re1})^${k} = ${n}̇ + (−${re1})^${k}`
+          : `(${n}̇ + ${r1})^${k} = ${n}̇ + ${r1}^${k}`;
+        addEl(stageContent, "text", { x: rx + rw / 2, y: 74, "text-anchor": "middle", "font-size": 11.6, fill: "#cbd5e1", class: "svg-num" }, newtonExpr);
+        addEl(stageContent, "text", { x: rx + rw / 2, y: 93, "text-anchor": "middle", "font-size": 12.2, fill: "#38bdf8", class: "svg-num" }, `= ${n}̇ + ${rk}`);
+
+        // Restos sucesivos (6 filas)
+        const startJ = 0;
+        const rows = Math.min(6, seq.length);
+        for (let j = 0; j < rows; j++) {
+          const ry = 124 + j * 28;
+          const rVal = seq[startJ + j];
+          const isGauss = pow.isPesi && j === pow.gaussian;
+          const isMatch = (k % pow.period === j && pow.isPesi) || (j === k);
+
+          if (isMatch) {
+            addEl(stageContent, "rect", { x: rx + 12, y: ry - 15, width: rw - 24, height: 22, rx: 4, fill: "rgba(56,189,248,0.13)", stroke: "rgba(56,189,248,0.34)", "stroke-width": 1 });
+          }
+          addEl(stageContent, "text", { x: rx + 20, y: ry, "font-size": 11.8, fill: isMatch ? "#f8fafc" : "#cbd5e1", class: "svg-num" }, `${m}^${j} = ${n}̇ + ${rVal}`);
+          addEl(stageContent, "text", {
+            x: rx + rw - 20, y: ry, "text-anchor": "end", "font-size": 11.2,
+            fill: isGauss ? "#34d399" : "#64748b", class: "svg-num"
+          }, isGauss ? `g=${pow.gaussian}` : (j === 0 ? "base" : ""));
+        }
+
+        // Reducción de exponente (pág. 16)
+        addEl(stageContent, "line", { x1: rx + 12, y1: 292, x2: rx + rw - 12, y2: 292, stroke: "rgba(255,255,255,0.08)", "stroke-width": 1 });
+        addEl(stageContent, "text", {
+          x: rx + rw / 2, y: 312, "text-anchor": "middle", "font-size": 11.6,
+          fill: pow.isPesi ? "#6ee7b7" : "#fde68a", class: "svg-num"
+        }, pow.isPesi ? `${k} = ${pow.gaussian}̇ + ${kModG} ⇒ ${m}^${kModG} = ${n}̇ + ${rk}` : `No PESI: no aplica gaussiano`);
+        addEl(stageContent, "text", {
+          x: rx + rw / 2, y: 330, "text-anchor": "middle", "font-size": 11, fill: "#94a3b8", class: "svg-lbl"
+        }, pow.isPesi ? `Definición pág. 16: ${m}^${pow.gaussian} = ${n}̇ + 1` : `Preperíodo = ${pow.pre}, período = ${pow.period}`);
+
+        return { hopSegments, nodeEls };
+      }
+
+      // ─────────────────────────────────────────────────────────────────────
+      // MODE 3: Criterios de Divisibilidad en Base 10 (pp. 20–21) & Base n (pp. 18, 24)
+      // ─────────────────────────────────────────────────────────────────────
+      function getCriterionRule(m) {
+        // Exact weights for 6 digits [a, b, c, d, e, f] from right to left (f = units)
+        if (m === 2) return { weights: [0, 0, 0, 0, 0, 1], labels: ["—", "—", "—", "—", "—", "últ."], formula: "f = 2̇" };
+        if (m === 4) return { weights: [0, 0, 0, 0, 10, 1], labels: ["—", "—", "—", "—", "e", "f"], formula: "ef̅ = 4̇ (2e+f)" };
+        if (m === 8) return { weights: [0, 0, 0, 4, 2, 1], labels: ["—", "—", "—", "×4", "×2", "×1"], formula: "4d + 2e + 1f = 8̇" };
+        if (m === 5) return { weights: [0, 0, 0, 0, 0, 1], labels: ["—", "—", "—", "—", "—", "últ."], formula: "f = 5̇ (0 ó 5)" };
+        if (m === 25) return { weights: [0, 0, 0, 0, 10, 1], labels: ["—", "—", "—", "—", "e", "f"], formula: "ef̅ ∈ {00,25,50,75}" };
+        if (m === 125) return { weights: [0, 0, 0, 100, 10, 1], labels: ["—", "—", "—", "d", "e", "f"], formula: "def̅ = 125̇" };
+        if (m === 3) return { weights: [1, 1, 1, 1, 1, 1], labels: ["+a", "+b", "+c", "+d", "+e", "+f"], formula: "a+b+c+d+e+f = 3̇" };
+        if (m === 9) return { weights: [1, 1, 1, 1, 1, 1], labels: ["+a", "+b", "+c", "+d", "+e", "+f"], formula: "a+b+c+d+e+f = 9̇" };
+        if (m === 11) return { weights: [-1, 1, -1, 1, -1, 1], labels: ["−", "+", "−", "+", "−", "+"], formula: "f−e+d−c+b−a = 11̇" };
+        if (m === 7) return { weights: [-2, -3, -1, 2, 3, 1], labels: ["−2", "−3", "−1", "+2", "+3", "+1"], formula: "1f+3e+2d−1c−3b−2a = 7̇" };
+        // 13
+        return { weights: [4, 3, -1, -4, -3, 1], labels: ["+4", "+3", "−1", "−4", "−3", "+1"], formula: "1f−3e−4d−1c+3b+4a = 13̇" };
+      }
+
+      function computeCrit() {
+        const [critIdx, hi, lo, baseN] = modeParams.crit;
+        const critM = PDF_CRITERIA[Math.max(0, Math.min(PDF_CRITERIA.length - 1, critIdx))];
+        const num6 = hi * 1000 + lo;
+        const str6 = String(num6).padStart(6, "0");
+        const digits6 = str6.split("").map((ch) => parseInt(ch, 10));
+        const rule = getCriterionRule(critM);
+        const weighted = digits6.reduce((acc, dg, idx) => acc + dg * rule.weights[idx], 0);
+        const rem6 = num6 % critM;
+
+        // Base n 4-digit numeral built deterministically from hi & lo (p. 18 & p. 24)
+        const b3 = 1 + (hi % (baseN - 1));
+        const b2 = Math.floor(hi / 10) % baseN;
+        const b1 = Math.floor(lo / 10) % baseN;
+        const b0 = lo % baseN;
+        const bDigits = [b3, b2, b1, b0];
+        const bStr = bDigits.join("");
+        const bVal10 = ((b3 * baseN + b2) * baseN + b1) * baseN + b0;
+        const bLast2 = b1 * baseN + b0;
+        const bLast3 = (b2 * baseN + b1) * baseN + b0;
+
+        const sumBase = bDigits.reduce((a, b) => a + b, 0);
+        const altBase = b0 - b1 + b2 - b3; // orden impar − orden par (pág. 24)
+        const remNm1 = sumBase % (baseN - 1);
+        const remNp1 = ((altBase % (baseN + 1)) + (baseN + 1)) % (baseN + 1);
+
+        return { critM, num6, str6, digits6, rule, weighted, rem6, baseN, bDigits, bStr, bVal10, bLast2, bLast3, sumBase, altBase, remNm1, remNp1 };
+      }
+
+      function renderCritStage(d) {
+        const { critM, str6, digits6, rule, weighted, rem6, baseN, bDigits, bStr, bLast2, bLast3, sumBase, altBase, remNm1, remNp1 } = d;
+        const isDiv = rem6 === 0;
+
+        addEl(stageContent, "text", { x: 30, y: 27, "font-size": 12.2, fill: "#f8fafc", class: "svg-lbl" }, `Criterio por ${critM} (base 10):  ${str6}`);
+        addEl(stageContent, "text", { x: 562, y: 27, "text-anchor": "end", "font-size": 12, fill: isDiv ? "#34d399" : "#fde68a", class: "svg-num" },
+          isDiv ? `${str6} = ${critM}̇ (divisible)` : `${str6} = ${critM}̇ + ${rem6}`);
+
+        const cardW = 82;
+        const gap = 8;
+        const startX = 30;
+        const digitCards = [];
+
+        for (let i = 0; i < 6; i++) {
+          const cx = startX + i * (cardW + gap);
+          const w = rule.weights[i];
+          const active = w !== 0;
+          const rectEl = addEl(stageContent, "rect", {
+            x: cx, y: 40, width: cardW, height: 96, rx: 7,
+            fill: active ? "#0c1018" : "#090b10",
+            stroke: active ? "rgba(56,189,248,0.28)" : "rgba(255,255,255,0.06)",
+            "stroke-width": 1
+          });
+          digitCards.push({ el: rectEl, active });
+
+          addEl(stageContent, "text", { x: cx + cardW / 2, y: 58, "text-anchor": "middle", "font-size": 11.2, fill: active ? "#38bdf8" : "#64748b", class: "svg-num" }, rule.labels[i]);
+          addEl(stageContent, "text", { x: cx + cardW / 2, y: 94, "text-anchor": "middle", "font-size": 24, fill: active ? "#f8fafc" : "#64748b", class: "svg-num" }, `${digits6[i]}`);
+          const contrib = digits6[i] * w;
+          const subTxt = !active ? "no usa" : (critM === 4 || critM === 8 || critM === 25 || critM === 125 || critM === 2 || critM === 5 ? `cifra ${"abcdef"[i]}` : `${contrib >= 0 ? "+" + contrib : contrib}`);
+          addEl(stageContent, "text", { x: cx + cardW / 2, y: 122, "text-anchor": "middle", "font-size": 11, fill: active ? "#cbd5e1" : "#64748b", class: "svg-num" }, subTxt);
+        }
+
+        // Summary box for decimal criterion
+        addEl(stageContent, "rect", { x: 30, y: 146, width: 532, height: 32, rx: 6, fill: "#0c1019", stroke: isDiv ? "rgba(52,211,153,0.34)" : "rgba(255,255,255,0.09)", "stroke-width": 1 });
+        addEl(stageContent, "text", { x: 296, y: 167, "text-anchor": "middle", "font-size": 12, fill: isDiv ? "#6ee7b7" : "#f8fafc", class: "svg-num" },
+          `${rule.formula}   |   valor = ${weighted} = ${critM}̇ + ${rem6}`);
+
+        // Divider
+        addEl(stageContent, "line", { x1: 30, y1: 192, x2: 562, y2: 192, stroke: "rgba(255,255,255,0.08)", "stroke-width": 1 });
+
+        // Bottom: Base n (pp. 18 & 24)
+        addEl(stageContent, "text", { x: 30, y: 214, "font-size": 12, fill: "#f8fafc", class: "svg-lbl" }, `Divisibilidad en base n = ${baseN}:  ${bStr}_(${baseN})`);
+        addEl(stageContent, "text", { x: 562, y: 214, "text-anchor": "end", "font-size": 11.5, fill: "#94a3b8", class: "svg-num" }, `n−1 = ${baseN - 1}   ·   n+1 = ${baseN + 1}`);
+
+        // Left: p. 18 decomposition
+        addEl(stageContent, "rect", { x: 30, y: 226, width: 256, height: 114, rx: 8, fill: "#0c1018", stroke: "rgba(255,255,255,0.09)", "stroke-width": 1 });
+        addEl(stageContent, "text", { x: 44, y: 247, "font-size": 11.2, fill: "#94a3b8", class: "svg-lbl" }, "Respecto a potencias de su base (pág. 18)");
+        addEl(stageContent, "text", { x: 44, y: 272, "font-size": 12, fill: "#bae6fd", class: "svg-num" }, `= ${baseN}̇ + ${bDigits[3]}`);
+        addEl(stageContent, "text", { x: 44, y: 297, "font-size": 12, fill: "#cbd5e1", class: "svg-num" }, `= (${baseN}²)̇ + ${bDigits[2]}${bDigits[3]}_(${baseN}) = ${baseN * baseN}̇ + ${bLast2}`);
+        addEl(stageContent, "text", { x: 44, y: 322, "font-size": 12, fill: "#cbd5e1", class: "svg-num" }, `= (${baseN}³)̇ + ${bDigits[1]}${bDigits[2]}${bDigits[3]}_(${baseN}) = ${baseN ** 3}̇ + ${bLast3}`);
+
+        // Right: p. 24 criteria (n-1) & (n+1)
+        addEl(stageContent, "rect", { x: 302, y: 226, width: 260, height: 114, rx: 8, fill: "#0c1018", stroke: "rgba(255,255,255,0.09)", "stroke-width": 1 });
+        addEl(stageContent, "text", { x: 316, y: 247, "font-size": 11.2, fill: "#94a3b8", class: "svg-lbl" }, "Criterios por (n−1) y (n+1) (pág. 24)");
+        addEl(stageContent, "text", { x: 316, y: 274, "font-size": 12, fill: remNm1 === 0 ? "#6ee7b7" : "#f8fafc", class: "svg-num" },
+          `Por ${baseN - 1}: Σ = ${bDigits.join("+")} = ${sumBase} = ${baseN - 1}̇ + ${remNm1}`);
+        addEl(stageContent, "text", { x: 316, y: 300, "font-size": 12, fill: remNp1 === 0 ? "#6ee7b7" : "#f8fafc", class: "svg-num" },
+          `Por ${baseN + 1}: ${bDigits[3]}−${bDigits[2]}+${bDigits[1]}−${bDigits[0]} = ${altBase} = ${baseN + 1}̇ + ${remNp1}`);
+        addEl(stageContent, "text", { x: 316, y: 325, "font-size": 11.2, fill: "#94a3b8", class: "svg-lbl" },
+          "Signos + − + − desde la derecha");
+
+        return { digitCards };
+      }
+
+      // ─────────────────────────────────────────────────────────────────────
+      // MODE 4: Ecuación Diofántica Lineal ax + by = c (pág. 26)
+      // ─────────────────────────────────────────────────────────────────────
+      function computeDiof() {
+        const [a, b, c, t] = modeParams.diof;
+        const eg = extGcd(a, b);
+        const d = eg.g;
+        const hasSol = c % d === 0;
+        const p = a / d;
+        const q = b / d;
+        const r = hasSol ? c / d : null;
+
+        let x0 = null;
+        let y0 = null;
+        let xt = null;
+        let yt = null;
+        if (hasSol) {
+          let bx = eg.x * r;
+          let by = eg.y * r;
+          // Shift particular solution close to small |x0| for visual clarity
+          const shift = Math.round(-bx / q);
+          x0 = bx + q * shift;
+          y0 = by - p * shift;
+          xt = x0 + q * t;
+          yt = y0 - p * t;
+        }
+        return { a, b, c, t, d, hasSol, p, q, r, x0, y0, xt, yt };
+      }
+
+      function renderDiofStage(model) {
+        const { a, b, c, t, d, hasSol, p, q, r, x0, y0, xt, yt } = model;
+
+        // Lattice plot box: x in [34, 342], y in [34, 316]
+        const px0 = 34;
+        const py0 = 34;
+        const pw = 308;
+        const ph = 282;
+
+        addEl(stageContent, "text", { x: 34, y: 24, "font-size": 12.2, fill: "#f8fafc", class: "svg-lbl" }, `Recta en ℝ² y retícula ℤ²:  ${a}x + ${b}y = ${c}`);
+        addEl(stageContent, "rect", { x: px0, y: py0, width: pw, height: ph, rx: 6, fill: "#090c14", stroke: "rgba(255,255,255,0.10)", "stroke-width": 1 });
+
+        const cxVal = hasSol ? x0 : 0;
+        const cyVal = hasSol ? y0 : Math.round(c / b);
+        const spanX = 8;
+        const spanY = 8;
+        const minX = cxVal - spanX;
+        const maxX = cxVal + spanX;
+        const minY = cyVal - spanY;
+        const maxY = cyVal + spanY;
+
+        const mapX = (x) => px0 + ((x - minX) / (maxX - minX)) * pw;
+        const mapY = (y) => py0 + ph - ((y - minY) / (maxY - minY)) * ph;
+
+        const plotG = addEl(stageContent, "g", { "clip-path": "url(#diof-clip)" });
+
+        // Grid lines + integer lattice dots
+        for (let gx = Math.ceil(minX); gx <= Math.floor(maxX); gx++) {
+          const sx = mapX(gx);
+          addEl(plotG, "line", {
+            x1: sx.toFixed(1), y1: py0, x2: sx.toFixed(1), y2: py0 + ph,
+            stroke: gx === 0 ? "rgba(255,255,255,0.28)" : "rgba(255,255,255,0.04)",
+            "stroke-width": gx === 0 ? 1.2 : 1
+          });
+        }
+        for (let gy = Math.ceil(minY); gy <= Math.floor(maxY); gy++) {
+          const sy = mapY(gy);
+          addEl(plotG, "line", {
+            x1: px0, y1: sy.toFixed(1), x2: px0 + pw, y2: sy.toFixed(1),
+            stroke: gy === 0 ? "rgba(255,255,255,0.28)" : "rgba(255,255,255,0.04)",
+            "stroke-width": gy === 0 ? 1.2 : 1
+          });
+        }
+
+        // Line ax + by = c across viewport
+        const xA = minX - 2;
+        const xB = maxX + 2;
+        const yA = (c - a * xA) / b;
+        const yB = (c - a * xB) / b;
+        addEl(plotG, "line", {
+          x1: mapX(xA).toFixed(1), y1: mapY(yA).toFixed(1),
+          x2: mapX(xB).toFixed(1), y2: mapY(yB).toFixed(1),
+          stroke: hasSol ? "#38bdf8" : "#f59e0b",
+          "stroke-width": 1.8,
+          "stroke-dasharray": hasSol ? "" : "6 4"
+        });
+
+        let activeRing = null;
+        if (hasSol) {
+          // Plot solutions for integer k
+          for (let tk = -8; tk <= 8; tk++) {
+            const sx = x0 + q * tk;
+            const sy = y0 - p * tk;
+            if (sx < minX - 0.5 || sx > maxX + 0.5 || sy < minY - 0.5 || sy > maxY + 0.5) continue;
+            const cxDot = mapX(sx);
+            const cyDot = mapY(sy);
+            const isActive = tk === t;
+            if (isActive) {
+              activeRing = addEl(plotG, "circle", { cx: cxDot.toFixed(1), cy: cyDot.toFixed(1), r: 10, fill: "none", stroke: "#34d399", "stroke-width": 1.5, opacity: "0.8" });
+            }
+            addEl(plotG, "circle", {
+              cx: cxDot.toFixed(1), cy: cyDot.toFixed(1), r: isActive ? 5.2 : 3.8,
+              fill: isActive ? "#34d399" : "#e0f2fe", stroke: "#07090f", "stroke-width": 1.2
+            });
+            if (isActive) {
+              const lblY = cyDot < py0 + 26 ? cyDot + 18 : cyDot - 12;
+              const anchor = cxDot > px0 + pw - 62 ? "end" : (cxDot < px0 + 62 ? "start" : "middle");
+              addEl(plotG, "text", { x: cxDot.toFixed(1), y: lblY.toFixed(1), "text-anchor": anchor, "font-size": 11.4, fill: "#6ee7b7", class: "svg-num" }, `(${sx}, ${sy})`);
+            }
+          }
+        } else {
+          // Show subtle grid dots to reveal that line misses every lattice point
+          for (let gx = Math.ceil(minX) + 1; gx < Math.floor(maxX); gx += 2) {
+            for (let gy = Math.ceil(minY) + 1; gy < Math.floor(maxY); gy += 2) {
+              addEl(plotG, "circle", { cx: mapX(gx).toFixed(1), cy: mapY(gy).toFixed(1), r: 1.4, fill: "rgba(148,163,184,0.35)" });
+            }
+          }
+        }
+
+        addEl(stageContent, "text", { x: 34, y: 336, "font-size": 11.4, fill: "#94a3b8", class: "svg-num" },
+          hasSol ? `Paso entre soluciones: Δx = +${q}, Δy = −${p}` : `La recta evita todo punto entero porque ${d} ∤ ${c}`);
+
+        // Right card: Teorema & Solución General (pág. 26)
+        const rx = 358;
+        const rw = 214;
+        addEl(stageContent, "rect", { x: rx, y: 34, width: rw, height: 282, rx: 9, fill: "#0c1018", stroke: "rgba(255,255,255,0.09)", "stroke-width": 1 });
+        addEl(stageContent, "text", { x: rx + 14, y: 56, "font-size": 12, fill: "#f8fafc", class: "svg-lbl" }, "Teorema Diofántico");
+        addEl(stageContent, "text", { x: rx + 14, y: 78, "font-size": 11.6, fill: "#cbd5e1", class: "svg-num" }, `d = MCD(${a}, ${b}) = ${d}`);
+        addEl(stageContent, "text", { x: rx + 14, y: 100, "font-size": 12, fill: hasSol ? "#34d399" : "#f59e0b", class: "svg-num" },
+          hasSol ? `${d} | ${c}  →  Sí tiene solución` : `${d} ∤ ${c}  →  Sin solución en ℤ`);
+
+        addEl(stageContent, "line", { x1: rx + 12, y1: 114, x2: rx + rw - 12, y2: 114, stroke: "rgba(255,255,255,0.08)", "stroke-width": 1 });
+
+        if (hasSol) {
+          addEl(stageContent, "text", { x: rx + 14, y: 134, "font-size": 11.2, fill: "#94a3b8", class: "svg-lbl" }, "Ecuación reducida (÷ d)");
+          addEl(stageContent, "text", { x: rx + 14, y: 155, "font-size": 12.6, fill: "#bae6fd", class: "svg-num" }, `${p}x + ${q}y = ${r}`);
+
+          addEl(stageContent, "text", { x: rx + 14, y: 184, "font-size": 11.2, fill: "#94a3b8", class: "svg-lbl" }, "Solución particular y general");
+          addEl(stageContent, "text", { x: rx + 14, y: 205, "font-size": 12, fill: "#f8fafc", class: "svg-num" }, `(x₀, y₀) = (${x0}, ${y0})`);
+          addEl(stageContent, "text", { x: rx + 14, y: 228, "font-size": 12.4, fill: "#fde68a", class: "svg-num" }, `x = ${x0} + ${q}t`);
+          addEl(stageContent, "text", { x: rx + 14, y: 249, "font-size": 12.4, fill: "#fde68a", class: "svg-num" }, `y = ${y0} − ${p}t`);
+
+          addEl(stageContent, "rect", { x: rx + 12, y: 266, width: rw - 24, height: 38, rx: 6, fill: "#0b151a", stroke: "rgba(52,211,153,0.34)", "stroke-width": 1 });
+          addEl(stageContent, "text", { x: rx + rw / 2, y: 289, "text-anchor": "middle", "font-size": 12, fill: "#6ee7b7", class: "svg-num" }, `t=${t} ⇒ (${xt}, ${yt})`);
+        } else {
+          addEl(stageContent, "text", { x: rx + 14, y: 146, "font-size": 11.8, fill: "#fde68a", class: "svg-lbl" }, `Como ${a}x + ${b}y es siempre ${d}̇,`);
+          addEl(stageContent, "text", { x: rx + 14, y: 168, "font-size": 11.8, fill: "#cbd5e1", class: "svg-lbl" }, `nunca puede igualar a ${c},`);
+          addEl(stageContent, "text", { x: rx + 14, y: 190, "font-size": 11.8, fill: "#cbd5e1", class: "svg-lbl" }, `pues ${c} no es múltiplo de ${d}.`);
+        }
+
+        return { activeRing };
+      }
+
+      // ─────────────────────────────────────────────────────────────────────
+      // Tab 2 Chart: Restos potenciales de 10^j mod m (para criterios)
+      // ─────────────────────────────────────────────────────────────────────
+      function renderProfileChart(modVal) {
+        const m = Math.max(2, modVal);
+        profileContent.innerHTML = "";
+        LabKit.renderTex(chartTitle, `\\text{Restos de base } 10\\;(10^j \\bmod ${m})`, `Restos 10^j mod ${m}`);
+
+        const x0 = 46;
+        const x1 = 438;
+        const midY = 82;
+        const halfH = 52;
+        const maxAbs = Math.max(1, Math.floor(m / 2));
+
+        addEl(profileContent, "line", { x1: x0, y1: 24, x2: x1, y2: 24, stroke: "rgba(255,255,255,0.05)", "stroke-width": 1 });
+        addEl(profileContent, "line", { x1: x0, y1: midY, x2: x1, y2: midY, stroke: "rgba(255,255,255,0.18)", "stroke-width": 1 });
+        addEl(profileContent, "line", { x1: x0, y1: 136, x2: x1, y2: 136, stroke: "rgba(255,255,255,0.05)", "stroke-width": 1 });
+
+        addEl(profileContent, "text", { x: 38, y: 28, "text-anchor": "end", "font-size": 10.5, class: "svg-tick" }, `+${maxAbs}`);
+        addEl(profileContent, "text", { x: 38, y: midY + 4, "text-anchor": "end", "font-size": 10.5, class: "svg-tick" }, "0");
+        addEl(profileContent, "text", { x: 38, y: 140, "text-anchor": "end", "font-size": 10.5, class: "svg-tick" }, `−${maxAbs}`);
+
+        const step = (x1 - x0) / 7;
+        for (let j = 0; j < 7; j++) {
+          const r = modPow(10, j, m);
+          const sr = signedResidue(r, m);
+          const cx = x0 + (j + 0.5) * step;
+          const barY = midY - (sr / maxAbs) * halfH;
+
+          addEl(profileContent, "line", {
+            x1: cx.toFixed(1), y1: midY, x2: cx.toFixed(1), y2: barY.toFixed(1),
+            stroke: r === 0 ? "#475569" : "#38bdf8", "stroke-width": 2.3, "stroke-linecap": "round"
+          });
+          addEl(profileContent, "circle", {
+            cx: cx.toFixed(1), cy: barY.toFixed(1), r: 4.4,
+            fill: r === 0 ? "#64748b" : "#bae6fd", stroke: "#07090f", "stroke-width": 1.2
+          });
+          addEl(profileContent, "text", {
+            x: cx.toFixed(1), y: sr >= 0 ? (barY - 8).toFixed(1) : (barY + 14).toFixed(1),
+            "text-anchor": "middle", "font-size": 11, fill: r === 0 ? "#94a3b8" : "#f8fafc", class: "svg-num"
+          }, sr > 0 ? `+${sr}` : `${sr}`);
+          addEl(profileContent, "text", { x: cx.toFixed(1), y: 149, "text-anchor": "middle", "font-size": 10.2, class: "svg-tick" }, `10^${j}`);
+        }
+      }
+
+      // ─────────────────────────────────────────────────────────────────────
+      // Inspector & Text synchronization
+      // ─────────────────────────────────────────────────────────────────────
+      function updateInspector(model) {
+        const vals = modeParams[state.mode];
+        if (state.mode === "crit") {
+          sliders[0].val.textContent = `÷ ${model.critM}`;
+          sliders[1].val.textContent = String(vals[1]);
+          sliders[2].val.textContent = String(vals[2]).padStart(3, "0");
+          sliders[3].val.textContent = `n = ${vals[3]}`;
+        } else {
+          vals.forEach((v, i) => { sliders[i].val.textContent = String(v); });
+        }
+
+        if (state.mode === "div") {
+          const { A, B, b, k, r, exact, ke, re, cA, cB, mcm, cBoth, onlyXor, xLim, mult1 } = model;
+          regimeTxt.textContent = exact ? "División exacta" : "Defecto y exceso";
+          stepNote.textContent = exact ? `${A} = ${B}·${k} (${B}̇)` : `${A} = ${B}̇ + ${r} = ${B}̇ − ${re}`;
+          stageTitle.innerHTML = `División inexacta y conteo en <span class="tex" data-tex="\\{1,\\dots,${A}\\}">{1,…,${A}}</span>`;
+          stageLegend.innerHTML = `
+            <span class="lab2d-leg-item"><i class="lab2d-leg-dot" style="--c:#38bdf8"></i><span>Defecto (<span class="tex" data-tex="+r">+r</span>)</span></span>
+            <span class="lab2d-leg-item"><i class="lab2d-leg-dot" style="--c:#f59e0b"></i><span>Exceso (<span class="tex" data-tex="-r_e">−r_e</span>)</span></span>
+          `;
+          captionEl.innerHTML = exact
+            ? `<strong>División exacta (pág. 3):</strong> <span class="tex" data-tex="${B} \\mid ${A}">${B}|${A}</span> pues <span class="tex" data-tex="${A}=${B}\\cdot${k}">${A}=${B}·${k}</span>. En <span class="tex" data-tex="1\\dots${A}">1…${A}</span> hay <span class="tex" data-tex="${onlyXor}">${onlyXor}</span> múltiplos de <span class="tex" data-tex="${B}">${B}</span> o <span class="tex" data-tex="${b}">${b}</span> pero no de <span class="tex" data-tex="${mcm}">${mcm}</span>.`
+            : `<strong>División inexacta (pág. 7):</strong> <span class="tex" data-tex="${A} = \\mathring{${B}} + ${r} = \\mathring{${B}} - ${re}">${A}</span> con <span class="tex" data-tex="${r}+${re}=${B}">r+rₑ=B</span>. Conteo exclusivo (pág. 5): <span class="tex" data-tex="(${cA}+${cB})-2(${cBoth})=${onlyXor}">(${cA}+${cB})−2(${cBoth})=${onlyXor}</span>.`;
+
+          LabKit.renderTex(kpi1Lbl, "\\text{Residuo } (r)", "Residuo r");
+          kpi1Val.textContent = String(r);
+          kpi1Sub.textContent = exact ? "Exacta (rₑ = 0)" : `Exceso rₑ = ${re}`;
+          kpi1Sub.className = exact ? "kpi-sub is-ok" : "kpi-sub is-blue";
+
+          LabKit.renderTex(kpi2Lbl, "\\text{Solo } \\mathring{a} \\text{ o } \\mathring{b}", "Solo a o b");
+          kpi2Val.textContent = String(onlyXor);
+          kpi2Sub.textContent = `MCM(${B},${b}) = ${mcm} (${cBoth} en común)`;
+          kpi2Sub.className = "kpi-sub is-ok";
+
+          LabKit.renderTex(eq1Math, `${A} = ${B}\\cdot${k} + ${r}`, `${A} = ${B}·${k} + ${r}`);
+          eq1Tag.textContent = "Defecto";
+          LabKit.renderTex(eq2Math, exact ? `${A} = \\mathring{${B}}` : `${A} = ${B}\\cdot${ke} - ${re}`, `${A} = ${B}·${ke} − ${re}`);
+          eq2Tag.textContent = exact ? "Exacta" : "Exceso";
+          LabKit.renderTex(eq3Math, `\\mathring{${B}}+${xLim},\\;\\mathring{${b}}+${xLim} \\Rightarrow \\mathring{${mcm}}+${xLim}`, `MCM(${B},${b})+${xLim}`);
+          eq3Tag.textContent = `Ej: ${mult1}`;
+          LabKit.renderTex(eq4Math, `(${cA} + ${cB}) - 2(${cBoth}) = ${onlyXor}`, `(${cA}+${cB})−2(${cBoth})=${onlyXor}`);
+          eq4Tag.textContent = "Pág. 5";
+
+          LabKit.renderTex(m1Name, "\\text{Fracción residual } (r/B)", "r / B");
+          m1Val.textContent = `${r} / ${B}`;
+          barM1.style.width = `${((r / B) * 100).toFixed(1)}%`;
+
+          LabKit.renderTex(m2Name, `\\text{Múltiplos de } ${B}\\text{ en } 1\\dots${A}`, `Múltiplos de ${B}`);
+          m2Val.textContent = `${cA} / ${A}`;
+          barM2.style.width = `${((cA / A) * 100).toFixed(1)}%`;
+
+          LabKit.renderTex(m3Name, `\\text{Múltiplos de } ${b}\\text{ en } 1\\dots${A}`, `Múltiplos de ${b}`);
+          m3Val.textContent = `${cB} / ${A}`;
+          barM3.style.width = `${((cB / A) * 100).toFixed(1)}%`;
+
+          LabKit.renderTex(statusBox, exact ? `${A} = \\mathring{${B}} \\quad (r = r_e = 0)` : `${A} = \\mathring{${B}} + ${r} = \\mathring{${B}} - ${re}`, `${A} = ${B}̇ + ${r}`);
+          renderProfileChart(B);
+        } else if (state.mode === "pow") {
+          const { m, n, k, A, pow, rk, r1, re1, useNeg, dArch, nRed, kModG } = model;
+          regimeTxt.textContent = pow.isPesi ? `Gaussiano g = ${pow.gaussian}` : "No PESI";
+          stepNote.textContent = `${m}^${k} ≡ ${rk} (mod ${n}) · ${A}·X = ${n}̇`;
+          stageTitle.innerHTML = `Newton, restos de <span class="tex" data-tex="${m}^k \\pmod{${n}}">${m}ᵏ mod ${n}</span> y Arquímedes`;
+          stageLegend.innerHTML = `
+            <span class="lab2d-leg-item"><i class="lab2d-leg-dot" style="--c:#38bdf8"></i><span>Resto <span class="tex" data-tex="r=${rk}">r=${rk}</span></span></span>
+            <span class="lab2d-leg-item"><i class="lab2d-leg-dot" style="--c:#34d399"></i><span>${pow.isPesi ? `g=${pow.gaussian}` : `MCD=${gcd(m, n)}`}</span></span>
+          `;
+          captionEl.innerHTML = pow.isPesi
+            ? `<strong>Gaussiano (pág. 16):</strong> como <span class="tex" data-tex="\\operatorname{MCD}(${m},${n})=1">MCD=1</span>, el menor positivo tal que <span class="tex" data-tex="${m}^g = \\mathring{${n}}+1">mᵍ=ṅ+1</span> es <span class="tex" data-tex="g=${pow.gaussian}">g=${pow.gaussian}</span>. Al reducir <span class="tex" data-tex="${k}=\\mathring{${pow.gaussian}}+${kModG}">k</span> resulta <span class="tex" data-tex="r=${rk}">r=${rk}</span>.`
+            : `<strong>Binomio de Newton (pág. 14):</strong> <span class="tex" data-tex="${m}^${k} = \\mathring{${n}}+${rk}">${m}^${k}</span>. Como <span class="tex" data-tex="\\operatorname{MCD}(${m},${n})=${gcd(m, n)} > 1">MCD>1</span>, hay preperíodo (${pow.pre}) y no se define gaussiano.`;
+
+          LabKit.renderTex(kpi1Lbl, `${m}^{${k}} \\bmod ${n}`, `${m}^${k} mod ${n}`);
+          kpi1Val.textContent = String(rk);
+          kpi1Sub.textContent = useNeg ? `${m} = ${n}̇ − ${re1}` : `${m} = ${n}̇ + ${r1}`;
+          kpi1Sub.className = "kpi-sub is-blue";
+
+          LabKit.renderTex(kpi2Lbl, "\\text{Gaussiano } (g)", "Gaussiano g");
+          kpi2Val.textContent = pow.isPesi ? String(pow.gaussian) : "N/A";
+          kpi2Sub.textContent = pow.isPesi ? `k = ${pow.gaussian}̇ + ${kModG}` : `Requiere MCD(${m},${n})=1`;
+          kpi2Sub.className = pow.isPesi ? "kpi-sub is-ok" : "kpi-sub is-warn";
+
+          const baseTex = useNeg ? `(\\mathring{${n}} - ${re1})^{${k}} = \\mathring{${n}} + (-${re1})^{${k}}` : `(\\mathring{${n}} + ${r1})^{${k}} = \\mathring{${n}} + ${r1}^{${k}}`;
+          LabKit.renderTex(eq1Math, baseTex, `(${n}̇+${r1})^${k}`);
+          eq1Tag.textContent = "Newton";
+          LabKit.renderTex(eq2Math, `${m}^{${k}} = \\mathring{${n}} + ${rk}`, `${m}^${k} = ${n}̇ + ${rk}`);
+          eq2Tag.textContent = `r = ${rk}`;
+          LabKit.renderTex(eq3Math, pow.isPesi ? `${m}^{${pow.gaussian}} = \\mathring{${n}} + 1` : `\\operatorname{MCD}(${m},${n}) = ${gcd(m, n)}`, pow.isPesi ? `${m}^${pow.gaussian}=${n}̇+1` : "No PESI");
+          eq3Tag.textContent = pow.isPesi ? `g=${pow.gaussian}` : "Preperíodo";
+          LabKit.renderTex(eq4Math, `${A}\\cdot X = \\mathring{${n}} \\Rightarrow X = ${nRed === 1 ? "\\mathbb{Z}" : `\\mathring{${nRed}}`}`, `${A}·X=${n}̇ ⇒ X=${nRed}̇`);
+          eq4Tag.textContent = dArch === 1 ? "PESI" : `d=${dArch}`;
+
+          LabKit.renderTex(m1Name, `\\text{Residuo } (${m}^{${k}} \\bmod ${n})`, "Resto");
+          m1Val.textContent = `${rk} / ${n}`;
+          barM1.style.width = `${((rk / n) * 100).toFixed(1)}%`;
+
+          LabKit.renderTex(m2Name, "\\text{Período del ciclo}", "Período");
+          m2Val.textContent = `${pow.period} paso(s)`;
+          barM2.style.width = `${((pow.period / n) * 100).toFixed(1)}%`;
+
+          LabKit.renderTex(m3Name, `\\operatorname{MCD}(A,n) \\text{ en Arquímedes}`, "MCD(A,n)");
+          m3Val.textContent = `${dArch} (X = ${nRed === 1 ? "ℤ" : nRed + "̇"})`;
+          barM3.style.width = `${((dArch / n) * 100).toFixed(1)}%`;
+
+          LabKit.renderTex(statusBox, pow.isPesi ? `${m}^{${k}} = (${m}^{${pow.gaussian}})^q \\cdot ${m}^{${kModG}} = \\mathring{${n}} + ${rk}` : `(\\mathring{${n}} + ${r1})^{${k}} = \\mathring{${n}} + ${rk}`, `${m}^${k} = ${n}̇ + ${rk}`);
+          renderProfileChart(n);
+        } else if (state.mode === "crit") {
+          const { critM, str6, weighted, rem6, baseN, bStr, sumBase, altBase, remNm1, remNp1 } = model;
+          regimeTxt.textContent = rem6 === 0 ? `Divisible por ${critM}` : `Resto ${rem6} (mod ${critM})`;
+          stepNote.textContent = `${str6} = ${critM}̇ + ${rem6} · ${bStr}_(${baseN})`;
+          stageTitle.innerHTML = `Criterios decimales (<span class="tex" data-tex="${critM}">${critM}</span>) y en base <span class="tex" data-tex="n=${baseN}">n=${baseN}</span>`;
+          stageLegend.innerHTML = `
+            <span class="lab2d-leg-item"><i class="lab2d-leg-dot" style="--c:#38bdf8"></i><span>Cifras activas</span></span>
+            <span class="lab2d-leg-item"><i class="lab2d-leg-dot" style="--c:#34d399"></i><span>Base <span class="tex" data-tex="n=${baseN}">n=${baseN}</span></span></span>
+          `;
+          captionEl.innerHTML = `<strong>Criterios (págs. 18–24):</strong> en base 10 se aplica el peso de <span class="tex" data-tex="10^j \\bmod ${critM}">${critM}</span>; en base <span class="tex" data-tex="n=${baseN}">${baseN}</span>, por <span class="tex" data-tex="(n-1)=${baseN - 1}">${baseN - 1}</span> se suman cifras y por <span class="tex" data-tex="(n+1)=${baseN + 1}">${baseN + 1}</span> se alternan signos <span class="tex" data-tex="+,-,+,-">+,−,+,−</span>.`;
+
+          LabKit.renderTex(kpi1Lbl, `${str6} \\bmod ${critM}`, `mod ${critM}`);
+          kpi1Val.textContent = String(rem6);
+          kpi1Sub.textContent = rem6 === 0 ? `Múltiplo exacto de ${critM}` : `Suma criterio = ${weighted}`;
+          kpi1Sub.className = rem6 === 0 ? "kpi-sub is-ok" : "kpi-sub is-blue";
+
+          LabKit.renderTex(kpi2Lbl, `\\text{Base } ${baseN}:\\; (${baseN - 1},\\,${baseN + 1})`, `Base ${baseN}`);
+          kpi2Val.textContent = `${remNm1} / ${remNp1}`;
+          kpi2Sub.textContent = `Restos mod ${baseN - 1} y mod ${baseN + 1}`;
+          kpi2Sub.className = "kpi-sub is-ok";
+
+          LabKit.renderTex(eq1Math, `${str6} = \\mathring{${critM}} + ${rem6}`, `${str6} = ${critM}̇ + ${rem6}`);
+          eq1Tag.textContent = `Base 10`;
+          LabKit.renderTex(eq2Math, `\\text{Criterio } ${critM}:\\; ${weighted} \\equiv ${rem6} \\pmod{${critM}}`, `Valor = ${weighted}`);
+          eq2Tag.textContent = rem6 === 0 ? "Cumple" : "Residuo";
+          LabKit.renderTex(eq3Math, `\\overline{${bStr}}_{(${baseN})} = \\mathring{${baseN - 1}} + ${remNm1}`, `mod ${baseN - 1}`);
+          eq3Tag.textContent = `Σ=${sumBase}`;
+          LabKit.renderTex(eq4Math, `\\overline{${bStr}}_{(${baseN})} = \\mathring{${baseN + 1}} + ${remNp1}`, `mod ${baseN + 1}`);
+          eq4Tag.textContent = `alt=${altBase}`;
+
+          LabKit.renderTex(m1Name, `\\text{Residuo decimal } (\\bmod ${critM})`, `mod ${critM}`);
+          m1Val.textContent = `${rem6} / ${critM}`;
+          barM1.style.width = `${((rem6 / critM) * 100).toFixed(1)}%`;
+
+          LabKit.renderTex(m2Name, `\\text{Por } (n-1)=${baseN - 1}`, `mod ${baseN - 1}`);
+          m2Val.textContent = `${remNm1} / ${baseN - 1}`;
+          barM2.style.width = `${((remNm1 / (baseN - 1)) * 100).toFixed(1)}%`;
+
+          LabKit.renderTex(m3Name, `\\text{Por } (n+1)=${baseN + 1}`, `mod ${baseN + 1}`);
+          m3Val.textContent = `${remNp1} / ${baseN + 1}`;
+          barM3.style.width = `${((remNp1 / (baseN + 1)) * 100).toFixed(1)}%`;
+
+          LabKit.renderTex(statusBox, `${str6} = \\mathring{${critM}} + ${rem6} \\quad | \\quad ${bStr}_{(${baseN})} = \\mathring{${baseN - 1}} + ${remNm1}`, `${str6} ≡ ${rem6}`);
+          renderProfileChart(critM);
+        } else {
+          const { a, b, c, t, d, hasSol, p, q, r, x0, y0, xt, yt } = model;
+          regimeTxt.textContent = hasSol ? "Con soluciones en ℤ" : "Sin solución entera";
+          stepNote.textContent = hasSol ? `${a}x+${b}y=${c} · (${xt}, ${yt})` : `${a}x+${b}y=${c} · ${d} ∤ ${c}`;
+          stageTitle.innerHTML = `Ecuación diofántica lineal: <span class="tex" data-tex="${a}x + ${b}y = ${c}">${a}x+${b}y=${c}</span>`;
+          stageLegend.innerHTML = `
+            <span class="lab2d-leg-item"><i class="lab2d-leg-dot" style="--c:#38bdf8"></i><span>Soluciones <span class="tex" data-tex="\\mathbb{Z}^2">ℤ²</span></span></span>
+            <span class="lab2d-leg-item"><i class="lab2d-leg-dot" style="--c:#34d399"></i><span>Activa (<span class="tex" data-tex="t=${t}">t=${t}</span>)</span></span>
+          `;
+          captionEl.innerHTML = hasSol
+            ? `<strong>Teorema (pág. 26):</strong> como <span class="tex" data-tex="d=\\operatorname{MCD}(${a},${b})=${d} \\mid ${c}">d|c</span>, se reduce a <span class="tex" data-tex="${p}x+${q}y=${r}">${p}x+${q}y=${r}</span> y la solución general es <span class="tex" data-tex="x=${x0}+${q}t,\\; y=${y0}-${p}t">x=x₀+qt, y=y₀−pt</span>.`
+            : `<strong>Teorema (pág. 26):</strong> <span class="tex" data-tex="d=\\operatorname{MCD}(${a},${b})=${d}">${d}</span> no divide a <span class="tex" data-tex="${c}">${c}</span>, por lo que <span class="tex" data-tex="${a}x+${b}y=${c}">${a}x+${b}y=${c}</span> carece de soluciones enteras.`;
+
+          LabKit.renderTex(kpi1Lbl, "\\text{Criterio } (d = \\operatorname{MCD})", "MCD(a,b)");
+          kpi1Val.textContent = String(d);
+          kpi1Sub.textContent = hasSol ? `${d} | ${c} (existe solución)` : `${d} ∤ ${c} (imposible en ℤ)`;
+          kpi1Sub.className = hasSol ? "kpi-sub is-ok" : "kpi-sub is-warn";
+
+          LabKit.renderTex(kpi2Lbl, "\\text{Punto } (x, y)", "Punto (x,y)");
+          kpi2Val.textContent = hasSol ? `(${xt}, ${yt})` : "∅";
+          kpi2Sub.textContent = hasSol ? `Para t = ${t}` : "Sin puntos en ℤ²";
+          kpi2Sub.className = hasSol ? "kpi-sub is-blue" : "kpi-sub is-warn";
+
+          LabKit.renderTex(eq1Math, `d = \\operatorname{MCD}(${a},${b}) = ${d}`, `MCD(${a},${b})=${d}`);
+          eq1Tag.textContent = hasSol ? `${d} | ${c}` : `${d} ∤ ${c}`;
+          LabKit.renderTex(eq2Math, hasSol ? `${p}x + ${q}y = ${r}` : `${a}x + ${b}y \\neq ${c}\\;(\\forall x,y\\in\\mathbb{Z})`, hasSol ? `${p}x+${q}y=${r}` : "Insoluble");
+          eq2Tag.textContent = hasSol ? "Reducida" : "Teorema";
+          LabKit.renderTex(eq3Math, hasSol ? `x = ${x0} + ${q}t` : "\\text{Sin } x_0", hasSol ? `x=${x0}+${q}t` : "—");
+          eq3Tag.textContent = "General x";
+          LabKit.renderTex(eq4Math, hasSol ? `y = ${y0} - ${p}t` : "\\text{Sin } y_0", hasSol ? `y=${y0}-${p}t` : "—");
+          eq4Tag.textContent = "General y";
+
+          LabKit.renderTex(m1Name, "\\text{Factor común } d", "MCD(a,b)");
+          m1Val.textContent = String(d);
+          barM1.style.width = `${((d / Math.max(a, b)) * 100).toFixed(1)}%`;
+
+          LabKit.renderTex(m2Name, "\\text{Paso } q = b/d", "Paso q");
+          m2Val.textContent = `+${q}`;
+          barM2.style.width = `${((q / 12) * 100).toFixed(1)}%`;
+
+          LabKit.renderTex(m3Name, "\\text{Paso } -p = -a/d", "Paso -p");
+          m3Val.textContent = `−${p}`;
+          barM3.style.width = `${((p / 12) * 100).toFixed(1)}%`;
+
+          LabKit.renderTex(statusBox, hasSol ? `${a}(${xt}) + ${b}(${yt}) = ${a * xt + b * yt} = ${c}` : `\\operatorname{MCD}(${a},${b}) = ${d} \\nmid ${c}`, hasSol ? `(${xt},${yt})` : "Sin solución");
+          renderProfileChart(Math.max(2, a + b));
+        }
+
+        LabKit.renderStaticTex(stageTitle);
+        LabKit.renderStaticTex(stageLegend);
+        LabKit.renderStaticTex(captionEl);
+      }
+
+      // ─────────────────────────────────────────────────────────────────────
+      // Animation frame: zero glowing electron orbs, only clean step highlights
+      // ─────────────────────────────────────────────────────────────────────
+      let animCtx = null;
+
+      function updateAnimFrame(t) {
+        if (!animCtx) return;
+
+        if (state.mode === "div") {
+          const blocks = animCtx.blockEls || [];
+          const totalSteps = Math.max(1, blocks.length + (animCtx.resRectEl ? 1 : 0));
+          const activeIdx = Math.floor(t * 1.1) % totalSteps;
+
+          for (let i = 0; i < blocks.length; i++) {
+            const isCur = i === activeIdx;
+            const isSummaryMid = animCtx.isSummary && i === 1;
+            blocks[i].setAttribute("fill", isCur ? "rgba(56,189,248,0.14)" : (isSummaryMid ? "rgba(255,255,255,0.025)" : "#111726"));
+            blocks[i].setAttribute("stroke", isCur ? "#60a5fa" : (isSummaryMid ? "rgba(148,163,184,0.18)" : "rgba(148,163,184,0.34)"));
+            blocks[i].setAttribute("stroke-width", isCur ? "1.6" : "1.1");
+          }
+          if (animCtx.resRectEl) {
+            const isResCur = activeIdx === blocks.length;
+            animCtx.resRectEl.setAttribute("fill", isResCur ? "rgba(56,189,248,0.32)" : "rgba(56,189,248,0.22)");
+            animCtx.resRectEl.setAttribute("stroke-width", isResCur ? "1.8" : "1.3");
+          }
+        } else if (state.mode === "pow") {
+          const segs = animCtx.hopSegments || [];
+          const nodes = animCtx.nodeEls || [];
+          if (!segs.length) return;
+          const sIdx = Math.floor(t * 0.9) % segs.length;
+          const activeSeg = segs[sIdx];
+
+          for (let i = 0; i < segs.length; i++) {
+            const isCur = i === sIdx;
+            segs[i].el.setAttribute("stroke", isCur ? "#38bdf8" : "rgba(148,163,184,0.30)");
+            segs[i].el.setAttribute("stroke-width", isCur ? "2.0" : "1.2");
+          }
+          for (let i = 0; i < nodes.length; i++) {
+            const n = nodes[i];
+            const isStepTarget = activeSeg && i === activeSeg.to;
+            n.circleEl.setAttribute("stroke", isStepTarget ? "#60a5fa" : (n.isTarget ? "#38bdf8" : (n.isVisited ? "#94a3b8" : "rgba(255,255,255,0.16)")));
+            n.circleEl.setAttribute("stroke-width", isStepTarget ? "2.3" : (n.isTarget ? "2.1" : "1.1"));
+          }
+        } else if (state.mode === "crit") {
+          const cards = animCtx.digitCards || [];
+          if (!cards.length) return;
+          const cur = Math.floor(t * 1.0) % cards.length;
+          for (let i = 0; i < cards.length; i++) {
+            const c = cards[i];
+            const hi = i === cur && c.active;
+            c.el.setAttribute("fill", hi ? "#121b2d" : (c.active ? "#0c1018" : "#090b10"));
+            c.el.setAttribute("stroke", hi ? "#60a5fa" : (c.active ? "rgba(56,189,248,0.28)" : "rgba(255,255,255,0.06)"));
+            c.el.setAttribute("stroke-width", hi ? "1.6" : "1");
+          }
+        } else if (animCtx.activeRing) {
+          const rVal = 9.5 + 1.8 * Math.sin(t * 3.0);
+          animCtx.activeRing.setAttribute("r", rVal.toFixed(1));
+        }
+      }
+
+      function renderAll(forceMeta) {
+        if (forceMeta) {
+          let model;
+          stageContent.innerHTML = "";
+          if (state.mode === "div") {
+            model = computeDiv();
+            animCtx = renderDivStage(model);
+          } else if (state.mode === "pow") {
+            model = computePow();
+            animCtx = renderPowStage(model);
+          } else if (state.mode === "crit") {
+            model = computeCrit();
+            animCtx = renderCritStage(model);
+          } else {
+            model = computeDiof();
+            animCtx = renderDiofStage(model);
+          }
+          updateInspector(model);
+        }
+        updateAnimFrame(timeSec);
+      }
+
+      LabKit.initInspectorTabs(".inspector-panel");
+
+      const modeButtons = LabKit.bindModes("#mode-group", (mode) => {
+        if (!MODE_DEFS[mode]) return;
+        state.mode = mode;
+        applyModeSliders(mode, false);
+        renderAll(true);
+      });
+
+      sliders.forEach((sl, idx) => {
+        LabKit.bindSlider(sl.input, (val) => {
+          modeParams[state.mode][idx] = Math.round(val);
+          renderAll(true);
+        });
+      });
+
+      btnSlow.addEventListener("click", () => {
+        state.slow = !state.slow;
+        btnSlow.setAttribute("aria-pressed", state.slow ? "true" : "false");
+        btnSlow.classList.toggle("active", state.slow);
+      });
+
+      document.getElementById("btn-reset").addEventListener("click", () => {
+        state.slow = false;
+        timeSec = 0;
+        btnSlow.setAttribute("aria-pressed", "false");
+        btnSlow.classList.remove("active");
+        applyModeSliders(state.mode, true);
+        renderAll(true);
+      });
+
+      // Boot default mode
+      applyModeSliders("div", true);
+      renderAll(true);
+
+      const loop = LabKit.createLoop((dt) => {
+        timeSec += dt * (state.slow ? 0.35 : 1);
+        renderAll(false);
+      });
+      loop.start();
+    })();
+  </script>
+</body>
+</html>

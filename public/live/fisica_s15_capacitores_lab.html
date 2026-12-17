@@ -5,43 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>UNI • Física S15 — Capacitores, Dieléctricos y Asociación</title>
   <link rel="stylesheet" href="./vendor/katex/katex.min.css" />
-  <link rel="stylesheet" href="lab-core.css?v=8" />
-  <style>
-    .svg-lbl {
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", system-ui, sans-serif;
-      font-weight: 600;
-      letter-spacing: -0.01em;
-      paint-order: stroke;
-      stroke: #050508;
-      stroke-width: 3px;
-      stroke-linejoin: round;
-      pointer-events: none;
-    }
-    .svg-num {
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", system-ui, sans-serif;
-      font-weight: 600;
-      font-variant-numeric: tabular-nums;
-      letter-spacing: -0.01em;
-      paint-order: stroke;
-      stroke: #050508;
-      stroke-width: 3px;
-      stroke-linejoin: round;
-      pointer-events: none;
-    }
-    .svg-tick {
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", system-ui, sans-serif;
-      font-size: 11px;
-      font-weight: 500;
-      font-variant-numeric: tabular-nums;
-      fill: #8b8b96;
-      pointer-events: none;
-    }
-    .svg-sign {
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", system-ui, sans-serif;
-      font-weight: 700;
-      pointer-events: none;
-    }
-  </style>
+  <link rel="stylesheet" href="lab-core.css?v=10" />
 </head>
 <body>
   <div class="wrap">
@@ -67,21 +31,21 @@
       <div class="sliders">
         <div class="slider-box" id="box-dim" style="--c:#38bdf8">
           <div class="slider-top">
-            <span id="lbl-dim" style="color:#7dd3fc; font-weight:600">Separación (<span class="tex" data-tex="d">d</span>)</span>
+            <span id="lbl-dim">Separación (<span class="tex" data-tex="d">d</span>)</span>
             <span class="val tabnum" id="txt-dim">2,0 mm</span>
           </div>
           <input id="sl-dim" type="range" min="1.0" max="4.0" step="0.1" value="2.0" aria-label="Separación d o capacitor C2" />
         </div>
         <div class="slider-box" id="box-kappa" style="--c:#34d399">
           <div class="slider-top">
-            <span style="color:#6ee7b7; font-weight:600">Dieléctrico (<span class="tex" data-tex="\kappa">κ</span>)</span>
+            <span>Dieléctrico (<span class="tex" data-tex="\kappa">κ</span>)</span>
             <span class="val tabnum" id="txt-kappa">1,0 · Vacío</span>
           </div>
           <input id="sl-kappa" type="range" min="1.0" max="5.0" step="0.1" value="1.0" aria-label="Constante dieléctrica kappa" />
         </div>
         <div class="slider-box" id="box-volt" style="--c:#f59e0b">
           <div class="slider-top">
-            <span style="color:#fbbf24; font-weight:600">Fuente (<span class="tex" data-tex="\Delta V">ΔV</span>)</span>
+            <span>Fuente (<span class="tex" data-tex="\Delta V">ΔV</span>)</span>
             <span class="val tabnum" id="txt-volt">12,0 V</span>
           </div>
           <input id="sl-volt" type="range" min="6.0" max="24.0" step="1.0" value="12.0" aria-label="Voltaje de la fuente" />
@@ -104,19 +68,9 @@
 
           <svg id="svg-stage" viewBox="0 0 700 404" role="img" aria-label="Circuito con fuente DC, interruptor, capacitor de placas paralelas 3D con dieléctrico deslizante y voltímetro en vivo">
             <defs>
-              <pattern id="stage-grid" width="24" height="24" patternUnits="userSpaceOnUse">
-                <circle cx="12" cy="12" r="0.8" fill="rgba(255,255,255,0.065)" />
+              <pattern id="stage-grid" width="28" height="28" patternUnits="userSpaceOnUse">
+                <path d="M 28 0 L 0 0 0 28" fill="none" stroke="rgba(255,255,255,0.032)" stroke-width="1" />
               </pattern>
-              <radialGradient id="stage-vignette" cx="50%" cy="46%" r="68%">
-                <stop offset="0%" stop-color="#11131b" />
-                <stop offset="68%" stop-color="#07080c" />
-                <stop offset="100%" stop-color="#040407" />
-              </radialGradient>
-
-              <linearGradient id="device-shell" x1="0%" y1="0%" x2="0%" y2="100%">
-                <stop offset="0%" stop-color="#1d1f29" />
-                <stop offset="100%" stop-color="#0b0c12" />
-              </linearGradient>
               <linearGradient id="plate-pos-grad" x1="0%" y1="0%" x2="0%" y2="100%">
                 <stop offset="0%" stop-color="#fef3c7" />
                 <stop offset="32%" stop-color="#f59e0b" />
@@ -156,59 +110,64 @@
               </linearGradient>
 
               <clipPath id="stage-clip">
-                <rect x="14" y="10" width="672" height="384" rx="10" />
+                <rect x="0" y="0" width="700" height="404" rx="8" />
               </clipPath>
               <clipPath id="gap-clip">
                 <rect id="gap-clip-rect" x="218" y="140" width="236" height="108" rx="4" />
               </clipPath>
             </defs>
 
-            <rect x="14" y="10" width="672" height="384" rx="10" fill="url(#stage-vignette)" stroke="rgba(255,255,255,0.08)" stroke-width="1" />
-            <rect x="14" y="10" width="672" height="384" rx="10" fill="url(#stage-grid)" />
+            <rect x="0" y="0" width="700" height="404" rx="8" fill="#07090f" />
+            <rect x="0" y="0" width="700" height="404" rx="8" fill="url(#stage-grid)" />
 
             <g clip-path="url(#stage-clip)">
-              <!-- MODOS 1 Y 2: CIRCUITO CON FUENTE, INTERRUPTOR, CAPACITOR 3D Y VOLTÍMETRO -->
+              <!-- MODOS 1 Y 2: CIRCUITO CON FUENTE, INTERRUPTOR, CAPACITOR Y VOLTÍMETRO -->
               <g id="grp-plates">
-                <!-- Cables de potencia (+ arriba ámbar, − abajo azul) -->
-                <path id="wire-top-left" d="M 96 154 L 96 58 L 178 58" fill="none" stroke="#d97706" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.88" />
-                <path id="wire-top-right" d="M 234 58 L 336 58 L 336 116" fill="none" stroke="#d97706" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.88" />
-                <path id="wire-bot-main" d="M 96 246 L 96 340 L 336 340 L 336 284" fill="none" stroke="#3b82f6" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.85" />
+                <!-- Cables de potencia (+ arriba rojo, − abajo azul) -->
+                <path id="wire-top-left" d="M 91 154 L 91 58 L 178 58" fill="none" stroke="#ef4444" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity="0.86" />
+                <path id="wire-top-right" d="M 234 58 L 336 58 L 336 116" fill="none" stroke="#ef4444" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity="0.86" />
+                <path id="wire-bot-main" d="M 91 246 L 91 340 L 336 340 L 336 284" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity="0.84" />
 
                 <!-- Derivación al voltímetro (derecha) -->
-                <path id="wire-vm-top" d="M 336 58 L 592 58 L 592 150" fill="none" stroke="#a1a1aa" stroke-width="2.2" stroke-dasharray="4 3" opacity="0.65" />
-                <path id="wire-vm-bot" d="M 336 340 L 592 340 L 592 250" fill="none" stroke="#a1a1aa" stroke-width="2.2" stroke-dasharray="4 3" opacity="0.65" />
+                <path id="wire-vm-top" d="M 336 58 L 598 58 L 598 144" fill="none" stroke="#64748b" stroke-width="1.8" stroke-dasharray="4 3" opacity="0.65" />
+                <path id="wire-vm-bot" d="M 336 340 L 598 340 L 598 256" fill="none" stroke="#64748b" stroke-width="1.8" stroke-dasharray="4 3" opacity="0.65" />
 
-                <!-- Fuente DC izquierda -->
+                <!-- Módulo Fuente DC moderno (plano mate #0d111a, cero desborde) -->
                 <g id="batt-sym">
-                  <rect x="50" y="154" width="92" height="92" rx="10" fill="url(#device-shell)" stroke="rgba(255,255,255,0.16)" stroke-width="1.3" />
-                  <rect x="86" y="148" width="20" height="6" rx="2" fill="#f59e0b" />
-                  <rect x="86" y="246" width="20" height="6" rx="2" fill="#38bdf8" />
-                  <line x1="72" y1="184" x2="120" y2="184" stroke="#fbbf24" stroke-width="2.8" stroke-linecap="round" />
-                  <line x1="82" y1="195" x2="110" y2="195" stroke="#7dd3fc" stroke-width="3.6" stroke-linecap="round" />
-                  <text x="64" y="173" fill="#fcd34d" font-size="13" text-anchor="middle" class="svg-sign">+</text>
-                  <text x="64" y="238" fill="#7dd3fc" font-size="13" text-anchor="middle" class="svg-sign">−</text>
-                  <text x="96" y="172" fill="#a1a1aa" font-size="10.5" text-anchor="middle" class="svg-tick">Fuente DC</text>
-                  <text id="batt-lbl" x="96" y="226" fill="#fde68a" font-size="14" text-anchor="middle" class="svg-num">12,0 V</text>
+                  <rect x="34" y="156" width="114" height="88" rx="8" fill="#0d111a" stroke="rgba(255,255,255,0.11)" stroke-width="1" />
+                  <rect x="81" y="150" width="20" height="6" rx="2" fill="#ef4444" />
+                  <rect x="81" y="244" width="20" height="6" rx="2" fill="#38bdf8" />
+                  <text x="48" y="172" fill="#f87171" font-size="12" text-anchor="middle" class="svg-sign">+</text>
+                  <text x="94" y="172" fill="#64748b" font-size="9.6" text-anchor="middle" letter-spacing="0.08em" class="svg-tick">FUENTE DC</text>
+                  <text id="batt-lbl" x="91" y="204" fill="#f8fafc" font-size="18" text-anchor="middle" class="svg-num">12,0 V</text>
+                  <rect x="52" y="216" width="78" height="3" rx="1.5" fill="rgba(255,255,255,0.09)" />
+                  <rect id="batt-bar" x="52" y="216" width="26" height="3" rx="1.5" fill="#38bdf8" />
+                  <text x="48" y="236" fill="#38bdf8" font-size="12" text-anchor="middle" class="svg-sign">−</text>
+                  <text x="95" y="235" fill="#475569" font-size="9.6" text-anchor="middle" class="svg-tick">6 — 24 V</text>
                 </g>
 
                 <!-- Interruptor mecánico (cuchilla) -->
-                <circle cx="178" cy="58" r="4.5" fill="#07080c" stroke="#d4d4d8" stroke-width="1.8" />
-                <circle cx="234" cy="58" r="4.5" fill="#07080c" stroke="#d4d4d8" stroke-width="1.8" />
-                <line id="sw-arm" x1="182" y1="58" x2="230" y2="58" stroke="#34d399" stroke-width="3.2" stroke-linecap="round" />
-                <circle id="sw-handle" cx="230" cy="58" r="3.4" fill="#34d399" />
-                <text id="sw-lbl" x="206" y="38" text-anchor="middle" fill="#34d399" font-size="11.5" class="svg-lbl">Interruptor cerrado</text>
+                <circle cx="178" cy="58" r="4.2" fill="#07090f" stroke="#cbd5e1" stroke-width="1.6" />
+                <circle cx="234" cy="58" r="4.2" fill="#07090f" stroke="#cbd5e1" stroke-width="1.6" />
+                <line id="sw-arm" x1="182" y1="58" x2="230" y2="58" stroke="#34d399" stroke-width="3" stroke-linecap="round" />
+                <circle id="sw-handle" cx="230" cy="58" r="3.2" fill="#34d399" />
+                <text id="sw-lbl" x="206" y="38" text-anchor="middle" fill="#34d399" font-size="11.5" class="svg-lbl">Conectado (ΔV cte)</text>
 
-                <!-- Voltímetro en paralelo con las placas (derecha) -->
+                <!-- Módulo Voltímetro moderno (anillo radial minimalista + lectura holgada, cero desborde) -->
                 <g id="voltmeter-sym">
-                  <rect x="536" y="150" width="112" height="100" rx="10" fill="url(#device-shell)" stroke="rgba(255,255,255,0.16)" stroke-width="1.3" />
-                  <circle cx="592" cy="150" r="3.5" fill="#f59e0b" />
-                  <circle cx="592" cy="250" r="3.5" fill="#38bdf8" />
-                  <text x="592" y="168" fill="#a1a1aa" font-size="10.5" text-anchor="middle" class="svg-tick">Voltímetro (ΔV)</text>
-                  <path d="M 556 209 A 36 36 0 0 1 628 209" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="2.4" stroke-linecap="round" />
-                  <path id="vm-arc" d="M 556 209 A 36 36 0 0 1 592 173" fill="none" stroke="#38bdf8" stroke-width="2.8" stroke-linecap="round" />
-                  <line id="vm-needle" x1="592" y1="209" x2="592" y2="177" stroke="#e0f2fe" stroke-width="2.1" stroke-linecap="round" />
-                  <circle cx="592" cy="209" r="3.2" fill="#38bdf8" />
-                  <text id="vm-read" x="592" y="236" fill="#7dd3fc" font-size="14" text-anchor="middle" class="svg-num">12,0 V</text>
+                  <rect x="530" y="144" width="136" height="112" rx="8" fill="#0d111a" stroke="rgba(255,255,255,0.11)" stroke-width="1" />
+                  <rect x="550" y="144" width="96" height="2" rx="1" fill="#38bdf8" opacity="0.72" />
+                  <circle cx="598" cy="144" r="3.5" fill="#ef4444" />
+                  <circle cx="598" cy="256" r="3.5" fill="#38bdf8" />
+                  <text x="598" y="164" fill="#64748b" font-size="9.6" text-anchor="middle" letter-spacing="0.08em" class="svg-tick">VOLTÍMETRO</text>
+                  <!-- Anillo radial moderno (0..26 V, cx=598, cy=206, r=27) -->
+                  <path d="M 571 206 A 27 27 0 0 1 625 206" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="3.2" stroke-linecap="round" />
+                  <path id="vm-arc" d="M 571 206 A 27 27 0 0 1 598 179" fill="none" stroke="#38bdf8" stroke-width="3.2" stroke-linecap="round" />
+                  <circle id="vm-dot" cx="598" cy="179" r="3.5" fill="#e0f2fe" stroke="#38bdf8" stroke-width="1.5" />
+                  <text x="564" y="218" fill="#475569" font-size="9.6" text-anchor="middle" class="svg-tick">0</text>
+                  <text x="633" y="218" fill="#475569" font-size="9.6" text-anchor="middle" class="svg-tick">26 V</text>
+                  <line x1="550" y1="224" x2="646" y2="224" stroke="rgba(255,255,255,0.07)" stroke-width="1" />
+                  <text id="vm-read" x="598" y="244" fill="#f8fafc" font-size="17" text-anchor="middle" class="svg-num">12,0 V</text>
                 </g>
 
                 <!-- Bloque dieléctrico deslizante + dipolos moleculares + cargas inducidas -->
@@ -221,14 +180,14 @@
                 <!-- Líneas de campo eléctrico E -->
                 <g id="field-layer"></g>
 
-                <!-- Placas metálicas 3D + auras eléctricas + bornes -->
-                <rect id="plate-top-aura" x="210" y="122" width="252" height="24" rx="8" fill="#f59e0b" fill-opacity="0.14" />
-                <rect id="plate-bot-aura" x="210" y="254" width="252" height="24" rx="8" fill="#38bdf8" fill-opacity="0.14" />
-                <rect id="borne-top" x="328" y="114" width="16" height="12" rx="2.5" fill="#27272a" stroke="#f59e0b" stroke-width="1.3" />
+                <!-- Placas metálicas 3D de precisión + bornes -->
+                <rect id="plate-top-aura" x="214" y="125" width="244" height="3" rx="1.5" fill="#f59e0b" fill-opacity="0.04" />
+                <rect id="plate-bot-aura" x="214" y="272" width="244" height="3" rx="1.5" fill="#38bdf8" fill-opacity="0.04" />
+                <rect id="borne-top" x="328" y="114" width="16" height="12" rx="2.5" fill="#27272a" stroke="#ef4444" stroke-width="1.3" />
                 <rect id="borne-bot" x="328" y="274" width="16" height="12" rx="2.5" fill="#27272a" stroke="#38bdf8" stroke-width="1.3" />
 
-                <rect id="plate-top" x="214" y="126" width="244" height="14" rx="4" fill="url(#plate-pos-grad)" stroke="#fde68a" stroke-opacity="0.45" stroke-width="1" />
-                <rect id="plate-bot" x="214" y="260" width="244" height="14" rx="4" fill="url(#plate-neg-grad)" stroke="#bae6fd" stroke-opacity="0.45" stroke-width="1" />
+                <rect id="plate-top" x="214" y="126" width="244" height="14" rx="3.5" fill="url(#plate-pos-grad)" stroke="#fde68a" stroke-opacity="0.48" stroke-width="1" />
+                <rect id="plate-bot" x="214" y="260" width="244" height="14" rx="3.5" fill="url(#plate-neg-grad)" stroke="#bae6fd" stroke-opacity="0.48" stroke-width="1" />
 
                 <g id="charges-layer"></g>
                 <g id="wire-pulses"></g>
@@ -247,15 +206,16 @@
               <g id="grp-assoc" style="display:none">
                 <line x1="350" y1="22" x2="350" y2="380" stroke="rgba(255,255,255,0.10)" stroke-width="1.2" stroke-dasharray="4 4" />
 
-                <!-- Izquierda: SERIE -->
+                <!-- Izquierda: SERIE (cables codificados por potencial: rojo +, puente neutro, azul −) -->
                 <text x="182" y="42" text-anchor="middle" fill="#fbbf24" font-size="13" class="svg-lbl">En Serie · Misma carga (Q₁ = Q₂ = Q)</text>
-                <path d="M 68 158 L 68 96 L 138 96 M 156 96 L 234 96 M 252 96 L 310 96 L 310 264 L 68 264 L 68 220" fill="none" stroke="#a1a1aa" stroke-width="2.6" stroke-linejoin="round" />
-                <rect x="44" y="158" width="48" height="62" rx="8" fill="url(#device-shell)" stroke="rgba(255,255,255,0.16)" stroke-width="1.2" />
-                <rect x="61" y="153" width="14" height="5" rx="1.5" fill="#f59e0b" />
+                <path d="M 68 153 L 68 96 L 138 96" fill="none" stroke="#ef4444" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" opacity="0.88" />
+                <path d="M 156 96 L 234 96" fill="none" stroke="#94a3b8" stroke-width="2.8" stroke-linecap="round" />
+                <path d="M 252 96 L 310 96 L 310 264 L 68 264 L 68 225" fill="none" stroke="#38bdf8" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" opacity="0.85" />
+                <rect x="40" y="158" width="56" height="62" rx="7" fill="#0d111a" stroke="rgba(255,255,255,0.11)" stroke-width="1" />
+                <rect x="61" y="153" width="14" height="5" rx="1.5" fill="#ef4444" />
                 <rect x="61" y="220" width="14" height="5" rx="1.5" fill="#38bdf8" />
-                <line x1="54" y1="176" x2="82" y2="176" stroke="#fbbf24" stroke-width="2.4" stroke-linecap="round" />
-                <line x1="60" y1="186" x2="76" y2="186" stroke="#7dd3fc" stroke-width="3.2" stroke-linecap="round" />
-                <text id="ser-v-src" x="68" y="209" text-anchor="middle" fill="#fde68a" font-size="11.5" class="svg-num">12 V</text>
+                <text id="ser-v-src" x="68" y="191" text-anchor="middle" fill="#f8fafc" font-size="13" class="svg-num">12 V</text>
+                <text x="68" y="209" text-anchor="middle" fill="#64748b" font-size="9.6" letter-spacing="0.06em" class="svg-tick">DC</text>
 
                 <!-- Placas C1 y C2 en serie -->
                 <rect x="135" y="74" width="7" height="44" rx="2" fill="url(#plate-steel-grad)" />
@@ -265,39 +225,45 @@
 
                 <text x="147" y="65" text-anchor="middle" fill="#e4e4e7" font-size="11.5" class="svg-num">C₁ = 6,0 µF</text>
                 <text id="ser-c2-txt" x="243" y="65" text-anchor="middle" fill="#6ee7b7" font-size="11.5" class="svg-num">C₂ = 6,0 µF</text>
-                <text id="ser-v1-txt" x="147" y="138" text-anchor="middle" fill="#7dd3fc" font-size="11.5" class="svg-num">ΔV₁ = 6,0 V</text>
-                <text id="ser-v2-txt" x="243" y="138" text-anchor="middle" fill="#7dd3fc" font-size="11.5" class="svg-num">ΔV₂ = 6,0 V</text>
+                <text id="ser-v1-txt" x="147" y="142" text-anchor="middle" fill="#7dd3fc" font-size="11.5" class="svg-num">ΔV₁ = 6,0 V</text>
+                <text id="ser-v2-txt" x="243" y="142" text-anchor="middle" fill="#7dd3fc" font-size="11.5" class="svg-num">ΔV₂ = 6,0 V</text>
 
-                <rect x="64" y="286" width="248" height="84" rx="10" fill="rgba(245,158,11,0.06)" stroke="rgba(245,158,11,0.24)" stroke-width="1" />
-                <text id="ser-ceq-txt" x="188" y="311" text-anchor="middle" fill="#fbbf24" font-size="13.5" class="svg-num">C<tspan dy="3" font-size="9.5">eq</tspan><tspan dy="-3"> = 3,00 µF</tspan></text>
-                <text id="ser-q-txt" x="188" y="335" text-anchor="middle" fill="#e4e4e7" font-size="12" class="svg-num">Q = 36,0 µC</text>
-                <text id="ser-u-txt" x="188" y="357" text-anchor="middle" fill="#a1a1aa" font-size="11.5" class="svg-num">Energía U = 216 µJ</text>
+                <rect x="64" y="290" width="248" height="82" rx="8" fill="#0d111a" stroke="rgba(255,255,255,0.09)" stroke-width="1" />
+                <text id="ser-ceq-txt" x="188" y="314" text-anchor="middle" fill="#fbbf24" font-size="13.5" class="svg-num">C<tspan dy="3" font-size="9.5">eq</tspan><tspan dy="-3"> = 3,00 µF</tspan></text>
+                <text id="ser-q-txt" x="188" y="337" text-anchor="middle" fill="#e4e4e7" font-size="12" class="svg-num">Q = 36,0 µC</text>
+                <text id="ser-u-txt" x="188" y="358" text-anchor="middle" fill="#94a3b8" font-size="11.5" class="svg-num">Energía U = 216 µJ</text>
 
-                <!-- Derecha: PARALELO -->
-                <text x="520" y="42" text-anchor="middle" fill="#34d399" font-size="13" class="svg-lbl">En Paralelo · Mismo voltaje (ΔV₁ = ΔV₂ = ΔV)</text>
-                <path d="M 404 150 L 404 106 L 510 106 M 528 106 L 634 106 L 634 232 L 528 232 M 510 232 L 404 232 L 404 212" fill="none" stroke="#a1a1aa" stroke-width="2.6" stroke-linejoin="round" />
-                <rect x="380" y="150" width="48" height="62" rx="8" fill="url(#device-shell)" stroke="rgba(255,255,255,0.16)" stroke-width="1.2" />
-                <rect x="397" y="145" width="14" height="5" rx="1.5" fill="#f59e0b" />
-                <rect x="397" y="212" width="14" height="5" rx="1.5" fill="#38bdf8" />
-                <line x1="390" y1="168" x2="418" y2="168" stroke="#fbbf24" stroke-width="2.4" stroke-linecap="round" />
-                <line x1="396" y1="178" x2="412" y2="178" stroke="#7dd3fc" stroke-width="3.2" stroke-linecap="round" />
-                <text id="par-v-src" x="404" y="201" text-anchor="middle" fill="#fde68a" font-size="11.5" class="svg-num">12 V</text>
+                <!-- Derecha: PARALELO REAL (bus rojo + a ambas placas izquierdas, bus azul − desde ambas placas derechas) -->
+                <text x="520" y="42" text-anchor="middle" fill="#34d399" font-size="12.5" class="svg-lbl">En Paralelo · Mismo voltaje (ΔV₁ = ΔV₂ = ΔV)</text>
+                <!-- Bus positivo rojo (+) alimentando C1 y C2 en paralelo -->
+                <path d="M 402 145 L 402 106 L 516 106 M 462 106 L 462 218 L 516 218" fill="none" stroke="#ef4444" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.88" />
+                <!-- Bus negativo azul (−) recogiendo C1 y C2 hacia borne − -->
+                <path d="M 536 106 L 598 106 L 598 272 L 402 272 L 402 217 M 536 218 L 598 218" fill="none" stroke="#38bdf8" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.85" />
+                <!-- Nodos de derivación (soldaduras reales de circuito paralelo) -->
+                <circle cx="462" cy="106" r="4" fill="#ef4444" stroke="#07090f" stroke-width="1.2" />
+                <circle cx="598" cy="218" r="4" fill="#38bdf8" stroke="#07090f" stroke-width="1.2" />
 
-                <!-- Placas C1 y C2 en paralelo -->
-                <rect x="507" y="84" width="7" height="44" rx="2" fill="url(#plate-steel-grad)" />
-                <rect x="524" y="84" width="7" height="44" rx="2" fill="url(#plate-steel-grad)" />
-                <rect id="par-c2-p1" x="507" y="210" width="7" height="44" rx="2" fill="url(#plate-green-grad)" />
-                <rect id="par-c2-p2" x="524" y="210" width="7" height="44" rx="2" fill="url(#plate-green-grad)" />
+                <rect x="374" y="150" width="56" height="62" rx="7" fill="#0d111a" stroke="rgba(255,255,255,0.11)" stroke-width="1" />
+                <rect x="395" y="145" width="14" height="5" rx="1.5" fill="#ef4444" />
+                <rect x="395" y="212" width="14" height="5" rx="1.5" fill="#38bdf8" />
+                <text id="par-v-src" x="402" y="183" text-anchor="middle" fill="#f8fafc" font-size="13" class="svg-num">12 V</text>
+                <text x="402" y="201" text-anchor="middle" fill="#64748b" font-size="9.6" letter-spacing="0.06em" class="svg-tick">DC</text>
 
-                <text x="519" y="75" text-anchor="middle" fill="#e4e4e7" font-size="11.5" class="svg-num">C₁ = 6,0 µF</text>
-                <text id="par-q1-txt" x="519" y="147" text-anchor="middle" fill="#fbbf24" font-size="11.5" class="svg-num">Q₁ = 72 µC</text>
-                <text id="par-c2-txt" x="519" y="200" text-anchor="middle" fill="#6ee7b7" font-size="11.5" class="svg-num">C₂ = 6,0 µF</text>
-                <text id="par-q2-txt" x="519" y="272" text-anchor="middle" fill="#fbbf24" font-size="11.5" class="svg-num">Q₂ = 72 µC</text>
+                <!-- Placas C1 (arriba) y C2 (abajo) en paralelo -->
+                <rect x="514" y="84" width="7" height="44" rx="2" fill="url(#plate-steel-grad)" />
+                <rect x="531" y="84" width="7" height="44" rx="2" fill="url(#plate-steel-grad)" />
+                <rect id="par-c2-p1" x="514" y="196" width="7" height="44" rx="2" fill="url(#plate-green-grad)" />
+                <rect id="par-c2-p2" x="531" y="196" width="7" height="44" rx="2" fill="url(#plate-green-grad)" />
 
-                <rect x="394" y="286" width="248" height="84" rx="10" fill="rgba(52,211,153,0.06)" stroke="rgba(52,211,153,0.24)" stroke-width="1" />
-                <text id="par-ceq-txt" x="518" y="311" text-anchor="middle" fill="#34d399" font-size="13.5" class="svg-num">C<tspan dy="3" font-size="9.5">eq</tspan><tspan dy="-3"> = 12,0 µF</tspan></text>
-                <text id="par-q-txt" x="518" y="335" text-anchor="middle" fill="#e4e4e7" font-size="12" class="svg-num">Q<tspan dy="2.5" font-size="9">tot</tspan><tspan dy="-2.5"> = 144 µC</tspan></text>
-                <text id="par-u-txt" x="518" y="357" text-anchor="middle" fill="#a1a1aa" font-size="11.5" class="svg-num">Energía U = 864 µJ</text>
+                <text x="526" y="75" text-anchor="middle" fill="#e4e4e7" font-size="11.5" class="svg-num">C₁ = 6,0 µF</text>
+                <text id="par-q1-txt" x="526" y="146" text-anchor="middle" fill="#fbbf24" font-size="11.5" class="svg-num">Q₁ = 72 µC</text>
+                <text id="par-c2-txt" x="526" y="188" text-anchor="middle" fill="#6ee7b7" font-size="11.5" class="svg-num">C₂ = 6,0 µF</text>
+                <text id="par-q2-txt" x="526" y="257" text-anchor="middle" fill="#fbbf24" font-size="11.5" class="svg-num">Q₂ = 72 µC</text>
+
+                <rect x="394" y="290" width="248" height="82" rx="8" fill="#0d111a" stroke="rgba(255,255,255,0.09)" stroke-width="1" />
+                <text id="par-ceq-txt" x="518" y="314" text-anchor="middle" fill="#34d399" font-size="13.5" class="svg-num">C<tspan dy="3" font-size="9.5">eq</tspan><tspan dy="-3"> = 12,0 µF</tspan></text>
+                <text id="par-q-txt" x="518" y="337" text-anchor="middle" fill="#e4e4e7" font-size="12" class="svg-num">Q<tspan dy="2.5" font-size="9">tot</tspan><tspan dy="-2.5"> = 144 µC</tspan></text>
+                <text id="par-u-txt" x="518" y="358" text-anchor="middle" fill="#94a3b8" font-size="11.5" class="svg-num">Energía U = 864 µJ</text>
 
                 <g id="assoc-pulses"></g>
               </g>
@@ -311,81 +277,124 @@
       </div>
 
       <div class="charts-col">
-        <!-- Panel 1: Magnitudes con barras animadas en vivo -->
-        <section class="panel" aria-label="Magnitudes eléctricas del capacitor">
-          <div class="panel-head">
-            <span class="panel-title" id="metrics-title">Magnitudes del capacitor</span>
+        <section class="panel inspector-panel" aria-label="Panel de magnitudes, curva energética y leyes">
+          <div class="inspector-tabs" role="tablist">
+            <button type="button" class="inspector-tab active" role="tab" data-insp="metrics" aria-selected="true">Magnitudes</button>
+            <button type="button" class="inspector-tab" role="tab" data-insp="charts" aria-selected="false">Gráficas y leyes</button>
           </div>
-          <div class="metrics-list">
-            <div class="metric-row">
-              <div class="metric-top">
-                <span class="metric-name" id="m1-lbl">Capacitancia (<span class="tex" data-tex="C = \kappa\varepsilon_0 A/d">C = κε₀A/d</span>)</span>
-                <span class="metric-val" id="m1-val" style="color:#34d399">6,0 µF</span>
-              </div>
-              <div class="metric-track"><div class="metric-fill" id="m1-bar" style="width:20%; background:#34d399"></div></div>
-            </div>
-            <div class="metric-row">
-              <div class="metric-top">
-                <span class="metric-name" id="m2-lbl">Carga almacenada (<span class="tex" data-tex="Q = C\Delta V">Q = CΔV</span>)</span>
-                <span class="metric-val" id="m2-val" style="color:#f59e0b">72 µC</span>
-              </div>
-              <div class="metric-track"><div class="metric-fill" id="m2-bar" style="width:24%; background:#f59e0b"></div></div>
-            </div>
-            <div class="metric-row">
-              <div class="metric-top">
-                <span class="metric-name" id="m3-lbl">Campo interno (<span class="tex" data-tex="E = \Delta V/d">E = ΔV/d</span>)</span>
-                <span class="metric-val" id="m3-val" style="color:#38bdf8">6,0 kV/mm</span>
-              </div>
-              <div class="metric-track"><div class="metric-fill" id="m3-bar" style="width:30%; background:#38bdf8"></div></div>
-            </div>
-            <div class="metric-row">
-              <div class="metric-top">
-                <span class="metric-name" id="m4-lbl">Energía (<span class="tex" data-tex="U = \frac{1}{2}Q\Delta V">U = ½QΔV</span>)</span>
-                <span class="metric-val" id="m4-val" style="color:#a78bfa">432 µJ</span>
-              </div>
-              <div class="metric-track"><div class="metric-fill" id="m4-bar" style="width:25%; background:#a78bfa"></div></div>
-            </div>
-          </div>
-          <div class="status-banner" id="status-box">
-            <span class="tex" data-tex="u_e = 159\text{ J/m}^3 \quad\cdot\quad U/U_0 = 1{,}00\times">uₑ = 159 J/m³ · U/U₀ = 1,00×</span>
-          </div>
-        </section>
 
-        <!-- Panel 2: Curva energética siempre visible -->
-        <section class="panel panel-profile" aria-label="Curva comparativa de energía almacenada">
-          <div class="panel-head">
-            <span class="panel-title" id="curve-title">Energía almacenada (<span class="tex" data-tex="U">U</span> vs. <span class="tex" data-tex="\kappa">κ</span>)</span>
-            <span class="legend" id="curve-legend">
-              <span class="lab2d-leg-item"><i class="lab2d-leg-line" style="background:#f59e0b"></i><span>Batería (<span class="tex" data-tex="\propto \kappa">∝ κ</span>)</span></span>
-              <span class="lab2d-leg-item"><i class="lab2d-leg-line" style="background:#38bdf8"></i><span>Aislado (<span class="tex" data-tex="\propto 1/\kappa">∝ 1/κ</span>)</span></span>
-            </span>
+          <!-- Pestaña 1: Magnitudes eléctricas -->
+          <div class="inspector-pane" data-insp-pane="metrics" role="tabpanel">
+            <div class="kpi-grid">
+              <div class="kpi-card">
+                <span class="kpi-lbl" id="kpi-lbl-1">Capacitancia (<span class="tex" data-tex="C">C</span>)</span>
+                <span class="kpi-val" id="kpi-1" style="color:#34d399">6,0 µF</span>
+                <span class="kpi-sub is-blue" id="kpi-sub-1">d = 2,0 mm · κ = 1,0</span>
+              </div>
+              <div class="kpi-card">
+                <span class="kpi-lbl" id="kpi-lbl-2">Energía (<span class="tex" data-tex="U">U</span>)</span>
+                <span class="kpi-val" id="kpi-2" style="color:#a78bfa">432 µJ</span>
+                <span class="kpi-sub is-warn" id="kpi-sub-2">U / U₀ = 1,00×</span>
+              </div>
+            </div>
+
+            <div class="metrics-list">
+              <div class="metric-row">
+                <div class="metric-top">
+                  <span class="metric-name" id="m1-lbl">Voltaje entre placas (<span class="tex" data-tex="\Delta V">ΔV</span>)</span>
+                  <span class="metric-val" id="m1-val" style="color:#38bdf8">12,0 V</span>
+                </div>
+                <div class="metric-track"><div class="metric-fill" id="m1-bar" style="width:46%; background:#38bdf8"></div></div>
+              </div>
+              <div class="metric-row">
+                <div class="metric-top">
+                  <span class="metric-name" id="m2-lbl">Carga almacenada (<span class="tex" data-tex="Q = C\Delta V">Q = CΔV</span>)</span>
+                  <span class="metric-val" id="m2-val" style="color:#f59e0b">72 µC</span>
+                </div>
+                <div class="metric-track"><div class="metric-fill" id="m2-bar" style="width:14%; background:#f59e0b"></div></div>
+              </div>
+              <div class="metric-row">
+                <div class="metric-top">
+                  <span class="metric-name" id="m3-lbl">Campo interno (<span class="tex" data-tex="E = \Delta V/d">E = ΔV/d</span>)</span>
+                  <span class="metric-val" id="m3-val" style="color:#34d399">6,0 kV/mm</span>
+                </div>
+                <div class="metric-track"><div class="metric-fill" id="m3-bar" style="width:25%; background:#34d399"></div></div>
+              </div>
+              <div class="metric-row">
+                <div class="metric-top">
+                  <span class="metric-name" id="m4-lbl">Densidad energética (<span class="tex" data-tex="u_e">uₑ</span>)</span>
+                  <span class="metric-val" id="m4-val" style="color:#a78bfa">159 J/m³</span>
+                </div>
+                <div class="metric-track"><div class="metric-fill" id="m4-bar" style="width:18%; background:#a78bfa"></div></div>
+              </div>
+            </div>
+
+            <div class="status-banner" id="status-box">
+              <span class="tex" data-tex="u_e = 159\text{ J/m}^3 \quad\cdot\quad U/U_0 = 1{,}00\times">uₑ = 159 J/m³ · U/U₀ = 1,00×</span>
+            </div>
           </div>
-          <svg id="svg-curve" viewBox="0 0 540 198" role="img" aria-label="Gráfica comparativa de energía almacenada en batería conectada versus capacitor aislado">
-            <rect x="4" y="4" width="532" height="190" rx="8" fill="#050609" stroke="rgba(255,255,255,0.06)" stroke-width="1" />
-            <line x1="54" y1="20" x2="54" y2="166" stroke="rgba(255,255,255,0.26)" stroke-width="1.3" />
-            <line x1="54" y1="166" x2="516" y2="166" stroke="rgba(255,255,255,0.26)" stroke-width="1.3" />
-            <line x1="54" y1="118" x2="516" y2="118" stroke="rgba(255,255,255,0.06)" stroke-width="1" stroke-dasharray="3 3" />
-            <line x1="54" y1="70" x2="516" y2="70" stroke="rgba(255,255,255,0.06)" stroke-width="1" stroke-dasharray="3 3" />
 
-            <text x="46" y="28" text-anchor="end" fill="#e4e4e7" font-size="11.5" class="svg-tick">U</text>
-            <text x="46" y="170" text-anchor="end" fill="#71717a" font-size="10.5" class="svg-tick">0</text>
-            <text id="curve-u0-lbl" x="46" y="142" text-anchor="end" fill="#a1a1aa" font-size="10.5" class="svg-tick">U₀</text>
-            <text id="curve-x-lbl" x="514" y="191" text-anchor="end" fill="#a1a1aa" font-size="10.5" class="svg-tick">constante dieléctrica κ →</text>
+          <!-- Pestaña 2: Curva energética + leyes -->
+          <div class="inspector-pane" data-insp-pane="charts" role="tabpanel" hidden>
+            <div class="inspector-chart-wrap">
+              <div class="inspector-chart-head">
+                <span class="inspector-chart-title" id="curve-title">Energía almacenada (<span class="tex" data-tex="U">U</span> vs. <span class="tex" data-tex="\kappa">κ</span>)</span>
+                <span class="legend" id="curve-legend">
+                  <span class="lab2d-leg-item"><i class="lab2d-leg-line" style="background:#f59e0b"></i><span>Batería (<span class="tex" data-tex="\propto \kappa">∝ κ</span>)</span></span>
+                  <span class="lab2d-leg-item"><i class="lab2d-leg-line" style="background:#38bdf8"></i><span>Aislado (<span class="tex" data-tex="\propto 1/\kappa">∝ 1/κ</span>)</span></span>
+                </span>
+              </div>
+              <svg id="svg-curve" viewBox="0 0 540 198" role="img" aria-label="Gráfica comparativa de energía almacenada en batería conectada versus capacitor aislado">
+                <defs>
+                  <linearGradient id="cap-area-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.18" />
+                    <stop offset="100%" stop-color="#f59e0b" stop-opacity="0.0" />
+                  </linearGradient>
+                </defs>
+                <rect x="0" y="0" width="540" height="198" rx="6" fill="#07090f" />
+                <line x1="54" y1="20" x2="54" y2="166" stroke="rgba(255,255,255,0.22)" stroke-width="1.2" />
+                <line x1="54" y1="166" x2="516" y2="166" stroke="rgba(255,255,255,0.22)" stroke-width="1.2" />
+                <line x1="54" y1="118" x2="516" y2="118" stroke="rgba(255,255,255,0.055)" stroke-width="1" stroke-dasharray="3 3" />
+                <line x1="54" y1="70" x2="516" y2="70" stroke="rgba(255,255,255,0.055)" stroke-width="1" stroke-dasharray="3 3" />
 
-            <g id="curve-ticks"></g>
-            <path id="path-batt" d="" fill="none" stroke="#f59e0b" stroke-width="2.4" stroke-linecap="round" />
-            <path id="path-iso" d="" fill="none" stroke="#38bdf8" stroke-width="2.4" stroke-linecap="round" />
-            <line id="curve-guide-x" x1="54" y1="20" x2="54" y2="166" stroke="rgba(255,255,255,0.20)" stroke-width="1" stroke-dasharray="3 3" />
-            <circle id="curve-dot" cx="54" cy="138" r="5.4" fill="#f59e0b" stroke="#050609" stroke-width="1.8" />
-            <text id="curve-dot-lbl" x="66" y="132" fill="#f4f4f5" font-size="12" class="svg-num">U = 432 µJ</text>
-          </svg>
+                <text x="46" y="28" text-anchor="end" fill="#e2e8f0" font-size="11" class="svg-tick">U</text>
+                <text x="46" y="170" text-anchor="end" fill="#64748b" font-size="10.8" class="svg-tick">0</text>
+                <text id="curve-u0-lbl" x="46" y="142" text-anchor="end" fill="#94a3b8" font-size="10.8" class="svg-tick">U₀</text>
+                <text id="curve-x-lbl" x="514" y="191" text-anchor="end" fill="#94a3b8" font-size="10.8" class="svg-tick">constante dieléctrica κ →</text>
+
+                <g id="curve-ticks"></g>
+                <path id="path-area" d="" fill="url(#cap-area-grad)" />
+                <path id="path-batt" d="" fill="none" stroke="#f59e0b" stroke-width="2.3" stroke-linecap="round" />
+                <path id="path-iso" d="" fill="none" stroke="#38bdf8" stroke-width="2.3" stroke-linecap="round" />
+                <line id="curve-guide-x" x1="54" y1="20" x2="54" y2="166" stroke="rgba(255,255,255,0.18)" stroke-width="1" stroke-dasharray="3 3" />
+                <circle id="curve-halo" cx="54" cy="138" r="9.5" fill="rgba(245,158,11,0.18)" />
+                <circle id="curve-dot" cx="54" cy="138" r="4.8" fill="#f59e0b" stroke="#07090f" stroke-width="1.6" />
+                <text id="curve-dot-lbl" x="66" y="132" fill="#f8fafc" font-size="11.5" class="svg-num">U = 432 µJ</text>
+              </svg>
+            </div>
+
+            <div class="rule-list">
+              <div class="rule-card">
+                <span class="rule-title">Capacitancia y dieléctrico</span>
+                <span class="rule-math"><span class="tex" data-tex="C = \kappa\varepsilon_0\dfrac{A}{d},\qquad Q = C\,\Delta V">C = κε₀A/d, Q = CΔV</span></span>
+              </div>
+              <div class="rule-card">
+                <span class="rule-title">Energía: batería vs. aislado</span>
+                <span class="rule-math"><span class="tex" data-tex="U = \dfrac{1}{2}C\Delta V^2\;(\Delta V\text{ cte}) \;\;|\;\; U = \dfrac{Q^2}{2C}\;(Q\text{ cte})">U = ½CΔV² | U = Q²/(2C)</span></span>
+              </div>
+              <div class="rule-card">
+                <span class="rule-title">Asociación Serie y Paralelo</span>
+                <span class="rule-math"><span class="tex" data-tex="\dfrac{1}{C_{\text{ser}}} = \dfrac{1}{C_1}+\dfrac{1}{C_2},\qquad C_{\text{par}} = C_1 + C_2">1/Cₛ = 1/C₁ + 1/C₂</span></span>
+              </div>
+            </div>
+          </div>
         </section>
       </div>
     </div>
   </div>
 
   <script src="./vendor/katex/katex.min.js"></script>
-  <script src="lab-core.js?v=8"></script>
+  <script src="lab-core.js?v=10"></script>
   <script>
     (function () {
       "use strict";
@@ -496,9 +505,11 @@
       }
 
       const assocPulses = [];
-      for (let i = 0; i < 8; i++) {
-        const c = LabKit.svgEl("circle", { cx: 0, cy: 0, r: 2.9, fill: i < 4 ? "#fbbf24" : "#34d399" }, assocPulsesLayer);
-        assocPulses.push({ el: c, idx: i % 4, isPar: i >= 4 });
+      for (let i = 0; i < 10; i++) {
+        const isPar = i >= 4;
+        const branch = isPar ? (i < 7 ? 1 : 2) : 0;
+        const c = LabKit.svgEl("circle", { cx: 0, cy: 0, r: 2.8, fill: !isPar ? "#fbbf24" : (branch === 1 ? "#34d399" : "#6ee7b7") }, assocPulsesLayer);
+        assocPulses.push({ el: c, idx: isPar ? ((i - 4) % 3) : i, isPar, branch });
       }
 
       function setMode(nextMode) {
@@ -624,19 +635,18 @@
           document.getElementById("txt-kappa").textContent = `${fmt(targetK, 1)} · ${matName}`;
           document.getElementById("txt-volt").textContent = mode === "iso" ? "aislado" : fmt(targetV0, 1) + " V";
           document.getElementById("batt-lbl").textContent = fmt(animV0, 1) + " V";
+          document.getElementById("batt-bar").setAttribute("width", (clamp((animV0 - 6) / 18, 0.04, 1) * 78).toFixed(1));
 
-          // Voltímetro en paralelo (0..26 V)
+          // Anillo radial moderno del voltímetro (0..26 V, cx=598, cy=206, r=27)
           document.getElementById("vm-read").textContent = fmt(dV, 1) + " V";
           const vFrac = clamp(dV / 26.0, 0, 1);
           const vAng = Math.PI - vFrac * Math.PI;
-          const vnx = 592 + Math.cos(vAng) * 30;
-          const vny = 209 - Math.sin(vAng) * 30;
-          LabKit.setAttrs(document.getElementById("vm-needle"), { x2: vnx.toFixed(1), y2: vny.toFixed(1) });
-          const vax = 592 + Math.cos(vAng) * 36;
-          const vay = 209 - Math.sin(vAng) * 36;
+          const vax = 598 + Math.cos(vAng) * 27;
+          const vay = 206 - Math.sin(vAng) * 27;
           document.getElementById("vm-arc").setAttribute("d", vFrac < 0.01
-            ? "M 556 209 L 556 209"
-            : `M 556 209 A 36 36 0 0 1 ${vax.toFixed(1)} ${vay.toFixed(1)}`);
+            ? "M 571 206 L 571 206"
+            : `M 571 206 A 27 27 0 0 1 ${vax.toFixed(1)} ${vay.toFixed(1)}`);
+          LabKit.setAttrs(document.getElementById("vm-dot"), { cx: vax.toFixed(1), cy: vay.toFixed(1) });
 
           // Geometría de placas paralelas
           const gapPx = 56 + (animD - 1.0) * 34;
@@ -646,15 +656,15 @@
 
           document.getElementById("plate-top").setAttribute("y", (topY - 14).toFixed(1));
           document.getElementById("plate-bot").setAttribute("y", botY.toFixed(1));
-          const auraOp = (0.09 + 0.12 * clamp(animQ / 360, 0, 1) + 0.025 * Math.sin(phase * 1.4)).toFixed(2);
-          document.getElementById("plate-top-aura").setAttribute("y", (topY - 18).toFixed(1));
+          const auraOp = (0.03 + 0.05 * clamp(animQ / 360, 0, 1)).toFixed(2);
+          document.getElementById("plate-top-aura").setAttribute("y", (topY - 15).toFixed(1));
           document.getElementById("plate-top-aura").setAttribute("fill-opacity", auraOp);
-          document.getElementById("plate-bot-aura").setAttribute("y", (botY - 6).toFixed(1));
+          document.getElementById("plate-bot-aura").setAttribute("y", (botY + 12).toFixed(1));
           document.getElementById("plate-bot-aura").setAttribute("fill-opacity", auraOp);
           document.getElementById("borne-top").setAttribute("y", (topY - 26).toFixed(1));
           document.getElementById("borne-bot").setAttribute("y", (botY + 14).toFixed(1));
           document.getElementById("wire-top-right").setAttribute("d", `M 234 58 L 336 58 L 336 ${(topY - 26).toFixed(1)}`);
-          document.getElementById("wire-bot-main").setAttribute("d", `M 96 246 L 96 340 L 336 340 L 336 ${(botY + 26).toFixed(1)}`);
+          document.getElementById("wire-bot-main").setAttribute("d", `M 91 246 L 91 340 L 336 340 L 336 ${(botY + 26).toFixed(1)}`);
 
           // Deslizamiento horizontal realista del dieléctrico según κ
           const insFrac = clamp((animK - 1.0) / 0.65, 0, 1);
@@ -734,8 +744,8 @@
           // Pulsos de carga en los cables cuando cambia Q con fuente conectada
           const flowSpeed = mode === "batt" ? clamp(Math.abs(dQ) * 0.04, 0.08, 0.95) : 0;
           const flowDir = dQ >= 0 ? 1 : -1;
-          const topSegs = [[96, 148, 96, 58], [96, 58, 336, 58], [336, 58, 336, topY - 26]];
-          const botSegs = [[336, botY + 26, 336, 340], [336, 340, 96, 340], [96, 340, 96, 252]];
+          const topSegs = [[91, 150, 91, 58], [91, 58, 336, 58], [336, 58, 336, topY - 26]];
+          const botSegs = [[336, botY + 26, 336, 340], [336, 340, 91, 340], [91, 340, 91, 250]];
           const showFlow = mode === "batt" && Math.abs(dQ) > 0.25;
           for (const wp of wirePulses) {
             if (!showFlow) { wp.el.setAttribute("opacity", "0"); continue; }
@@ -756,14 +766,19 @@
           regimeTxt.style.color = mode === "batt" ? "#6ee7b7" : "#fbbf24";
           stepNote.textContent = `C = ${fmt(C, 1)} µF · Q = ${Math.round(animQ)} µC · ΔV = ${fmt(dV, 1)} V · U = ${Math.round(U)} µJ`;
 
-          document.getElementById("m1-val").textContent = fmt(C, 1) + " µF";
-          document.getElementById("m1-bar").style.width = clamp((C / 36.0) * 100, 4, 100).toFixed(1) + "%";
+          document.getElementById("kpi-1").textContent = fmt(C, 1) + " µF";
+          document.getElementById("kpi-sub-1").textContent = `d = ${fmt(animD, 1)} mm · κ = ${fmt(animK, 1)}`;
+          document.getElementById("kpi-2").textContent = `${Math.round(U)} µJ`;
+          document.getElementById("kpi-sub-2").textContent = `U / U₀ = ${fmt(ratio, 2)}×`;
+
+          document.getElementById("m1-val").textContent = fmt(dV, 1) + " V";
+          document.getElementById("m1-bar").style.width = clamp((dV / 26.0) * 100, 3, 100).toFixed(1) + "%";
           document.getElementById("m2-val").textContent = `${Math.round(animQ)} µC`;
           document.getElementById("m2-bar").style.width = clamp((animQ / 520.0) * 100, 4, 100).toFixed(1) + "%";
           document.getElementById("m3-val").textContent = fmt(E, 1) + " kV/mm";
           document.getElementById("m3-bar").style.width = clamp((E / 24.0) * 100, 3, 100).toFixed(1) + "%";
-          document.getElementById("m4-val").textContent = `${Math.round(U)} µJ`;
-          document.getElementById("m4-bar").style.width = clamp((U / 3200.0) * 100, 3, 100).toFixed(1) + "%";
+          document.getElementById("m4-val").textContent = `${Math.round(ue)} J/m³`;
+          document.getElementById("m4-bar").style.width = clamp((ue / 1400.0) * 100, 3, 100).toFixed(1) + "%";
 
           const stTex = `u_e = ${Math.round(ue)}\\text{ J/m}^3 \\quad\\cdot\\quad \\dfrac{U}{U_0} = ${LabKit.fmtTex(ratio, 2)}\\times`;
           if (stTex !== lastStatusTex) {
@@ -777,11 +792,12 @@
 
           if (lastTicksMode !== "cap") {
             document.getElementById("stage-title").textContent = "Banco de capacitancia · placas paralelas, dieléctrico y voltímetro";
-            document.getElementById("metrics-title").textContent = "Magnitudes del capacitor";
-            document.getElementById("m1-lbl").innerHTML = 'Capacitancia (<span class="tex" data-tex="C = \\kappa\\varepsilon_0 A/d">C</span>)';
+            document.getElementById("kpi-lbl-1").innerHTML = 'Capacitancia (<span class="tex" data-tex="C">C</span>)';
+            document.getElementById("kpi-lbl-2").innerHTML = 'Energía (<span class="tex" data-tex="U">U</span>)';
+            document.getElementById("m1-lbl").innerHTML = 'Voltaje entre placas (<span class="tex" data-tex="\\Delta V">ΔV</span>)';
             document.getElementById("m2-lbl").innerHTML = 'Carga almacenada (<span class="tex" data-tex="Q = C\\Delta V">Q</span>)';
             document.getElementById("m3-lbl").innerHTML = 'Campo interno (<span class="tex" data-tex="E = \\Delta V/d">E</span>)';
-            document.getElementById("m4-lbl").innerHTML = 'Energía (<span class="tex" data-tex="U = \\frac{1}{2}Q\\Delta V">U</span>)';
+            document.getElementById("m4-lbl").innerHTML = 'Densidad energética (<span class="tex" data-tex="u_e">uₑ</span>)';
             document.getElementById("curve-title").innerHTML = 'Energía almacenada (<span class="tex" data-tex="U">U</span> vs. <span class="tex" data-tex="\\kappa">κ</span>)';
             document.getElementById("curve-legend").innerHTML =
               '<span class="lab2d-leg-item"><i class="lab2d-leg-line" style="background:#f59e0b"></i><span>Batería (<span class="tex" data-tex="\\propto \\kappa">∝ κ</span>)</span></span>' +
@@ -812,6 +828,10 @@
           }
           drawPath("path-batt", ptsB);
           drawPath("path-iso", ptsI);
+          const activePts = mode === "batt" ? ptsB : ptsI;
+          const areaD = activePts.map((p, i) => `${i === 0 ? "M" : "L"} ${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(" ") +
+            ` L ${activePts[activePts.length - 1][0].toFixed(1)} 166 L ${activePts[0][0].toFixed(1)} 166 Z`;
+          document.getElementById("path-area").setAttribute("d", areaD);
           document.getElementById("path-batt").setAttribute("stroke", "#f59e0b");
           document.getElementById("path-batt").setAttribute("stroke-opacity", mode === "batt" ? "1" : "0.28");
           document.getElementById("path-iso").setAttribute("stroke", "#38bdf8");
@@ -819,12 +839,14 @@
 
           const gx = mapX(animK), gy = mapY(ratio);
           LabKit.setAttrs(document.getElementById("curve-guide-x"), { x1: gx.toFixed(1), x2: gx.toFixed(1) });
+          LabKit.setAttrs(document.getElementById("curve-halo"), { cx: gx.toFixed(1), cy: gy.toFixed(1), fill: mode === "batt" ? "rgba(245,158,11,0.18)" : "rgba(56,189,248,0.18)" });
           LabKit.setAttrs(document.getElementById("curve-dot"), { cx: gx.toFixed(1), cy: gy.toFixed(1), fill: mode === "batt" ? "#f59e0b" : "#38bdf8" });
           const cLbl = document.getElementById("curve-dot-lbl");
+          const cEnd = gx > 330;
           LabKit.setAttrs(cLbl, {
-            x: (gx > 355 ? gx - 10 : gx + 10).toFixed(1),
-            y: (gy < 38 ? gy + 16 : gy - 10).toFixed(1),
-            "text-anchor": gx > 355 ? "end" : "start"
+            x: clamp(cEnd ? gx - 10 : gx + 10, 62, 508).toFixed(1),
+            y: clamp(gy < 38 ? gy + 16 : gy - 10, 28, 158).toFixed(1),
+            "text-anchor": cEnd ? "end" : "start"
           });
           cLbl.textContent = `U = ${Math.round(U)} µJ (${fmt(ratio, 2)}×)`;
 
@@ -865,32 +887,41 @@
           document.getElementById("par-q-txt").innerHTML = `Q<tspan dy="2.5" font-size="9">tot</tspan><tspan dy="-2.5"> = ${Math.round(Qp)} µC</tspan>`;
           document.getElementById("par-u-txt").textContent = `Energía U = ${Math.round(Up)} µJ`;
 
-          // Pulsos en circuitos serie y paralelo
+          // Pulsos en circuito serie y en ambas ramas del circuito paralelo real
           const serSegs = [[68, 153, 68, 96], [68, 96, 310, 96], [310, 96, 310, 264], [310, 264, 68, 264], [68, 264, 68, 225]];
-          const parSegs = [[404, 145, 404, 106], [404, 106, 634, 106], [634, 106, 634, 232], [634, 232, 404, 232], [404, 232, 404, 217]];
+          const parBranch1 = [[402, 145, 402, 106], [402, 106, 598, 106], [598, 106, 598, 272], [598, 272, 402, 272], [402, 272, 402, 217]];
+          const parBranch2 = [[402, 145, 402, 106], [402, 106, 462, 106], [462, 106, 462, 218], [462, 218, 598, 218], [598, 218, 598, 272], [598, 272, 402, 272], [402, 272, 402, 217]];
           for (const ap of assocPulses) {
-            const tRaw = (((ap.idx / 4) + phase * (ap.isPar ? 0.24 : 0.14)) % 1 + 1) % 1;
-            const pt = pointOnSegments(ap.isPar ? parSegs : serSegs, tRaw);
-            LabKit.setAttrs(ap.el, { cx: pt[0].toFixed(1), cy: pt[1].toFixed(1), opacity: "0.85" });
+            const segs = !ap.isPar ? serSegs : (ap.branch === 1 ? parBranch1 : parBranch2);
+            const denom = ap.isPar ? 3 : 4;
+            const spd = !ap.isPar ? 0.14 : (ap.branch === 1 ? 0.22 : 0.20);
+            const tRaw = (((ap.idx / denom) + phase * spd) % 1 + 1) % 1;
+            const pt = pointOnSegments(segs, tRaw);
+            LabKit.setAttrs(ap.el, { cx: pt[0].toFixed(1), cy: pt[1].toFixed(1), opacity: "0.86" });
           }
 
           regimeTxt.textContent = "Comparativa Serie vs. Paralelo";
           regimeTxt.style.color = "#6ee7b7";
-          stepNote.textContent = `Serie = ${fmt(CeqS, 2)} µF · Paralelo = ${fmt(CeqP, 1)} µF · U_p / U_s = ${fmt(Up / Us, 2)}×`;
+          stepNote.textContent = `Serie = ${fmt(CeqS, 2)} µF · Paralelo = ${fmt(CeqP, 1)} µF · Uₚ / Uₛ = ${fmt(Up / Us, 2)}×`;
 
-          document.getElementById("m1-val").textContent = fmt(CeqS, 2) + " µF";
-          document.getElementById("m1-bar").style.width = clamp((CeqS / 18.0) * 100, 4, 100).toFixed(1) + "%";
-          document.getElementById("m2-val").textContent = fmt(CeqP, 1) + " µF";
-          document.getElementById("m2-bar").style.width = clamp((CeqP / 18.0) * 100, 4, 100).toFixed(1) + "%";
-          document.getElementById("m3-val").textContent = `${Math.round(Us)} µJ`;
-          document.getElementById("m3-bar").style.width = clamp((Us / 3600.0) * 100, 3, 100).toFixed(1) + "%";
-          document.getElementById("m4-val").textContent = `${Math.round(Up)} µJ`;
-          document.getElementById("m4-bar").style.width = clamp((Up / 3600.0) * 100, 4, 100).toFixed(1) + "%";
+          document.getElementById("kpi-1").textContent = fmt(CeqP, 1) + " µF";
+          document.getElementById("kpi-sub-1").textContent = `Qₜₒₜ = ${Math.round(Qp)} µC`;
+          document.getElementById("kpi-2").textContent = fmt(CeqS, 2) + " µF";
+          document.getElementById("kpi-sub-2").textContent = `Q = ${fmt(Qs, 1)} µC`;
+
+          document.getElementById("m1-val").textContent = `${Math.round(Up)} µJ`;
+          document.getElementById("m1-bar").style.width = clamp((Up / 3600.0) * 100, 4, 100).toFixed(1) + "%";
+          document.getElementById("m2-val").textContent = `${Math.round(Us)} µJ`;
+          document.getElementById("m2-bar").style.width = clamp((Us / 3600.0) * 100, 3, 100).toFixed(1) + "%";
+          document.getElementById("m3-val").textContent = fmt(V1, 1) + " V";
+          document.getElementById("m3-bar").style.width = clamp((V1 / 24.0) * 100, 3, 100).toFixed(1) + "%";
+          document.getElementById("m4-val").textContent = fmt(V2, 1) + " V";
+          document.getElementById("m4-bar").style.width = clamp((V2 / 24.0) * 100, 3, 100).toFixed(1) + "%";
 
           const stTex = `\\dfrac{C_{\\text{par}}}{C_{\\text{ser}}} = \\dfrac{U_{\\text{par}}}{U_{\\text{ser}}} = ${LabKit.fmtTex(Up / Us, 2)}\\times`;
           if (stTex !== lastStatusTex) {
             lastStatusTex = stTex;
-            LabKit.renderTex(statusBox, stTex, `U_par / U_ser = ${fmt(Up / Us, 2)}×`);
+            LabKit.renderTex(statusBox, stTex, `Uₚ / Uₛ = ${fmt(Up / Us, 2)}×`);
           }
 
           const mapX = (c2) => 54 + ((c2 - 2.0) / 10.0) * 448;
@@ -899,15 +930,16 @@
 
           if (lastTicksMode !== "assoc") {
             document.getElementById("stage-title").textContent = "Asociación de capacitores · Serie vs. Paralelo";
-            document.getElementById("metrics-title").textContent = "Comparativa Serie vs. Paralelo";
-            document.getElementById("m1-lbl").innerHTML = 'Capacitancia Serie (<span class="tex" data-tex="C_{\\text{ser}}">C_ser</span>)';
-            document.getElementById("m2-lbl").innerHTML = 'Capacitancia Paralelo (<span class="tex" data-tex="C_{\\text{par}}">C_par</span>)';
-            document.getElementById("m3-lbl").innerHTML = 'Energía Serie (<span class="tex" data-tex="U_{\\text{ser}}">U_ser</span>)';
-            document.getElementById("m4-lbl").innerHTML = 'Energía Paralelo (<span class="tex" data-tex="U_{\\text{par}}">U_par</span>)';
+            document.getElementById("kpi-lbl-1").innerHTML = 'Paralelo (<span class="tex" data-tex="C_{\\text{par}}">Cₚ</span>)';
+            document.getElementById("kpi-lbl-2").innerHTML = 'Serie (<span class="tex" data-tex="C_{\\text{ser}}">Cₛ</span>)';
+            document.getElementById("m1-lbl").innerHTML = 'Energía en Paralelo (<span class="tex" data-tex="U_{\\text{par}}">Uₚ</span>)';
+            document.getElementById("m2-lbl").innerHTML = 'Energía en Serie (<span class="tex" data-tex="U_{\\text{ser}}">Uₛ</span>)';
+            document.getElementById("m3-lbl").innerHTML = 'Voltaje en C₁ Serie (<span class="tex" data-tex="\\Delta V_1">ΔV₁</span>)';
+            document.getElementById("m4-lbl").innerHTML = 'Voltaje en C₂ Serie (<span class="tex" data-tex="\\Delta V_2">ΔV₂</span>)';
             document.getElementById("curve-title").innerHTML = 'Energía almacenada (<span class="tex" data-tex="U">U</span> vs. <span class="tex" data-tex="C_2">C₂</span>)';
             document.getElementById("curve-legend").innerHTML =
-              '<span class="lab2d-leg-item"><i class="lab2d-leg-line" style="background:#34d399"></i><span>Paralelo (<span class="tex" data-tex="U_p">U_p</span>)</span></span>' +
-              '<span class="lab2d-leg-item"><i class="lab2d-leg-line" style="background:#f59e0b"></i><span>Serie (<span class="tex" data-tex="U_s">U_s</span>)</span></span>';
+              '<span class="lab2d-leg-item"><i class="lab2d-leg-line" style="background:#34d399"></i><span>Paralelo (<span class="tex" data-tex="U_p">Uₚ</span>)</span></span>' +
+              '<span class="lab2d-leg-item"><i class="lab2d-leg-line" style="background:#f59e0b"></i><span>Serie (<span class="tex" data-tex="U_s">Uₛ</span>)</span></span>';
             LabKit.renderStaticTex(document.querySelector(".charts-col"));
             document.getElementById("curve-u0-lbl").textContent = "";
             document.getElementById("curve-x-lbl").textContent = "capacitancia C₂ (µF) →";
@@ -929,6 +961,9 @@
           }
           drawPath("path-batt", ptsS);
           drawPath("path-iso", ptsP);
+          const areaP = ptsP.map((p, i) => `${i === 0 ? "M" : "L"} ${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(" ") +
+            ` L ${ptsP[ptsP.length - 1][0].toFixed(1)} 166 L ${ptsP[0][0].toFixed(1)} 166 Z`;
+          document.getElementById("path-area").setAttribute("d", areaP);
           document.getElementById("path-batt").setAttribute("stroke", "#f59e0b");
           document.getElementById("path-batt").setAttribute("stroke-opacity", "1");
           document.getElementById("path-iso").setAttribute("stroke", "#34d399");
@@ -936,14 +971,16 @@
 
           const gx = mapX(animC2), gy = mapY(Up);
           LabKit.setAttrs(document.getElementById("curve-guide-x"), { x1: gx.toFixed(1), x2: gx.toFixed(1) });
+          LabKit.setAttrs(document.getElementById("curve-halo"), { cx: gx.toFixed(1), cy: gy.toFixed(1), fill: "rgba(52,211,153,0.18)" });
           LabKit.setAttrs(document.getElementById("curve-dot"), { cx: gx.toFixed(1), cy: gy.toFixed(1), fill: "#34d399" });
           const cLbl = document.getElementById("curve-dot-lbl");
+          const cEnd = gx > 280;
           LabKit.setAttrs(cLbl, {
-            x: (gx > 345 ? gx - 10 : gx + 10).toFixed(1),
-            y: (gy < 38 ? gy + 16 : gy - 10).toFixed(1),
-            "text-anchor": gx > 345 ? "end" : "start"
+            x: clamp(cEnd ? gx - 10 : gx + 10, 62, 508).toFixed(1),
+            y: clamp(gy < 38 ? gy + 16 : gy - 10, 28, 158).toFixed(1),
+            "text-anchor": cEnd ? "end" : "start"
           });
-          cLbl.textContent = `Paralelo: ${Math.round(Up)} µJ · Serie: ${Math.round(Us)} µJ`;
+          cLbl.textContent = `Uₚ = ${Math.round(Up)} µJ · Uₛ = ${Math.round(Us)} µJ`;
 
           const capKey = `assoc|${targetV0.toFixed(1)}|${targetC2.toFixed(1)}`;
           if (capKey !== lastCapKey) {
@@ -959,6 +996,18 @@
       LabKit.bindSlider(slKappa, (v) => { targetK = v; });
       LabKit.bindSlider(slVolt, (v) => { targetV0 = v; });
 
+      const inspTabs = Array.from(document.querySelectorAll(".inspector-tab"));
+      const inspPanes = Array.from(document.querySelectorAll(".inspector-pane"));
+      function selectInspector(key) {
+        inspTabs.forEach((b) => {
+          const on = b.dataset.insp === key;
+          b.classList.toggle("active", on);
+          b.setAttribute("aria-selected", String(on));
+        });
+        inspPanes.forEach((p) => { p.hidden = p.dataset.inspPane !== key; });
+      }
+      inspTabs.forEach((b) => b.addEventListener("click", () => selectInspector(b.dataset.insp)));
+
       LabKit.bindReset("#btn-reset", () => {
         targetD = 2.0; targetK = 1.0; targetV0 = 12.0; targetC2 = 6.0;
         savedQ = 72.0;
@@ -970,6 +1019,7 @@
         LabKit.renderStaticTex(lblDim);
         [slDim, slKappa, slVolt].forEach(LabKit.syncRange);
         setMode("batt");
+        selectInspector("metrics");
       });
 
       LabKit.renderStaticTex(document.body);

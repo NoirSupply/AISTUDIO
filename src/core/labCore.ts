@@ -51,6 +51,16 @@ export const COURSES: readonly CourseName[] = [
 
 export const LAB_CATALOG: readonly LabItem[] = [
   {
+    file: 'fisica_s16_fem_potencial_lab.html',
+    short: 'Física S16',
+    course: 'Física',
+    week: 'S16',
+    group: 'Animados',
+    title: 'Fuerza Electromotriz (FEM), Resistencia Interna y Potencial',
+    summary: 'Fuente real (ε, r), sentido de electrones vs. corriente, mapa de mayor/menor potencial y caídas en resistencias externas.',
+    keywords: ['fem', 'fuerza electromotriz', 'resistencia interna', 'bornes', 'potencial', 'caida', 'voltaje', 'electrones', 'corriente', 'kirchhoff', 'cortocircuito'],
+  },
+  {
     file: 'fisica_s16_corriente_drude_lab.html',
     short: 'Física S16',
     course: 'Física',
@@ -238,6 +248,28 @@ export const LAB_CATALOG: readonly LabItem[] = [
       'modulo',
       'canonica',
       'cd',
+    ],
+  },
+  {
+    file: 'aritmetica_s14_divisibilidad_lab.html',
+    short: 'Aritmética S14',
+    course: 'Aritmética',
+    week: 'S14',
+    group: 'Animados',
+    title: 'Divisibilidad, Restos Potenciales y Diofánticas',
+    summary: 'División inexacta, conteo de múltiplos, Newton y gaussiano, Arquímedes, criterios base 10/n y ecuación diofántica.',
+    keywords: [
+      'divisibilidad',
+      'multiplos',
+      'defecto',
+      'exceso',
+      'newton',
+      'gaussiano',
+      'arquimedes',
+      'criterios',
+      'base n',
+      'diofantica',
+      'aritmetica',
     ],
   },
   {

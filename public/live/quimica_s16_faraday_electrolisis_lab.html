@@ -5,160 +5,405 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>UNI • Química S16 — Electrólisis y Leyes de Faraday</title>
   <link rel="stylesheet" href="./vendor/katex/katex.min.css" />
-  <link rel="stylesheet" href="lab-core.css?v=8" />
+  <link rel="stylesheet" href="lab-core.css?v=10" />
 </head>
 <body>
-  <div class="wrap lab2d-wrap">
+  <div class="wrap">
+    <!-- Barra superior de controles + lectura en vivo -->
     <div class="control-row">
       <div class="btn-group" id="mode-group" role="group" aria-label="Electrolito o arreglo">
-        <button type="button" class="step-btn active" data-mode="nacl_l" aria-pressed="true"><span class="tex" data-tex="\mathrm{NaCl}(\ell)">NaCl(ℓ)</span></button>
-        <button type="button" class="step-btn" data-mode="nacl_ac" aria-pressed="false"><span class="tex" data-tex="\mathrm{NaCl}(ac)">NaCl(ac)</span></button>
-        <button type="button" class="step-btn" data-mode="cuso4" aria-pressed="false"><span class="tex" data-tex="\mathrm{CuSO_4}(ac)">CuSO₄(ac)</span></button>
-        <button type="button" class="step-btn" data-mode="serie" aria-pressed="false">En serie (2.ª Ley)</button>
+        <button type="button" class="step-btn active" data-mode="nacl_l" aria-pressed="true">1. <span class="tex" data-tex="\mathrm{NaCl}(\ell)">NaCl(ℓ)</span></button>
+        <button type="button" class="step-btn" data-mode="nacl_ac" aria-pressed="false">2. <span class="tex" data-tex="\mathrm{NaCl}(ac)">NaCl(ac)</span></button>
+        <button type="button" class="step-btn" data-mode="cuso4" aria-pressed="false">3. <span class="tex" data-tex="\mathrm{CuSO_4}(ac)">CuSO₄(ac)</span></button>
+        <button type="button" class="step-btn" data-mode="serie" aria-pressed="false">4. En serie (2.ª Ley)</button>
       </div>
-      <div class="btn-group lab2d-reset-wrap">
+      <div class="btn-group">
         <button type="button" class="step-btn" id="btn-reset">Reiniciar</button>
+      </div>
+      <div class="cockpit-meta" aria-live="polite">
+        <span class="meta-state" id="regime-txt">Electrólisis de sal fundida</span>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span class="meta-read" id="step-note">Q = 9 650 C · 0,10 F · #eq = 0,100</span>
       </div>
     </div>
 
-    <div class="lab2d-layout">
-      <div class="lab2d-stage-col">
-        <section class="lab2d-canvas-card" aria-label="Celda electrolítica animada">
-          <div class="lab2d-canvas-head">
-            <span class="lab2d-canvas-title">Celda electrolítica DC · Leyes de Faraday</span>
-            <span class="lab2d-legend">
-              <span class="lab2d-leg-item"><i class="lab2d-leg-dot" style="--c:#f59e0b"></i><span>Ánodo (+) oxida</span></span>
-              <span class="lab2d-leg-item"><i class="lab2d-leg-dot" style="--c:#60a5fa"></i><span>Cátodo (−) reduce</span></span>
+    <!-- Franja horizontal de sliders directos -->
+    <div class="sliders-wrap">
+      <div class="sliders">
+        <div class="slider-box" style="--c:#f59e0b">
+          <div class="slider-top">
+            <span>Corriente (<span class="tex" data-tex="I">I</span>)</span>
+            <span class="val tabnum" id="val-i">10,0 A</span>
+          </div>
+          <input id="sl-i" type="range" min="2" max="40" step="1" value="10" aria-label="Intensidad de corriente en amperios" />
+        </div>
+
+        <div class="slider-box" style="--c:#38bdf8">
+          <div class="slider-top">
+            <span>Tiempo (<span class="tex" data-tex="t">t</span>)</span>
+            <span class="val tabnum" id="val-t">965 s</span>
+          </div>
+          <input id="sl-t" type="range" min="193" max="3860" step="193" value="965" aria-label="Tiempo de electrólisis en segundos" />
+        </div>
+
+        <div class="slider-box" style="--c:#34d399">
+          <div class="slider-top">
+            <span>Rendimiento (<span class="tex" data-tex="\eta">η</span>)</span>
+            <span class="val tabnum" id="val-eta">100 %</span>
+          </div>
+          <input id="sl-eta" type="range" min="50" max="100" step="5" value="100" aria-label="Rendimiento de corriente en porcentaje" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Espacio de trabajo abierto en 2 columnas -->
+    <div class="workspace">
+      <div class="stage-col">
+        <section class="panel panel-reactor" aria-label="Banco realista de electrólisis con fuente DC, amperímetro y cuba de vidrio">
+          <div class="panel-head">
+            <span class="panel-title" id="stage-title">Banco electrolítico DC · cuba de borosilicato y amperímetro</span>
+            <span class="legend">
+              <span class="lab2d-leg-item"><i class="lab2d-leg-dot" style="--c:#ef4444"></i><span>Ánodo (+) oxida</span></span>
+              <span class="lab2d-leg-item"><i class="lab2d-leg-dot" style="--c:#38bdf8"></i><span>Cátodo (−) reduce</span></span>
               <span class="lab2d-leg-item"><i class="lab2d-leg-dot" style="--c:#34d399"></i><span><span class="tex" data-tex="e^-">e⁻</span></span></span>
             </span>
           </div>
-          <div class="lab2d-svg-box">
-            <svg id="svg-stage" viewBox="0 0 700 410" role="img" aria-label="Celda electrolítica animada con flujo de electrones, iones y productos">
-              <defs>
-                <radialGradient id="far-bg" cx="50%" cy="48%" r="66%">
-                  <stop offset="0%" stop-color="#0d0f16" />
-                  <stop offset="68%" stop-color="#06060a" />
-                  <stop offset="100%" stop-color="#040406" />
-                </radialGradient>
-                <clipPath id="far-clip">
-                  <rect x="20" y="16" width="660" height="378" rx="8" />
-                </clipPath>
-              </defs>
-              <rect x="20" y="16" width="660" height="378" rx="8" fill="url(#far-bg)" stroke="rgba(255,255,255,0.06)" stroke-width="1" />
-              <g clip-path="url(#far-clip)">
-                <g id="cell-layer"></g>
-                <g id="ions-layer"></g>
-                <g id="bubble-layer"></g>
-                <g id="lbl-layer"></g>
+
+          <svg id="svg-stage" viewBox="0 0 700 404" role="img" aria-label="Banco electrolítico moderno con fuente DC, amperímetro radial, electrodos metálicos, iones 3D y burbujas de gas">
+            <defs>
+              <pattern id="stage-grid" width="28" height="28" patternUnits="userSpaceOnUse">
+                <path d="M 28 0 L 0 0 0 28" fill="none" stroke="rgba(255,255,255,0.032)" stroke-width="1" />
+              </pattern>
+              <radialGradient id="stage-glow" cx="50%" cy="54%" r="58%">
+                <stop offset="0%" stop-color="#131926" stop-opacity="0.7" />
+                <stop offset="100%" stop-color="#07090f" stop-opacity="0" />
+              </radialGradient>
+
+              <!-- Electrodos de grafito/platino -->
+              <linearGradient id="rod-graphite" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#1e2430" />
+                <stop offset="36%" stop-color="#64748b" />
+                <stop offset="68%" stop-color="#334155" />
+                <stop offset="100%" stop-color="#0f172a" />
+              </linearGradient>
+
+              <!-- Depósitos metálicos (Sodio, Cobre, Plata) -->
+              <linearGradient id="dep-na" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#64748b" />
+                <stop offset="35%" stop-color="#e2e8f0" />
+                <stop offset="72%" stop-color="#94a3b8" />
+                <stop offset="100%" stop-color="#475569" />
+              </linearGradient>
+              <linearGradient id="dep-cu" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#7c2d12" />
+                <stop offset="34%" stop-color="#fdba74" />
+                <stop offset="68%" stop-color="#ea580c" />
+                <stop offset="100%" stop-color="#431407" />
+              </linearGradient>
+              <linearGradient id="dep-ag" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#71717a" />
+                <stop offset="35%" stop-color="#ffffff" />
+                <stop offset="70%" stop-color="#d4d4d8" />
+                <stop offset="100%" stop-color="#52525b" />
+              </linearGradient>
+
+              <!-- Líquidos electrolíticos con profundidad -->
+              <linearGradient id="liq-molten" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.22" />
+                <stop offset="60%" stop-color="#d97706" stop-opacity="0.16" />
+                <stop offset="100%" stop-color="#b45309" stop-opacity="0.30" />
+              </linearGradient>
+              <linearGradient id="liq-brine" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.16" />
+                <stop offset="100%" stop-color="#0284c7" stop-opacity="0.24" />
+              </linearGradient>
+              <linearGradient id="liq-cuso4" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.34" />
+                <stop offset="55%" stop-color="#0284c7" stop-opacity="0.28" />
+                <stop offset="100%" stop-color="#1d4ed8" stop-opacity="0.38" />
+              </linearGradient>
+              <linearGradient id="liq-agno3" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#cbd5e1" stop-opacity="0.18" />
+                <stop offset="100%" stop-color="#64748b" stop-opacity="0.22" />
+              </linearGradient>
+
+              <!-- Reflejo de borosilicato limpio -->
+              <linearGradient id="glass-sheen" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.12" />
+                <stop offset="12%" stop-color="#ffffff" stop-opacity="0.015" />
+                <stop offset="86%" stop-color="#ffffff" stop-opacity="0.01" />
+                <stop offset="100%" stop-color="#ffffff" stop-opacity="0.09" />
+              </linearGradient>
+
+              <!-- Iones 3D -->
+              <radialGradient id="ion-cat-g" cx="35%" cy="30%" r="70%">
+                <stop offset="0%" stop-color="#e0f2fe" />
+                <stop offset="52%" stop-color="#38bdf8" />
+                <stop offset="100%" stop-color="#1d4ed8" />
+              </radialGradient>
+              <radialGradient id="ion-ano-g" cx="35%" cy="30%" r="70%">
+                <stop offset="0%" stop-color="#d1fae5" />
+                <stop offset="52%" stop-color="#34d399" />
+                <stop offset="100%" stop-color="#047857" />
+              </radialGradient>
+              <radialGradient id="ion-cu-g" cx="35%" cy="30%" r="70%">
+                <stop offset="0%" stop-color="#ffedd5" />
+                <stop offset="52%" stop-color="#f97316" />
+                <stop offset="100%" stop-color="#9a3412" />
+              </radialGradient>
+
+              <!-- Calor de cuba fundida -->
+              <linearGradient id="heater-glow" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#ea580c" stop-opacity="0" />
+                <stop offset="25%" stop-color="#f97316" stop-opacity="0.55" />
+                <stop offset="50%" stop-color="#fbbf24" stop-opacity="0.72" />
+                <stop offset="75%" stop-color="#f97316" stop-opacity="0.55" />
+                <stop offset="100%" stop-color="#ea580c" stop-opacity="0" />
+              </linearGradient>
+
+              <clipPath id="stage-clip">
+                <rect x="0" y="0" width="700" height="404" />
+              </clipPath>
+            </defs>
+
+            <rect width="700" height="404" fill="#07090f" />
+            <rect width="700" height="404" fill="url(#stage-glow)" />
+            <rect width="700" height="404" fill="url(#stage-grid)" />
+
+            <g clip-path="url(#stage-clip)">
+              <!-- Superficie de mesa arquitectónica -->
+              <rect x="0" y="348" width="700" height="56" fill="#0b0e16" />
+              <line x1="0" y1="348" x2="700" y2="348" stroke="rgba(255,255,255,0.09)" stroke-width="1" />
+
+              <!-- INSTRUMENTACIÓN SUPERIOR MODERNA (FLAT PRECISION · CERO DESBORDES) -->
+              <g id="bench-top">
+                <!-- Módulo Fuente DC (x=136..328, w=192, y=14..78) -->
+                <rect x="136" y="14" width="192" height="64" rx="8" fill="#0d111a" stroke="rgba(255,255,255,0.11)" stroke-width="1" />
+                <rect x="152" y="14" width="160" height="2" rx="1" fill="#38bdf8" opacity="0.68" />
+                <text x="232" y="30" fill="#64748b" font-size="9.6" text-anchor="middle" letter-spacing="0.08em" class="svg-tick">FUENTE DC REGULADA</text>
+                <text id="psu-lcd" x="232" y="51" fill="#f8fafc" font-size="13.5" text-anchor="middle" class="svg-num">12,0 V · 10,0 A</text>
+                <!-- Barra de salida de corriente (x=166..298, w=132) -->
+                <rect x="166" y="62" width="132" height="3.5" rx="1.75" fill="rgba(255,255,255,0.08)" />
+                <rect id="psu-bar" x="166" y="62" width="33" height="3.5" rx="1.75" fill="#38bdf8" />
+                <!-- Bornes (− azul izquierda, + rojo derecha) -->
+                <circle cx="136" cy="46" r="3.6" fill="#38bdf8" />
+                <circle cx="328" cy="46" r="3.6" fill="#ef4444" />
+                <text x="150" y="50" fill="#7dd3fc" font-size="12" text-anchor="middle" class="svg-sign">−</text>
+                <text x="314" y="50" fill="#f87171" font-size="12" text-anchor="middle" class="svg-sign">+</text>
+
+                <!-- Módulo Amperímetro moderno (x=372..564, w=192, y=14..78) -->
+                <rect x="372" y="14" width="192" height="64" rx="8" fill="#0d111a" stroke="rgba(255,255,255,0.11)" stroke-width="1" />
+                <rect x="388" y="14" width="160" height="2" rx="1" fill="#f59e0b" opacity="0.72" />
+                <circle cx="372" cy="46" r="3.6" fill="#ef4444" />
+                <circle cx="564" cy="46" r="3.6" fill="#ef4444" />
+                <!-- Anillo radial minimalista (0..40 A, cx=416, cy=56, r=20) -->
+                <path d="M 396 56 A 20 20 0 0 1 436 56" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="3" stroke-linecap="round" />
+                <path id="amp-arc" d="M 396 56 A 20 20 0 0 1 402 42" fill="none" stroke="#f59e0b" stroke-width="3" stroke-linecap="round" />
+                <circle id="amp-dot" cx="402" cy="42" r="3.2" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.4" />
+                <text x="392" y="69" fill="#475569" font-size="9.6" text-anchor="middle" class="svg-tick">0</text>
+                <text x="440" y="69" fill="#475569" font-size="9.6" text-anchor="middle" class="svg-tick">40 A</text>
+                <line x1="458" y1="24" x2="458" y2="68" stroke="rgba(255,255,255,0.07)" stroke-width="1" />
+                <!-- Zona digital holgada derecha (x=458..564, w=106, cx=511) -->
+                <text x="511" y="34" fill="#64748b" font-size="9.6" text-anchor="middle" letter-spacing="0.08em" class="svg-tick">CORRIENTE</text>
+                <text id="amp-read" x="511" y="58" fill="#fde68a" font-size="16.5" text-anchor="middle" class="svg-num">10,0 A</text>
+
+                <!-- Puente fuente -> amperímetro -->
+                <line x1="328" y1="46" x2="372" y2="46" stroke="#ef4444" stroke-width="2.6" stroke-linecap="round" />
               </g>
-            </svg>
-          </div>
+
+              <!-- MODO CUBA INDIVIDUAL (NaCl fundido, NaCl ac, CuSO4 ac) -->
+              <g id="grp-single">
+                <!-- Cables aislados limpios -->
+                <path d="M 136 46 L 112 46 L 112 112 L 204 112 L 204 140" fill="none" stroke="#38bdf8" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M 564 46 L 588 46 L 588 112 L 496 112 L 496 140" fill="none" stroke="#ef4444" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+
+                <!-- Resistencia calefactora (solo visible en NaCl fundido) -->
+                <g id="molten-heater">
+                  <rect x="136" y="346" width="428" height="6" rx="3" fill="url(#heater-glow)" />
+                  <text x="350" y="366" fill="#fbbf24" font-size="10.8" text-anchor="middle" class="svg-tick">Horno ~801 °C · Sal fundida anhidra</text>
+                </g>
+
+                <!-- Líquido con menisco sinusoidal -->
+                <path id="single-liquid" d="" fill="url(#liq-molten)" />
+                <path id="single-meniscus" d="" fill="none" stroke="rgba(255,255,255,0.26)" stroke-width="1.3" />
+
+                <!-- Electrodos + depósito metálico + pinzas -->
+                <rect id="single-dep-l" x="192" y="182" width="24" height="142" rx="5" fill="url(#dep-na)" opacity="0" />
+                <rect x="194" y="140" width="20" height="182" rx="4" fill="url(#rod-graphite)" stroke="rgba(255,255,255,0.18)" stroke-width="1" />
+                <rect x="190" y="133" width="28" height="10" rx="2.5" fill="#0284c7" stroke="#7dd3fc" stroke-width="0.9" />
+
+                <rect x="486" y="140" width="20" height="182" rx="4" fill="url(#rod-graphite)" stroke="rgba(255,255,255,0.18)" stroke-width="1" />
+                <rect x="482" y="133" width="28" height="10" rx="2.5" fill="#dc2626" stroke="#fca5a5" stroke-width="0.9" />
+
+                <!-- Paredes de borosilicato + reflejo sutil -->
+                <rect x="122" y="156" width="456" height="192" rx="10" fill="url(#glass-sheen)" stroke="rgba(255,255,255,0.20)" stroke-width="1.5" />
+                <line x1="135" y1="166" x2="135" y2="338" stroke="rgba(255,255,255,0.13)" stroke-width="2" stroke-linecap="round" />
+                <line x1="565" y1="166" x2="565" y2="338" stroke="rgba(255,255,255,0.08)" stroke-width="1.4" stroke-linecap="round" />
+
+                <!-- Etiquetas claras sin colisión -->
+                <text x="204" y="124" fill="#7dd3fc" font-size="11.2" text-anchor="middle" class="svg-lbl">Cátodo (−)</text>
+                <text x="496" y="124" fill="#fca5a5" font-size="11.2" text-anchor="middle" class="svg-lbl">Ánodo (+)</text>
+                <text x="350" y="100" fill="#6ee7b7" font-size="10.8" text-anchor="middle" class="svg-num">← flujo de e⁻ por circuito externo</text>
+                <text id="single-prod-l" x="122" y="388" fill="#7dd3fc" font-size="11.2" text-anchor="start" class="svg-num">Cátodo: Na(ℓ) = 2,30 g</text>
+                <text id="single-prod-r" x="578" y="388" fill="#6ee7b7" font-size="11.2" text-anchor="end" class="svg-num">Ánodo: Cl₂(g) = 3,55 g</text>
+              </g>
+
+              <!-- MODO 4: DOS CUBAS EN SERIE (2.ª LEY DE FARADAY) -->
+              <g id="grp-serie" style="display:none">
+                <!-- Cableado en serie: Fuente(-) -> Cuba 1 cátodo; Cuba 1 ánodo -> Cuba 2 cátodo; Cuba 2 ánodo -> Amperímetro(+) -->
+                <path d="M 136 46 L 78 46 L 78 122 L 136 122 L 136 146" fill="none" stroke="#38bdf8" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M 272 146 L 272 122 L 428 122 L 428 146" fill="none" stroke="#a78bfa" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M 564 146 L 564 122 L 622 122 L 622 46 L 564 46" fill="none" stroke="#ef4444" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+
+                <!-- Cuba 1: CuSO4(ac) -->
+                <path id="ser-liq-1" d="" fill="url(#liq-cuso4)" />
+                <path id="ser-men-1" d="" fill="none" stroke="rgba(255,255,255,0.26)" stroke-width="1.2" />
+                <rect id="ser-dep-cu" x="125" y="188" width="22" height="130" rx="4" fill="url(#dep-cu)" opacity="0.85" />
+                <rect x="128" y="146" width="16" height="170" rx="3.5" fill="url(#rod-graphite)" stroke="rgba(255,255,255,0.18)" stroke-width="1" />
+                <rect x="264" y="146" width="16" height="170" rx="3.5" fill="url(#rod-graphite)" stroke="rgba(255,255,255,0.18)" stroke-width="1" />
+                <rect x="124" y="139" width="24" height="9" rx="2" fill="#0284c7" stroke="#7dd3fc" stroke-width="0.9" />
+                <rect x="260" y="139" width="24" height="9" rx="2" fill="#7c3aed" stroke="#c4b5fd" stroke-width="0.9" />
+                <rect x="86" y="162" width="236" height="186" rx="9" fill="url(#glass-sheen)" stroke="rgba(255,255,255,0.20)" stroke-width="1.5" />
+                <line x1="97" y1="172" x2="97" y2="338" stroke="rgba(255,255,255,0.13)" stroke-width="1.8" stroke-linecap="round" />
+
+                <!-- Cuba 2: AgNO3(ac) -->
+                <path id="ser-liq-2" d="" fill="url(#liq-agno3)" />
+                <path id="ser-men-2" d="" fill="none" stroke="rgba(255,255,255,0.26)" stroke-width="1.2" />
+                <rect id="ser-dep-ag" x="417" y="188" width="22" height="130" rx="4" fill="url(#dep-ag)" opacity="0.90" />
+                <rect x="420" y="146" width="16" height="170" rx="3.5" fill="url(#rod-graphite)" stroke="rgba(255,255,255,0.18)" stroke-width="1" />
+                <rect x="556" y="146" width="16" height="170" rx="3.5" fill="url(#rod-graphite)" stroke="rgba(255,255,255,0.18)" stroke-width="1" />
+                <rect x="416" y="139" width="24" height="9" rx="2" fill="#7c3aed" stroke="#c4b5fd" stroke-width="0.9" />
+                <rect x="552" y="139" width="24" height="9" rx="2" fill="#dc2626" stroke="#fca5a5" stroke-width="0.9" />
+                <rect x="378" y="162" width="236" height="186" rx="9" fill="url(#glass-sheen)" stroke="rgba(255,255,255,0.20)" stroke-width="1.5" />
+                <line x1="389" y1="172" x2="389" y2="338" stroke="rgba(255,255,255,0.13)" stroke-width="1.8" stroke-linecap="round" />
+
+                <text x="204" y="102" fill="#fdba74" font-size="10.8" text-anchor="middle" class="svg-lbl">Cuba 1 · CuSO₄(ac) → Cu(s)</text>
+                <text x="496" y="102" fill="#e2e8f0" font-size="10.8" text-anchor="middle" class="svg-lbl">Cuba 2 · AgNO₃(ac) → Ag(s)</text>
+                <text x="350" y="114" fill="#c4b5fd" font-size="10.7" text-anchor="middle" class="svg-num">mismo Q</text>
+                <text id="ser-prod-1" x="204" y="378" fill="#fbbf24" font-size="11.2" text-anchor="middle" class="svg-num">m(Cu) = 3,18 g · Eq = 31,75</text>
+                <text id="ser-prod-2" x="496" y="378" fill="#f1f5f9" font-size="11.2" text-anchor="middle" class="svg-num">m(Ag) = 10,80 g · Eq = 108,0</text>
+              </g>
+
+              <!-- Capas animadas de electrones, iones 3D y burbujas -->
+              <g id="ions-layer"></g>
+              <g id="bubble-layer"></g>
+              <g id="e-layer"></g>
+            </g>
+          </svg>
         </section>
 
-        <p class="lab2d-note" id="caption">
-          En <strong>NaCl fundido</strong> no compite el agua: el cátodo (−) reduce Na⁺ a sodio líquido y el ánodo (+) oxida Cl⁻ a gas Cl₂.
-        </p>
+        <div class="caption-bar" id="caption">
+          <strong>NaCl(ℓ) fundido:</strong> sin agua que compita, el cátodo (−) reduce <span class="tex" data-tex="\mathrm{Na}^+">Na⁺</span> a <span class="tex" data-tex="\mathrm{Na}(\ell)">Na(ℓ)</span> y el ánodo (+) oxida <span class="tex" data-tex="\mathrm{Cl}^-">Cl⁻</span> a gas <span class="tex" data-tex="\mathrm{Cl_2}">Cl₂</span>.
+        </div>
       </div>
 
-      <aside class="lab2d-deck" aria-label="Panel de control y ley de Faraday">
-        <div class="lab2d-deck-tabs" role="tablist">
-          <button type="button" class="lab2d-tab-btn active" role="tab" data-pane="ctrl" aria-selected="true">Controles</button>
-          <button type="button" class="lab2d-tab-btn" role="tab" data-pane="chart" aria-selected="false">Ley <span class="tex" data-tex="m\text{–}Q">m–Q</span></button>
-        </div>
-
-        <div class="lab2d-deck-pane" data-pane="ctrl" role="tabpanel">
-          <div class="lab2d-stats">
-            <div class="lab2d-stat">
-              <span class="lab2d-stat-label">Carga efectiva (<span class="tex" data-tex="Q">Q</span>)</span>
-              <span class="lab2d-stat-val" id="stat-q" style="color:#f59e0b">9 650 C</span>
-              <span class="lab2d-stat-sub" id="stat-f">0,10 F</span>
-            </div>
-            <div class="lab2d-stat">
-              <span class="lab2d-stat-label">Equivalentes (<span class="tex" data-tex="\#\mathrm{eq}">#eq</span>)</span>
-              <span class="lab2d-stat-val" id="stat-eq" style="color:#a78bfa">0,100</span>
-              <span class="lab2d-stat-sub is-ok" id="stat-eta">η = 100 %</span>
-            </div>
+      <!-- Columna derecha: Inspector editorial unificado -->
+      <div class="charts-col">
+        <section class="panel inspector-panel" aria-label="Panel de magnitudes de Faraday, gráfica m vs Q y leyes">
+          <div class="inspector-tabs" role="tablist">
+            <button type="button" class="inspector-tab active" role="tab" data-insp="metrics" aria-selected="true">Magnitudes</button>
+            <button type="button" class="inspector-tab" role="tab" data-insp="charts" aria-selected="false">Gráficas y leyes</button>
           </div>
 
-          <div class="lab2d-section">
-            <span class="lab2d-section-title">Productos por electrodo</span>
-            <div class="lab2d-eq-list">
-              <div class="lab2d-eq-row">
-                <span class="lab2d-eq-left">
-                  <i class="lab2d-leg-dot" id="dot-cat" style="--c:#60a5fa"></i>
-                  <span class="lab2d-eq-math" id="lbl-cat">Cátodo (−): Na(ℓ)</span>
-                </span>
-                <span class="lab2d-eq-tag" id="val-cat" style="color:#93c5fd; font-weight:600">2,30 g</span>
+          <!-- Pestaña 1: Magnitudes -->
+          <div class="inspector-pane" data-insp-pane="metrics" role="tabpanel">
+            <div class="kpi-grid">
+              <div class="kpi-card">
+                <span class="kpi-lbl">Carga efectiva (<span class="tex" data-tex="Q">Q</span>)</span>
+                <span class="kpi-val" id="stat-q" style="color:#f59e0b">9 650 C</span>
+                <span class="kpi-sub is-warn" id="stat-f">0,10 F</span>
               </div>
-              <div class="lab2d-eq-row">
-                <span class="lab2d-eq-left">
+              <div class="kpi-card">
+                <span class="kpi-lbl">Equivalentes (<span class="tex" data-tex="\#\mathrm{eq}">#eq</span>)</span>
+                <span class="kpi-val" id="stat-eq" style="color:#a78bfa">0,100 eq</span>
+                <span class="kpi-sub is-ok" id="stat-eta">η = 100 %</span>
+              </div>
+            </div>
+
+            <div class="eq-list">
+              <div class="eq-row">
+                <span class="eq-left">
+                  <i class="lab2d-leg-dot" id="dot-cat" style="--c:#38bdf8"></i>
+                  <span id="lbl-cat">Cátodo (−): Na(ℓ)</span>
+                </span>
+                <span class="eq-tag" id="val-cat" style="color:#7dd3fc">2,30 g</span>
+              </div>
+              <div class="eq-row">
+                <span class="eq-left">
                   <i class="lab2d-leg-dot" id="dot-ano" style="--c:#34d399"></i>
-                  <span class="lab2d-eq-math" id="lbl-ano">Ánodo (+): Cl₂(g)</span>
+                  <span id="lbl-ano">Ánodo (+): Cl₂(g)</span>
                 </span>
-                <span class="lab2d-eq-tag" id="val-ano" style="color:#6ee7b7; font-weight:600">3,55 g</span>
+                <span class="eq-tag" id="val-ano" style="color:#6ee7b7">3,55 g</span>
               </div>
+            </div>
+
+            <div class="metrics-list">
+              <div class="metric-row">
+                <div class="metric-top">
+                  <span class="metric-name" id="bar-lbl-1">Masa en cátodo (<span class="tex" data-tex="m_1">m₁</span>)</span>
+                  <span class="metric-val" id="bar-val-1" style="color:#38bdf8">2,30 g</span>
+                </div>
+                <div class="metric-track"><div class="metric-fill" id="bar-1" style="width:12%; background:#38bdf8"></div></div>
+              </div>
+              <div class="metric-row">
+                <div class="metric-top">
+                  <span class="metric-name" id="bar-lbl-2">Masa en ánodo (<span class="tex" data-tex="m_2">m₂</span>)</span>
+                  <span class="metric-val" id="bar-val-2" style="color:#34d399">3,55 g</span>
+                </div>
+                <div class="metric-track"><div class="metric-fill" id="bar-2" style="width:18%; background:#34d399"></div></div>
+              </div>
+            </div>
+
+            <div class="status-banner" id="status-box">
+              <span class="tex" data-tex="Q = I\cdot t\cdot\eta = 9\,650\text{ C} \;\cdot\; \#\mathrm{eq} = 0{,}100">Q = 9 650 C · #eq = 0,100</span>
             </div>
           </div>
 
-          <div class="lab2d-section">
-            <span class="lab2d-section-title">Parámetros</span>
-            <div class="lab2d-sliders">
-              <div class="lab2d-slider-row" style="--c:#f59e0b">
-                <div class="lab2d-slider-top">
-                  <span>Corriente (<span class="tex" data-tex="I">I</span>)</span>
-                  <span class="lab2d-slider-val" id="val-i">10,0 A</span>
-                </div>
-                <input id="sl-i" type="range" min="2" max="40" step="1" value="10" aria-label="Intensidad de corriente" />
+          <!-- Pestaña 2: Gráficas y leyes -->
+          <div class="inspector-pane" data-insp-pane="charts" role="tabpanel" hidden>
+            <div class="inspector-chart-wrap">
+              <div class="inspector-chart-head">
+                <span class="inspector-chart-title">Primera Ley: <span class="tex" data-tex="m">m</span> vs. <span class="tex" data-tex="Q">Q</span> (pendiente <span class="tex" data-tex="\mathrm{Eq}/F">Eq/F</span>)</span>
+                <span class="legend" id="chart-legend">
+                  <span class="lab2d-leg-item"><i class="lab2d-leg-line" id="leg-l1" style="background:#38bdf8"></i><span id="leg-t1">Cátodo</span></span>
+                  <span class="lab2d-leg-item"><i class="lab2d-leg-line dashed" id="leg-l2" style="--c:#34d399"></i><span id="leg-t2">Ánodo</span></span>
+                </span>
               </div>
-              <div class="lab2d-slider-row" style="--c:#60a5fa">
-                <div class="lab2d-slider-top">
-                  <span>Tiempo (<span class="tex" data-tex="t">t</span>)</span>
-                  <span class="lab2d-slider-val" id="val-t">965 s</span>
-                </div>
-                <input id="sl-t" type="range" min="193" max="3860" step="193" value="965" aria-label="Tiempo de electrólisis" />
-              </div>
-              <div class="lab2d-slider-row" style="--c:#34d399">
-                <div class="lab2d-slider-top">
-                  <span>Rendimiento (<span class="tex" data-tex="\eta">η</span>)</span>
-                  <span class="lab2d-slider-val" id="val-eta">100 %</span>
-                </div>
-                <input id="sl-eta" type="range" min="50" max="100" step="5" value="100" aria-label="Eficiencia de corriente" />
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="lab2d-deck-pane" data-pane="chart" role="tabpanel" hidden>
-          <div class="lab2d-section">
-            <span class="lab2d-section-title">Primera Ley: <span class="tex" data-tex="m">m</span> vs. <span class="tex" data-tex="Q">Q</span> (pendiente <span class="tex" data-tex="\mathrm{Eq}/F">Eq/F</span>)</span>
-            <div class="lab2d-mini-chart">
-              <svg id="svg-chart" viewBox="0 0 340 190" aria-label="Gráfica lineal de masa frente a carga">
+              <svg id="svg-chart" viewBox="0 0 540 206" role="img" aria-label="Gráfica lineal de masa depositada o liberada frente a la carga en faradays">
+                <defs>
+                  <linearGradient id="faraday-area-grad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.22" />
+                    <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.01" />
+                  </linearGradient>
+                </defs>
+                <rect width="540" height="206" fill="#080a10" />
                 <g id="chart-grid"></g>
                 <g id="chart-data"></g>
               </svg>
             </div>
-          </div>
 
-          <div class="lab2d-section">
-            <span class="lab2d-section-title">Leyes de Faraday</span>
-            <div class="lab2d-rule-list">
-              <div class="lab2d-rule">
-                <span class="lab2d-rule-title">1.ª Ley de Faraday</span>
-                <span class="lab2d-rule-math"><span class="tex" data-tex="m = \dfrac{Q \cdot \mathrm{Eq}}{96\,500},\quad Q = I\cdot t\cdot\eta">m = Q·Eq / 96 500</span></span>
+            <div class="rule-list">
+              <div class="rule-card">
+                <span class="rule-title">1.ª Ley de Faraday</span>
+                <span class="rule-math"><span class="tex" data-tex="m = \dfrac{Q \cdot \mathrm{Eq}}{96\,500},\qquad Q = I\cdot t\cdot\eta">m = Q·Eq / 96 500</span></span>
               </div>
-              <div class="lab2d-rule">
-                <span class="lab2d-rule-title">2.ª Ley (celdas en serie)</span>
-                <span class="lab2d-rule-math"><span class="tex" data-tex="\#\mathrm{eq}_1 = \#\mathrm{eq}_2 \implies \dfrac{m_1}{\mathrm{Eq}_1} = \dfrac{m_2}{\mathrm{Eq}_2}">#eq₁ = #eq₂</span></span>
+              <div class="rule-card">
+                <span class="rule-title">2.ª Ley (celdas conectadas en serie)</span>
+                <span class="rule-math"><span class="tex" data-tex="\#\mathrm{eq}_1 = \#\mathrm{eq}_2 \implies \dfrac{m_1}{\mathrm{Eq}_1} = \dfrac{m_2}{\mathrm{Eq}_2}">#eq₁ = #eq₂</span></span>
+              </div>
+              <div class="rule-card">
+                <span class="rule-title">Equivalente químico y volumen CN</span>
+                <span class="rule-math"><span class="tex" data-tex="\mathrm{Eq} = \dfrac{M}{\theta},\qquad 1\text{ F} = 96\,500\text{ C} = 1\text{ mol }e^-">Eq = M/θ</span></span>
               </div>
             </div>
           </div>
-        </div>
-      </aside>
+        </section>
+      </div>
     </div>
   </div>
 
   <script src="./vendor/katex/katex.min.js"></script>
-  <script src="lab-core.js?v=9"></script>
+  <script src="lab-core.js?v=10"></script>
   <script>
     (function () {
       "use strict";
@@ -166,40 +411,45 @@
       const F = 96500;
       const MODES = {
         nacl_l: {
-          catName: "Na(ℓ)", catTex: "\\mathrm{Na}(\\ell)", catEq: 23.0, catType: "metal",
-          anoName: "Cl₂(g)", anoTex: "\\mathrm{Cl_2}(g)", anoEq: 35.5, anoType: "gas",
-          catCol: "#60a5fa", anoCol: "#34d399", liqCol: "rgba(245,158,11,0.08)",
-          caption: '<strong>NaCl(ℓ) fundido:</strong> sin agua que compita, el cátodo (−) reduce <span class="tex" data-tex="\\mathrm{Na}^+">Na⁺</span> a <span class="tex" data-tex="\\mathrm{Na}(\\ell)">Na(ℓ)</span> y el ánodo (+) oxida <span class="tex" data-tex="\\mathrm{Cl}^-">Cl⁻</span> a gas <span class="tex" data-tex="\\mathrm{Cl_2}">Cl₂</span>.'
+          title: "Banco electrolítico DC · NaCl(ℓ) fundido a 801 °C",
+          regime: "Sal fundida · sin competencia de H₂O",
+          catName: "Na(ℓ)", catTex: "\\mathrm{Na}^+ + e^- \\to \\mathrm{Na}(\\ell)", catEq: 23.0, catType: "metal", catVolPerEq: 0, depGrad: "url(#dep-na)",
+          anoName: "Cl₂(g)", anoTex: "2\\mathrm{Cl}^- \\to \\mathrm{Cl_2}(g) + 2e^-", anoEq: 35.5, anoType: "gas", anoVolPerEq: 11.2,
+          catCol: "#94a3b8", anoCol: "#34d399", liqFill: "url(#liq-molten)", catIonGrad: "url(#ion-cat-g)",
+          catSym: "Na⁺", anoSym: "Cl⁻",
+          caption: '<strong>NaCl(ℓ) fundido:</strong> sin agua que compita, el cátodo (−) reduce <span class="tex" data-tex="\\mathrm{Na}^+">Na⁺</span> a sodio metálico líquido y el ánodo (+) oxida <span class="tex" data-tex="\\mathrm{Cl}^-">Cl⁻</span> a gas <span class="tex" data-tex="\\mathrm{Cl_2}">Cl₂</span>.'
         },
         nacl_ac: {
-          catName: "H₂(g) + OH⁻", catTex: "\\mathrm{H_2}(g) + \\mathrm{OH}^-", catEq: 1.0, catType: "gas",
-          anoName: "Cl₂(g)", anoTex: "\\mathrm{Cl_2}(g)", anoEq: 35.5, anoType: "gas",
-          catCol: "#93c5fd", anoCol: "#34d399", liqCol: "rgba(96,165,250,0.08)",
-          caption: '<strong>NaCl(ac) concentrado:</strong> el agua se reduce en el cátodo (−) liberando <span class="tex" data-tex="\\mathrm{H_2}(g)">H₂(g)</span> y <span class="tex" data-tex="\\mathrm{NaOH}">NaOH</span>, mientras <span class="tex" data-tex="\\mathrm{Cl}^-">Cl⁻</span> se oxida a <span class="tex" data-tex="\\mathrm{Cl_2}(g)">Cl₂(g)</span>.'
+          title: "Banco electrolítico DC · salmuera NaCl(ac)",
+          regime: "Solución acuosa · compite H₂O en cátodo",
+          catName: "H₂(g) + OH⁻", catTex: "2\\mathrm{H_2O} + 2e^- \\to \\mathrm{H_2}(g) + 2\\mathrm{OH}^-", catEq: 1.0, catType: "gas", catVolPerEq: 11.2, depGrad: "url(#dep-na)",
+          anoName: "Cl₂(g)", anoTex: "2\\mathrm{Cl}^- \\to \\mathrm{Cl_2}(g) + 2e^-", anoEq: 35.5, anoType: "gas", anoVolPerEq: 11.2,
+          catCol: "#38bdf8", anoCol: "#34d399", liqFill: "url(#liq-brine)", catIonGrad: "url(#ion-cat-g)",
+          catSym: "H⁺", anoSym: "Cl⁻",
+          caption: '<strong>NaCl(ac) concentrado:</strong> el agua se reduce con mayor facilidad que <span class="tex" data-tex="\\mathrm{Na}^+">Na⁺</span> liberando <span class="tex" data-tex="\\mathrm{H_2}(g)">H₂(g)</span> y <span class="tex" data-tex="\\mathrm{NaOH}">NaOH</span> en el cátodo (−), mientras <span class="tex" data-tex="\\mathrm{Cl}^-">Cl⁻</span> forma <span class="tex" data-tex="\\mathrm{Cl_2}(g)">Cl₂(g)</span> en el ánodo (+).'
         },
         cuso4: {
-          catName: "Cu(s)", catTex: "\\mathrm{Cu}(s)", catEq: 31.75, catType: "metal",
-          anoName: "O₂(g) + H⁺", anoTex: "\\mathrm{O_2}(g) + \\mathrm{H}^+", anoEq: 8.0, anoType: "gas",
-          catCol: "#f59e0b", anoCol: "#34d399", liqCol: "rgba(56,189,248,0.11)",
-          caption: '<strong>CuSO₄(ac):</strong> <span class="tex" data-tex="\\mathrm{Cu}^{2+}">Cu²⁺</span> se deposita en el cátodo (−) y el agua se oxida en el ánodo (+) liberando <span class="tex" data-tex="\\mathrm{O_2}(g)">O₂(g)</span> y acidificando con <span class="tex" data-tex="\\mathrm{H}^+">H⁺</span>.'
+          title: "Banco electrolítico DC · galvanoplastia de CuSO₄(ac)",
+          regime: "Deposición catódica de Cu(s) + O₂(g)",
+          catName: "Cu(s)", catTex: "\\mathrm{Cu}^{2+} + 2e^- \\to \\mathrm{Cu}(s)", catEq: 31.75, catType: "metal", catVolPerEq: 0, depGrad: "url(#dep-cu)",
+          anoName: "O₂(g) + H⁺", anoTex: "2\\mathrm{H_2O} \\to \\mathrm{O_2}(g) + 4\\mathrm{H}^+ + 4e^-", anoEq: 8.0, anoType: "gas", anoVolPerEq: 5.6,
+          catCol: "#fb923c", anoCol: "#34d399", liqFill: "url(#liq-cuso4)", catIonGrad: "url(#ion-cu-g)",
+          catSym: "Cu²⁺", anoSym: "OH⁻",
+          caption: '<strong>CuSO₄(ac):</strong> los iones <span class="tex" data-tex="\\mathrm{Cu}^{2+}">Cu²⁺</span> se reducen y recubren el cátodo (−) con cobre sólido, mientras el agua se oxida en el ánodo (+) liberando <span class="tex" data-tex="\\mathrm{O_2}(g)">O₂(g)</span> y acidificando el medio.'
         },
         serie: {
-          catName: "Cu(s)", catTex: "\\mathrm{Cu}(s)", catEq: 31.75, catType: "metal",
-          anoName: "Ag(s)", anoTex: "\\mathrm{Ag}(s)", anoEq: 108.0, anoType: "metal",
-          catCol: "#f59e0b", anoCol: "#e4e4e7", liqCol: "rgba(52,211,153,0.08)",
-          caption: '<strong>Celdas en serie (2.ª Ley de Faraday):</strong> la misma carga <span class="tex" data-tex="Q">Q</span> recorre ambas cubas, igualando sus equivalentes: <span class="tex" data-tex="m_{\\mathrm{Cu}}/31{,}75 = m_{\\mathrm{Ag}}/108">mCu/31,75 = mAg/108</span>.'
+          title: "Dos cubas en serie · Segunda Ley de Faraday",
+          regime: "Celdas en serie · misma carga Q y #eq",
+          catName: "Cu(s)", catTex: "\\mathrm{Cu}^{2+} + 2e^- \\to \\mathrm{Cu}(s)", catEq: 31.75, catType: "metal", catVolPerEq: 0, depGrad: "url(#dep-cu)",
+          anoName: "Ag(s)", anoTex: "\\mathrm{Ag}^+ + e^- \\to \\mathrm{Ag}(s)", anoEq: 108.0, anoType: "metal", anoVolPerEq: 0,
+          catCol: "#fb923c", anoCol: "#e4e4e7", liqFill: "url(#liq-cuso4)", catIonGrad: "url(#ion-cu-g)",
+          catSym: "Cu²⁺", anoSym: "Ag⁺",
+          caption: '<strong>Celdas en serie (2.ª Ley de Faraday):</strong> la misma corriente <span class="tex" data-tex="I">I</span> atraviesa ambas cubas durante el mismo tiempo <span class="tex" data-tex="t">t</span>, igualando sus equivalentes: <span class="tex" data-tex="m_{\\mathrm{Cu}}/31{,}75 = m_{\\mathrm{Ag}}/108">mCu/31,75 = mAg/108</span>.'
         }
       };
 
       const DEFAULTS = { mode: "nacl_l", I: 10, tSec: 965, eta: 100 };
       const state = { mode: DEFAULTS.mode, I: DEFAULTS.I, tSec: DEFAULTS.tSec, eta: DEFAULTS.eta, animT: 0 };
-
-      const cellLayer = document.getElementById("cell-layer");
-      const ionsLayer = document.getElementById("ions-layer");
-      const bubbleLayer = document.getElementById("bubble-layer");
-      const lblLayer = document.getElementById("lbl-layer");
-      const chartGrid = document.getElementById("chart-grid");
-      const chartData = document.getElementById("chart-data");
 
       const slI = document.getElementById("sl-i");
       const slT = document.getElementById("sl-t");
@@ -207,6 +457,12 @@
       const valI = document.getElementById("val-i");
       const valT = document.getElementById("val-t");
       const valEta = document.getElementById("val-eta");
+
+      const regimeTxt = document.getElementById("regime-txt");
+      const stepNote = document.getElementById("step-note");
+      const stageTitle = document.getElementById("stage-title");
+      const captionEl = document.getElementById("caption");
+      const statusBox = document.getElementById("status-box");
 
       const statQ = document.getElementById("stat-q");
       const statF = document.getElementById("stat-f");
@@ -218,89 +474,107 @@
       const lblAno = document.getElementById("lbl-ano");
       const valCat = document.getElementById("val-cat");
       const valAno = document.getElementById("val-ano");
-      const captionEl = document.getElementById("caption");
+      const barLbl1 = document.getElementById("bar-lbl-1");
+      const barLbl2 = document.getElementById("bar-lbl-2");
+      const barVal1 = document.getElementById("bar-val-1");
+      const barVal2 = document.getElementById("bar-val-2");
+      const bar1 = document.getElementById("bar-1");
+      const bar2 = document.getElementById("bar-2");
 
-      const deckTabs = LabKit.initDeckTabs();
+      const psuLcd = document.getElementById("psu-lcd");
+      const psuBar = document.getElementById("psu-bar");
+      const ampArc = document.getElementById("amp-arc");
+      const ampDot = document.getElementById("amp-dot");
+      const ampRead = document.getElementById("amp-read");
+
+      const grpSingle = document.getElementById("grp-single");
+      const grpSerie = document.getElementById("grp-serie");
+      const moltenHeater = document.getElementById("molten-heater");
+      const singleLiquid = document.getElementById("single-liquid");
+      const singleMeniscus = document.getElementById("single-meniscus");
+      const singleDepL = document.getElementById("single-dep-l");
+      const singleProdL = document.getElementById("single-prod-l");
+      const singleProdR = document.getElementById("single-prod-r");
+
+      const serLiq1 = document.getElementById("ser-liq-1");
+      const serLiq2 = document.getElementById("ser-liq-2");
+      const serMen1 = document.getElementById("ser-men-1");
+      const serMen2 = document.getElementById("ser-men-2");
+      const serDepCu = document.getElementById("ser-dep-cu");
+      const serDepAg = document.getElementById("ser-dep-ag");
+      const serProd1 = document.getElementById("ser-prod-1");
+      const serProd2 = document.getElementById("ser-prod-2");
+
+      const ionsLayer = document.getElementById("ions-layer");
+      const bubbleLayer = document.getElementById("bubble-layer");
+      const eLayer = document.getElementById("e-layer");
+      const chartGrid = document.getElementById("chart-grid");
+      const chartData = document.getElementById("chart-data");
+
+      let lastStatusTex = "";
 
       function fmtInt(n) {
         return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
       }
 
-      // DC Power supply & external circuit (700 x 410 stage)
-      LabKit.svgEl("rect", { x: 288, y: 36, width: 124, height: 42, rx: 9, fill: "#0c0e16", stroke: "rgba(255,255,255,0.22)", "stroke-width": 1.4 }, cellLayer);
-      const battLbl = LabKit.svgEl("text", { x: 350, y: 57, fill: "#f4f4f5", "font-size": 12.5, "text-anchor": "middle", "dominant-baseline": "central", class: "svg-num" }, lblLayer);
-      battLbl.textContent = "Fuente DC 12 V";
-
-      LabKit.svgEl("polyline", { points: "288,57 196,57 196,154", fill: "none", stroke: "#60a5fa", "stroke-width": 2.4, "stroke-linejoin": "round" }, cellLayer);
-      LabKit.svgEl("polyline", { points: "412,57 504,57 504,154", fill: "none", stroke: "#f59e0b", "stroke-width": 2.4, "stroke-linejoin": "round" }, cellLayer);
-
-      // Electrolyte vat
-      const vatLiquid = LabKit.svgEl("rect", { x: 118, y: 172, width: 464, height: 170, rx: 10, fill: "rgba(245,158,11,0.08)" }, cellLayer);
-      LabKit.svgEl("line", { x1: 122, y1: 172, x2: 578, y2: 172, stroke: "rgba(255,255,255,0.16)", "stroke-width": 1.2 }, cellLayer);
-      LabKit.svgEl("rect", { x: 118, y: 150, width: 464, height: 192, rx: 12, fill: "none", stroke: "rgba(255,255,255,0.22)", "stroke-width": 1.8 }, cellLayer);
-
-      // Electrodes (left = cathode -, right = anode +)
-      LabKit.svgEl("rect", { x: 186, y: 136, width: 20, height: 182, rx: 5, fill: "#3f3f46", stroke: "#60a5fa", "stroke-width": 1.5 }, cellLayer);
-      LabKit.svgEl("rect", { x: 494, y: 136, width: 20, height: 182, rx: 5, fill: "#3f3f46", stroke: "#f59e0b", "stroke-width": 1.5 }, cellLayer);
-
-      const depLeft = LabKit.svgEl("rect", { x: 183, y: 176, width: 26, height: 136, rx: 5, fill: "#60a5fa", opacity: "0" }, cellLayer);
-      const depRight = LabKit.svgEl("rect", { x: 491, y: 176, width: 26, height: 136, rx: 5, fill: "#e4e4e7", opacity: "0" }, cellLayer);
-
-      const lblLeft = LabKit.svgEl("text", { x: 196, y: 118, fill: "#93c5fd", "font-size": 13, "text-anchor": "middle", class: "svg-lbl" }, lblLayer);
-      const lblRight = LabKit.svgEl("text", { x: 504, y: 118, fill: "#fcd34d", "font-size": 13, "text-anchor": "middle", class: "svg-lbl" }, lblLayer);
-      const lblFlow = LabKit.svgEl("text", { x: 350, y: 100, fill: "#6ee7b7", "font-size": 11.5, "text-anchor": "middle", class: "svg-num" }, lblLayer);
-      lblFlow.textContent = "← flujo de e⁻ por circuito externo";
-      const lblProdL = LabKit.svgEl("text", { x: 122, y: 372, fill: "#93c5fd", "font-size": 12.5, "text-anchor": "start", class: "svg-num" }, lblLayer);
-      const lblProdR = LabKit.svgEl("text", { x: 578, y: 372, fill: "#6ee7b7", "font-size": 12.5, "text-anchor": "end", class: "svg-num" }, lblLayer);
-
+      // Pool de electrones externos (e⁻)
       const eDots = [];
-      for (let i = 0; i < 9; i++) {
-        eDots.push(LabKit.svgEl("circle", { r: 3.8, fill: "#34d399" }, ionsLayer));
+      for (let i = 0; i < 12; i++) {
+        const g = LabKit.svgEl("g", {}, eLayer);
+        LabKit.svgEl("circle", { r: 4.1, fill: "#34d399", stroke: "#050508", "stroke-width": 1.1 }, g);
+        LabKit.svgEl("text", { x: 0, y: 2.6, fill: "#050508", "font-size": 7.8, "text-anchor": "middle", class: "svg-sign" }, g).textContent = "−";
+        eDots.push(g);
       }
 
+      // Pool de iones 3D en solución
       const ions = [];
       for (let i = 0; i < 12; i++) {
         const isCat = i % 2 === 0;
-        const c = LabKit.svgEl("circle", {
-          r: 7.2, fill: isCat ? "rgba(96,165,250,0.20)" : "rgba(52,211,153,0.20)",
-          stroke: isCat ? "#60a5fa" : "#34d399", "stroke-width": 1.3
-        }, ionsLayer);
-        const t = LabKit.svgEl("text", {
-          "font-size": 10.5, fill: isCat ? "#93c5fd" : "#6ee7b7",
-          "text-anchor": "middle", "dominant-baseline": "central", class: "svg-num"
-        }, ionsLayer);
-        t.textContent = isCat ? "+" : "−";
-        ions.push({ c, t, isCat, u: (i * 0.17) % 1, yOff: ((i * 29) % 116) });
+        const g = LabKit.svgEl("g", {}, ionsLayer);
+        const body = LabKit.svgEl("circle", { r: 8.6, fill: isCat ? "url(#ion-cat-g)" : "url(#ion-ano-g)", stroke: "rgba(255,255,255,0.28)", "stroke-width": 0.9 }, g);
+        const txt = LabKit.svgEl("text", { x: 0, y: 3.1, fill: "#050508", "font-size": 8.4, "text-anchor": "middle", class: "svg-sign" }, g);
+        txt.textContent = isCat ? "+" : "−";
+        ions.push({ g, body, txt, isCat, u: (i * 0.17) % 1, yFrac: ((i * 29 + 13) % 100) / 100 });
       }
 
+      // Pool de burbujas de gas refractivas (con punto especular)
       const bubbles = [];
-      for (let i = 0; i < 14; i++) {
-        bubbles.push({
-          el: LabKit.svgEl("circle", { r: 3.0 + (i % 3) * 1.0, fill: "none", stroke: "#6ee7b7", "stroke-width": 1.3, opacity: "0" }, bubbleLayer),
-          side: i < 7 ? "L" : "R",
-          u: (i * 0.23) % 1,
-          dx: ((i % 3) - 1) * 9
-        });
+      for (let i = 0; i < 18; i++) {
+        const g = LabKit.svgEl("g", { opacity: "0" }, bubbleLayer);
+        const r = 2.6 + (i % 3) * 1.15;
+        const rim = LabKit.svgEl("circle", { r: r.toFixed(1), fill: "rgba(255,255,255,0.08)", stroke: "#6ee7b7", "stroke-width": 1.2 }, g);
+        LabKit.svgEl("circle", { cx: (-r * 0.34).toFixed(1), cy: (-r * 0.34).toFixed(1), r: (r * 0.28).toFixed(1), fill: "#ffffff", opacity: "0.75" }, g);
+        bubbles.push({ g, rim, side: i < 9 ? "L" : "R", u: (i * 0.19) % 1, dx: ((i % 3) - 1) * 10 });
       }
 
-      // Mini chart m vs Q (340 x 190)
-      const C_L = 42, C_R = 320, C_T = 18, C_B = 158;
-      LabKit.svgEl("line", { x1: C_L, y1: C_B, x2: C_R, y2: C_B, stroke: "rgba(255,255,255,0.24)", "stroke-width": 1.2 }, chartGrid);
-      LabKit.svgEl("line", { x1: C_L, y1: C_T, x2: C_L, y2: C_B, stroke: "rgba(255,255,255,0.24)", "stroke-width": 1.2 }, chartGrid);
+      // Gráfica m vs Q (540 x 206)
+      const C_L = 56, C_R = 520, C_T = 22, C_B = 168;
+      LabKit.svgEl("line", { x1: C_L, y1: C_B, x2: C_R, y2: C_B, stroke: "rgba(255,255,255,0.18)", "stroke-width": 1.1 }, chartGrid);
+      LabKit.svgEl("line", { x1: C_L, y1: C_T, x2: C_L, y2: C_B, stroke: "rgba(255,255,255,0.18)", "stroke-width": 1.1 }, chartGrid);
       for (let f = 0.4; f <= 1.61; f += 0.4) {
-        const px = C_L + (f / 1.6) * (C_R - C_L - 8);
-        LabKit.svgEl("line", { x1: px.toFixed(1), y1: C_T, x2: px.toFixed(1), y2: C_B, stroke: "rgba(255,255,255,0.06)", "stroke-width": 1 }, chartGrid);
-        const tx = LabKit.svgEl("text", { x: px.toFixed(1), y: C_B + 15, "text-anchor": "middle", class: "svg-tick" }, chartGrid);
+        const px = C_L + (f / 1.6) * (C_R - C_L - 10);
+        LabKit.svgEl("line", { x1: px.toFixed(1), y1: C_T, x2: px.toFixed(1), y2: C_B, stroke: "rgba(255,255,255,0.05)", "stroke-width": 1 }, chartGrid);
+        const tx = LabKit.svgEl("text", { x: px.toFixed(1), y: C_B + 15, "text-anchor": "middle", "font-size": 10.8, class: "svg-tick" }, chartGrid);
         tx.textContent = LabKit.fmt(f, 1) + " F";
       }
-      const chY = LabKit.svgEl("text", { x: C_L + 6, y: C_T + 10, class: "svg-tick", fill: "#a1a1aa" }, chartGrid);
-      chY.textContent = "Masa m (g)";
+      for (let row = 1; row <= 3; row++) {
+        const py = C_B - (row / 3) * (C_B - C_T - 12);
+        LabKit.svgEl("line", { x1: C_L, y1: py.toFixed(1), x2: C_R, y2: py.toFixed(1), stroke: "rgba(255,255,255,0.055)", "stroke-width": 1 }, chartGrid);
+      }
+      LabKit.svgEl("text", { x: C_L - 8, y: C_T + 6, "text-anchor": "end", fill: "#e2e8f0", "font-size": 10.5, class: "svg-tick" }, chartGrid).textContent = "m (g)";
+      LabKit.svgEl("text", { x: C_L - 8, y: C_B + 4, "text-anchor": "end", fill: "#64748b", "font-size": 10.8, class: "svg-tick" }, chartGrid).textContent = "0";
+      const yMaxTick = LabKit.svgEl("text", { x: C_L - 8, y: C_T + 20, "text-anchor": "end", fill: "#94a3b8", "font-size": 10.5, class: "svg-tick" }, chartGrid);
+      LabKit.svgEl("text", { x: C_R, y: 196, "text-anchor": "end", fill: "#94a3b8", "font-size": 10.8, class: "svg-tick" }, chartGrid).textContent = "carga efectiva Q (faradays) →";
 
-      const lineCat = LabKit.svgEl("line", { stroke: "#60a5fa", "stroke-width": 2.3, "stroke-linecap": "round" }, chartData);
-      const lineAno = LabKit.svgEl("line", { stroke: "#34d399", "stroke-width": 2.0, "stroke-dasharray": "5 3" }, chartData);
-      const chDotCat = LabKit.svgEl("circle", { r: 4.8, fill: "#60a5fa", stroke: "#050508", "stroke-width": 1.4 }, chartData);
-      const chDotAno = LabKit.svgEl("circle", { r: 4.5, fill: "#34d399", stroke: "#050508", "stroke-width": 1.4 }, chartData);
-      const lblDot = LabKit.svgEl("text", { fill: "#e4e4e7", "font-size": 11, class: "svg-num" }, chartData);
+      const areaPrimary = LabKit.svgEl("polygon", { fill: "url(#faraday-area-grad)" }, chartData);
+      const guideQ = LabKit.svgEl("line", { x1: C_L, y1: C_T, x2: C_L, y2: C_B, stroke: "rgba(255,255,255,0.20)", "stroke-width": 1, "stroke-dasharray": "3 3" }, chartData);
+      const lineCat = LabKit.svgEl("line", { stroke: "#38bdf8", "stroke-width": 2.3, "stroke-linecap": "round" }, chartData);
+      const lineAno = LabKit.svgEl("line", { stroke: "#34d399", "stroke-width": 2.1, "stroke-dasharray": "5 3", "stroke-linecap": "round" }, chartData);
+      const chHaloCat = LabKit.svgEl("circle", { r: 9.5, fill: "#38bdf8", "fill-opacity": "0.18" }, chartData);
+      const chHaloAno = LabKit.svgEl("circle", { r: 8.5, fill: "#34d399", "fill-opacity": "0.16" }, chartData);
+      const chDotCat = LabKit.svgEl("circle", { r: 4.8, fill: "#38bdf8", stroke: "#080a10", "stroke-width": 1.6 }, chartData);
+      const chDotAno = LabKit.svgEl("circle", { r: 4.5, fill: "#34d399", stroke: "#080a10", "stroke-width": 1.6 }, chartData);
+      const lblDot = LabKit.svgEl("text", { fill: "#f1f5f9", "font-size": 10.8, class: "svg-num" }, chartData);
 
       function compute() {
         const m = MODES[state.mode];
@@ -311,26 +585,100 @@
         return { m, Q, eq, mCat, mAno };
       }
 
+      function wavePath(x0, x1, yTop, yBot, t, amp) {
+        const pts = [];
+        const steps = 16;
+        for (let i = 0; i <= steps; i++) {
+          const u = i / steps;
+          const x = x0 + u * (x1 - x0);
+          const y = yTop + Math.sin(u * Math.PI * 3 + t * 2.2) * amp;
+          pts.push(`${i === 0 ? "M" : "L"}${x.toFixed(1)} ${y.toFixed(1)}`);
+        }
+        return {
+          surf: pts.join(" "),
+          fill: pts.join(" ") + ` L${x1} ${yBot} L${x0} ${yBot} Z`
+        };
+      }
+
+      function pointOnPolyline(segs, u) {
+        let total = 0;
+        const lens = segs.map((s) => { const l = Math.hypot(s[2] - s[0], s[3] - s[1]); total += l; return l; });
+        let target = ((u % 1) + 1) % 1 * total;
+        for (let i = 0; i < segs.length; i++) {
+          if (target <= lens[i] || i === segs.length - 1) {
+            const k = lens[i] > 0 ? target / lens[i] : 0;
+            return [segs[i][0] + (segs[i][2] - segs[i][0]) * k, segs[i][1] + (segs[i][3] - segs[i][1]) * k];
+          }
+          target -= lens[i];
+        }
+        return [segs[0][0], segs[0][1]];
+      }
+
       function updateUI() {
         const res = compute();
         const m = res.m;
+        const isSerie = state.mode === "serie";
+
         valI.textContent = LabKit.fmt(state.I, 1) + " A";
         valT.textContent = fmtInt(state.tSec) + " s";
         valEta.textContent = state.eta + " %";
+
+        regimeTxt.textContent = m.regime;
+        stepNote.textContent = `Q = ${fmtInt(res.Q)} C · ${LabKit.fmt(res.eq, 2)} F · #eq = ${LabKit.fmt(res.eq, 3)}`;
+        stageTitle.textContent = m.title;
+
+        psuLcd.textContent = `12,0 V · ${LabKit.fmt(state.I, 1)} A`;
+        ampRead.textContent = `${LabKit.fmt(state.I, 1)} A`;
+
+        // Barra de corriente de la fuente + anillo radial minimalista del amperímetro (0..40 A, cx=416, cy=56, r=20)
+        const aFrac = LabKit.clamp(state.I / 40, 0, 1);
+        psuBar.setAttribute("width", Math.max(4, aFrac * 132).toFixed(1));
+        const aAng = Math.PI - aFrac * Math.PI;
+        const ax = 416 + Math.cos(aAng) * 20;
+        const ay = 56 - Math.sin(aAng) * 20;
+        ampArc.setAttribute("d", aFrac < 0.01 ? "M 396 56 L 396 56" : `M 396 56 A 20 20 0 0 1 ${ax.toFixed(1)} ${ay.toFixed(1)}`);
+        LabKit.setAttrs(ampDot, { cx: ax.toFixed(1), cy: ay.toFixed(1) });
 
         statQ.textContent = fmtInt(res.Q) + " C";
         statF.textContent = LabKit.fmt(res.eq, 2) + " F";
         statEq.textContent = LabKit.fmt(res.eq, 3) + " eq";
         statEta.textContent = `η = ${state.eta} %`;
 
+        // Semirreacciones balanceadas + masa equivalente (sin duplicar los gramos de las barras)
         dotCat.style.setProperty("--c", m.catCol);
         dotAno.style.setProperty("--c", m.anoCol);
-        LabKit.renderTex(lblCat, `\\text{${state.mode === "serie" ? "Cuba 1: " : "Cátodo (−): "}}${m.catTex}`, m.catName);
-        LabKit.renderTex(lblAno, `\\text{${state.mode === "serie" ? "Cuba 2: " : "Ánodo (+): "}}${m.anoTex}`, m.anoName);
-        valCat.textContent = LabKit.fmt(res.mCat, 2) + " g";
+        if (lblCat.dataset.mode !== state.mode) {
+          lblCat.dataset.mode = state.mode;
+          LabKit.renderTex(lblCat, m.catTex, m.catName);
+          LabKit.renderTex(lblAno, m.anoTex, m.anoName);
+        }
+        valCat.textContent = `Eq = ${LabKit.fmt(m.catEq, m.catEq % 1 === 0 ? 1 : 2)}`;
         valCat.style.color = m.catCol;
-        valAno.textContent = LabKit.fmt(res.mAno, 2) + " g";
+        valAno.textContent = `Eq = ${LabKit.fmt(m.anoEq, m.anoEq % 1 === 0 ? 1 : 2)}`;
         valAno.style.color = m.anoCol;
+
+        const maxBarM = Math.max(res.mCat, res.mAno, 20);
+        const vCatTxt = m.catVolPerEq > 0 ? ` · ${LabKit.fmt(res.eq * m.catVolPerEq, 2)} L CN` : "";
+        const vAnoTxt = m.anoVolPerEq > 0 ? ` · ${LabKit.fmt(res.eq * m.anoVolPerEq, 2)} L CN` : "";
+        barLbl1.textContent = isSerie ? "Cuba 1 · Cu(s) depositado" : `Cátodo (−) · ${m.catName}`;
+        barLbl2.textContent = isSerie ? "Cuba 2 · Ag(s) depositada" : `Ánodo (+) · ${m.anoName}`;
+        barVal1.textContent = LabKit.fmt(res.mCat, 2) + " g" + vCatTxt;
+        barVal1.style.color = m.catCol;
+        bar1.style.background = m.catCol;
+        bar1.style.width = LabKit.clamp((res.mCat / maxBarM) * 100, 4, 100).toFixed(1) + "%";
+
+        barVal2.textContent = LabKit.fmt(res.mAno, 2) + " g" + vAnoTxt;
+        barVal2.style.color = m.anoCol;
+        bar2.style.background = m.anoCol;
+        bar2.style.width = LabKit.clamp((res.mAno / maxBarM) * 100, 4, 100).toFixed(1) + "%";
+
+        const stTex = isSerie
+          ? `\\dfrac{${LabKit.fmtTex(res.mCat, 2)}}{31{,}75} = \\dfrac{${LabKit.fmtTex(res.mAno, 2)}}{108} = ${LabKit.fmtTex(res.eq, 3)}\\text{ eq}`
+          : `Q = ${LabKit.fmtTex(state.I, 1)}\\cdot ${state.tSec}\\cdot ${LabKit.fmtTex(state.eta / 100, 2)} = ${fmtInt(res.Q)}\\text{ C}`;
+        if (stTex !== lastStatusTex) {
+          lastStatusTex = stTex;
+          LabKit.renderTex(statusBox, stTex, `Q = ${fmtInt(res.Q)} C · #eq = ${LabKit.fmt(res.eq, 3)}`);
+        }
 
         if (captionEl.dataset.mode !== state.mode) {
           captionEl.dataset.mode = state.mode;
@@ -338,97 +686,181 @@
           LabKit.renderStaticTex(captionEl);
         }
 
-        vatLiquid.setAttribute("fill", m.liqCol);
-        lblLeft.textContent = state.mode === "serie" ? "Cuba 1 (Cu²⁺)" : "Cátodo (−)";
-        lblRight.textContent = state.mode === "serie" ? "Cuba 2 (Ag⁺)" : "Ánodo (+)";
-        lblProdL.textContent = `${m.catName}: ${LabKit.fmt(res.mCat, 2)} g`;
-        lblProdR.textContent = `${m.anoName}: ${LabKit.fmt(res.mAno, 2)} g`;
+        grpSingle.style.display = isSerie ? "none" : "";
+        grpSerie.style.display = isSerie ? "" : "none";
+        moltenHeater.style.display = state.mode === "nacl_l" ? "" : "none";
 
-        const depW1 = m.catType === "metal" ? LabKit.clamp(res.eq * 10, 2, 18) : 0;
-        const depW2 = m.anoType === "metal" ? LabKit.clamp(res.eq * 12, 2, 18) : 0;
-        LabKit.setAttrs(depLeft, {
-          x: (186 - depW1 * 0.5).toFixed(1),
-          width: (20 + depW1).toFixed(1),
-          fill: m.catCol,
-          opacity: depW1 > 0 ? "0.78" : "0"
-        });
-        LabKit.setAttrs(depRight, {
-          x: (494 - depW2 * 0.5).toFixed(1),
-          width: (20 + depW2).toFixed(1),
-          fill: m.anoCol,
-          opacity: depW2 > 0 ? "0.78" : "0"
-        });
+        singleLiquid.setAttribute("fill", m.liqFill);
+        singleProdL.textContent = `Cátodo: ${m.catName} = ${LabKit.fmt(res.mCat, 2)} g`;
+        singleProdR.textContent = `Ánodo: ${m.anoName} = ${LabKit.fmt(res.mAno, 2)} g`;
+        serProd1.textContent = `m(Cu) = ${LabKit.fmt(res.mCat, 2)} g · Eq = 31,75`;
+        serProd2.textContent = `m(Ag) = ${LabKit.fmt(res.mAno, 2)} g · Eq = 108,0`;
 
-        const maxM = Math.max(1.6 * Math.max(m.catEq, m.anoEq), 10);
-        const mapQx = (qF) => C_L + LabKit.clamp(qF / 1.6, 0, 1) * (C_R - C_L - 8);
-        const mapMy = (mv) => C_B - LabKit.clamp(mv / maxM, 0, 1) * (C_B - C_T - 10);
-        LabKit.setAttrs(lineCat, { x1: C_L, y1: C_B, x2: C_R - 8, y2: mapMy(1.6 * m.catEq).toFixed(1), stroke: m.catCol });
-        LabKit.setAttrs(lineAno, { x1: C_L, y1: C_B, x2: C_R - 8, y2: mapMy(1.6 * m.anoEq).toFixed(1), stroke: m.anoCol });
+        // Grosor realista del depósito metálico en el cátodo
+        if (!isSerie) {
+          const depExtra = m.catType === "metal" ? LabKit.clamp(res.eq * 12, 3, 20) : 0;
+          LabKit.setAttrs(singleDepL, {
+            x: (194 - depExtra * 0.5).toFixed(1),
+            width: (20 + depExtra).toFixed(1),
+            fill: m.depGrad,
+            opacity: depExtra > 0 ? "0.92" : "0"
+          });
+        } else {
+          const cuW = LabKit.clamp(res.eq * 10, 4, 18);
+          const agW = LabKit.clamp(res.eq * 16, 6, 24);
+          LabKit.setAttrs(serDepCu, { x: (128 - cuW * 0.5).toFixed(1), width: (16 + cuW).toFixed(1) });
+          LabKit.setAttrs(serDepAg, { x: (420 - agW * 0.5).toFixed(1), width: (16 + agW).toFixed(1) });
+        }
+
+        // Actualizar etiquetas de iones según electrolito
+        for (let i = 0; i < ions.length; i++) {
+          const it = ions[i];
+          if (isSerie) {
+            const inCell1 = i < 6;
+            it.body.setAttribute("fill", inCell1 ? "url(#ion-cu-g)" : "url(#ion-cat-g)");
+            it.txt.textContent = inCell1 ? "Cu²⁺" : "Ag⁺";
+          } else {
+            it.body.setAttribute("fill", it.isCat ? m.catIonGrad : "url(#ion-ano-g)");
+            it.txt.textContent = it.isCat ? m.catSym : m.anoSym;
+          }
+        }
+
+        // Leyenda y curva 1.ª Ley m vs Q
+        document.getElementById("leg-l1").style.background = m.catCol;
+        document.getElementById("leg-l2").style.setProperty("--c", m.anoCol);
+        document.getElementById("leg-t1").textContent = isSerie ? "Cu(s)" : m.catName;
+        document.getElementById("leg-t2").textContent = isSerie ? "Ag(s)" : m.anoName;
+
+        const maxM = Math.max(1.6 * Math.max(m.catEq, m.anoEq), 12);
+        yMaxTick.textContent = Math.round(maxM) + " g";
+        const mapQx = (qF) => C_L + LabKit.clamp(qF / 1.6, 0, 1) * (C_R - C_L - 10);
+        const mapMy = (mv) => C_B - LabKit.clamp(mv / maxM, 0, 1) * (C_B - C_T - 12);
+
+        const yEndCat = mapMy(1.6 * m.catEq);
+        const yEndAno = mapMy(1.6 * m.anoEq);
+        const yTopEnd = Math.min(yEndCat, yEndAno);
+        areaPrimary.setAttribute("points", `${C_L},${C_B} ${C_R - 10},${yTopEnd.toFixed(1)} ${C_R - 10},${C_B}`);
+
+        LabKit.setAttrs(lineCat, { x1: C_L, y1: C_B, x2: C_R - 10, y2: yEndCat.toFixed(1), stroke: m.catCol });
+        LabKit.setAttrs(lineAno, { x1: C_L, y1: C_B, x2: C_R - 10, y2: yEndAno.toFixed(1), stroke: m.anoCol });
 
         const cx = mapQx(res.eq);
         const cy1 = mapMy(res.mCat);
         const cy2 = mapMy(res.mAno);
+        LabKit.setAttrs(guideQ, { x1: cx.toFixed(1), x2: cx.toFixed(1) });
+        LabKit.setAttrs(chHaloCat, { cx: cx.toFixed(1), cy: cy1.toFixed(1), fill: m.catCol });
+        LabKit.setAttrs(chHaloAno, { cx: cx.toFixed(1), cy: cy2.toFixed(1), fill: m.anoCol });
         LabKit.setAttrs(chDotCat, { cx: cx.toFixed(1), cy: cy1.toFixed(1), fill: m.catCol });
         LabKit.setAttrs(chDotAno, { cx: cx.toFixed(1), cy: cy2.toFixed(1), fill: m.anoCol });
         const topY = Math.min(cy1, cy2);
+        const flipLbl = cx > 325;
         LabKit.setAttrs(lblDot, {
-          x: (cx > 220 ? cx - 9 : cx + 9).toFixed(1),
-          y: (topY < 38 ? topY + 16 : topY - 9).toFixed(1),
-          "text-anchor": cx > 220 ? "end" : "start"
+          x: LabKit.clamp(flipLbl ? cx - 10 : cx + 10, 62, 514).toFixed(1),
+          y: LabKit.clamp(topY < 40 ? topY + 18 : topY - 10, 26, 158).toFixed(1),
+          "text-anchor": flipLbl ? "end" : "start"
         });
-        lblDot.textContent = `${LabKit.fmt(res.eq, 2)} F → ${LabKit.fmt(Math.max(res.mCat, res.mAno), 1)} g`;
+        lblDot.textContent = `${LabKit.fmt(res.eq, 2)} F · ${LabKit.fmt(res.mCat, 1)} / ${LabKit.fmt(res.mAno, 1)} g`;
       }
+
+      const SINGLE_E_PATH = [
+        [496, 136, 496, 112], [496, 112, 588, 112], [588, 112, 588, 46],
+        [588, 46, 564, 46], [372, 46, 328, 46], [136, 46, 112, 46],
+        [112, 46, 112, 112], [112, 112, 204, 112], [204, 112, 204, 136]
+      ];
+      const SERIE_E_PATH = [
+        [564, 140, 564, 122], [564, 122, 622, 122], [622, 122, 622, 46],
+        [622, 46, 564, 46], [372, 46, 328, 46], [136, 46, 78, 46],
+        [78, 46, 78, 122], [78, 122, 136, 122], [136, 122, 136, 140]
+      ];
+      const BRIDGE_E_PATH = [
+        [272, 140, 272, 122], [272, 122, 428, 122], [428, 122, 428, 140]
+      ];
 
       function renderFrame(dt) {
         state.animT += dt;
         const res = compute();
         const m = res.m;
-        const speed = 0.16 + (state.I / 40) * 0.45;
+        const isSerie = state.mode === "serie";
+        const speed = 0.14 + (state.I / 40) * 0.48;
 
-        for (let i = 0; i < eDots.length; i++) {
-          const p = (i / eDots.length + state.animT * speed) % 1;
-          let ex, ey;
-          if (p < 0.25) {
-            const k = p / 0.25;
-            ex = 504; ey = 154 - k * 97;
-          } else if (p < 0.75) {
-            const k = (p - 0.25) / 0.50;
-            ex = 504 - k * 308; ey = 57;
-          } else {
-            const k = (p - 0.75) / 0.25;
-            ex = 196; ey = 57 + k * 97;
-          }
-          LabKit.setAttrs(eDots[i], { cx: ex.toFixed(1), cy: ey.toFixed(1) });
+        // Menisco animado realista en todas las cubas
+        if (!isSerie) {
+          const wv = wavePath(124, 576, 180, 346, state.animT, 2.2);
+          singleLiquid.setAttribute("d", wv.fill);
+          singleMeniscus.setAttribute("d", wv.surf);
+        } else {
+          const w1 = wavePath(88, 320, 184, 346, state.animT, 1.8);
+          const w2 = wavePath(380, 612, 184, 346, state.animT + 1.1, 1.8);
+          serLiq1.setAttribute("d", w1.fill);
+          serMen1.setAttribute("d", w1.surf);
+          serLiq2.setAttribute("d", w2.fill);
+          serMen2.setAttribute("d", w2.surf);
         }
 
+        // Electrones en circuito externo (Ánodo -> Fuente -> Cátodo)
+        for (let i = 0; i < eDots.length; i++) {
+          let pt;
+          if (isSerie && i >= 9) {
+            const p = ((i - 9) / 3 + state.animT * speed * 1.4) % 1;
+            pt = pointOnPolyline(BRIDGE_E_PATH, p);
+          } else {
+            const count = isSerie ? 9 : eDots.length;
+            const p = (i / count + state.animT * speed) % 1;
+            pt = pointOnPolyline(isSerie ? SERIE_E_PATH : SINGLE_E_PATH, p);
+          }
+          eDots[i].setAttribute("transform", `translate(${pt[0].toFixed(1)}, ${pt[1].toFixed(1)})`);
+        }
+
+        // Iones migrando hacia electrodos opuestos
         for (let i = 0; i < ions.length; i++) {
           const it = ions[i];
-          it.u = (it.u + dt * speed * 0.45) % 1;
-          const px = it.isCat ? (468 - it.u * 236) : (232 + it.u * 236);
-          const py = 198 + it.yOff + Math.sin(state.animT * 3 + i) * 3.5;
-          LabKit.setAttrs(it.c, { cx: px.toFixed(1), cy: py.toFixed(1) });
-          LabKit.setAttrs(it.t, { x: px.toFixed(1), y: py.toFixed(1) });
+          it.u = (it.u + dt * speed * 0.42) % 1;
+          let px, py;
+          if (isSerie) {
+            const inCell1 = i < 6;
+            const xStart = inCell1 ? 250 : 542;
+            const xEnd = inCell1 ? 156 : 448;
+            px = xStart - it.u * (xStart - xEnd);
+            py = 204 + it.yFrac * 116 + Math.sin(state.animT * 2.8 + i) * 3.0;
+          } else {
+            px = it.isCat ? (468 - it.u * 238) : (230 + it.u * 238);
+            py = 202 + it.yFrac * 118 + Math.sin(state.animT * 2.8 + i) * 3.2;
+          }
+          it.g.setAttribute("transform", `translate(${px.toFixed(1)}, ${py.toFixed(1)})`);
         }
 
+        // Burbujas ascendentes en electrodos gaseosos (incluye O₂ anódico en modo serie acuoso)
         for (let i = 0; i < bubbles.length; i++) {
           const b = bubbles[i];
-          const active = (b.side === "L" && m.catType === "gas") || (b.side === "R" && m.anoType === "gas");
+          const active = isSerie
+            ? true
+            : ((b.side === "L" && m.catType === "gas") || (b.side === "R" && m.anoType === "gas"));
           if (!active) {
-            b.el.setAttribute("opacity", "0");
+            b.g.setAttribute("opacity", "0");
             continue;
           }
-          b.u = (b.u + dt * (0.35 + speed * 0.6)) % 1;
-          const bx = (b.side === "L" ? 196 : 504) + b.dx + Math.sin(state.animT * 6 + i) * 2.5;
-          const by = 320 - b.u * 138;
+          b.u = (b.u + dt * (0.34 + speed * 0.62)) % 1;
+          const baseX = isSerie ? (b.side === "L" ? 272 : 564) : (b.side === "L" ? 204 : 496);
+          const bx = baseX + b.dx * (isSerie ? 0.7 : 1) + Math.sin(state.animT * 5.8 + i) * 2.8;
+          const by = (isSerie ? 322 : 326) - b.u * (isSerie ? 136 : 144);
           const op = 0.85 * Math.sin(b.u * Math.PI);
-          LabKit.setAttrs(b.el, {
-            cx: bx.toFixed(1),
-            cy: by.toFixed(1),
-            stroke: b.side === "L" ? "#93c5fd" : "#6ee7b7",
-            opacity: op.toFixed(2)
-          });
+          b.rim.setAttribute("stroke", isSerie ? "#6ee7b7" : (b.side === "L" ? "#7dd3fc" : "#6ee7b7"));
+          b.g.setAttribute("opacity", op.toFixed(2));
+          b.g.setAttribute("transform", `translate(${bx.toFixed(1)}, ${by.toFixed(1)})`);
         }
       }
+
+      const inspTabs = Array.from(document.querySelectorAll(".inspector-tab"));
+      const inspPanes = Array.from(document.querySelectorAll(".inspector-pane"));
+      function selectInspector(key) {
+        inspTabs.forEach((b) => {
+          const on = b.dataset.insp === key;
+          b.classList.toggle("active", on);
+          b.setAttribute("aria-selected", String(on));
+        });
+        inspPanes.forEach((p) => { p.hidden = p.dataset.inspPane !== key; });
+      }
+      inspTabs.forEach((b) => b.addEventListener("click", () => selectInspector(b.dataset.insp)));
 
       LabKit.bindModes("#mode-group", (mode) => {
         state.mode = mode;
@@ -445,14 +877,14 @@
         slI.value = String(DEFAULTS.I);
         slT.value = String(DEFAULTS.tSec);
         slEta.value = String(DEFAULTS.eta);
-        LabKit.syncRange(slI);
-        LabKit.syncRange(slT);
-        LabKit.syncRange(slEta);
-        deckTabs.select("ctrl");
+        [slI, slT, slEta].forEach(LabKit.syncRange);
+        selectInspector("metrics");
         const b0 = document.querySelector('#mode-group [data-mode="nacl_l"]');
         if (b0) b0.click();
       });
 
+      LabKit.renderStaticTex(document.body);
+      [slI, slT, slEta].forEach(LabKit.syncRange);
       updateUI();
       const loop = LabKit.createLoop(renderFrame);
       loop.start();

@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="es" data-arch="lab-amoled">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UNI • Física S16 — Fuerza Electromotriz (FEM), Resistencia Interna y Potencial</title>
+  <link rel="stylesheet" href="./vendor/katex/katex.min.css" />
+  <link rel="stylesheet" href="lab-core.css?v=10" />
+</head>
+<body>
+  <div class="wrap">
+    <!-- Barra superior de controles + estado en vivo -->
+    <div class="control-row">
+      <div class="btn-group" id="mode-group" role="group" aria-label="Régimen del circuito">
+        <button type="button" class="step-btn active" data-mode="closed" aria-pressed="true">1. Cerrado</button>
+        <button type="button" class="step-btn" data-mode="open" aria-pressed="false">2. Abierto (<span class="tex" data-tex="I=0">I=0</span>)</button>
+        <button type="button" class="step-btn" data-mode="short" aria-pressed="false">3. Cortocircuito</button>
+      </div>
+      <div class="btn-group">
+        <button type="button" class="step-btn" id="btn-slow" aria-pressed="false">Lento</button>
+        <button type="button" class="step-btn" id="btn-reset">Reiniciar</button>
+      </div>
+      <div class="cockpit-meta" aria-live="polite">
+        <span class="meta-state" id="regime-txt">Bajo carga</span>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span class="meta-read" id="step-note">V_AB = 10,50 V · I = 1,50 A</span>
+      </div>
+    </div>
+
+    <!-- Franja de 4 sliders compactos (legibles en 2x2 en móvil y 4x1 en PC) -->
+    <div class="sliders-wrap">
+      <div class="sliders">
+        <div class="slider-box">
+          <div class="slider-top">
+            <span>FEM (<span class="tex" data-tex="\varepsilon">ε</span>)</span>
+            <span class="val tabnum" id="val-fem">12,0 V</span>
+          </div>
+          <input id="sl-fem" type="range" min="3" max="24" step="0.5" value="12" aria-label="Fuerza electromotriz en voltios" />
+        </div>
+
+        <div class="slider-box">
+          <div class="slider-top">
+            <span>Interna (<span class="tex" data-tex="r">r</span>)</span>
+            <span class="val tabnum" id="val-ri">1,00 Ω</span>
+          </div>
+          <input id="sl-ri" type="range" min="0.5" max="5" step="0.25" value="1" aria-label="Resistencia interna en ohmios" />
+        </div>
+
+        <div class="slider-box">
+          <div class="slider-top">
+            <span>Resistor <span class="tex" data-tex="R_1">R₁</span></span>
+            <span class="val tabnum" id="val-r1">4,0 Ω</span>
+          </div>
+          <input id="sl-r1" type="range" min="1" max="12" step="0.5" value="4" aria-label="Primera resistencia externa en ohmios" />
+        </div>
+
+        <div class="slider-box">
+          <div class="slider-top">
+            <span>Resistor <span class="tex" data-tex="R_2">R₂</span></span>
+            <span class="val tabnum" id="val-r2">3,0 Ω</span>
+          </div>
+          <input id="sl-r2" type="range" min="1" max="12" step="0.5" value="3" aria-label="Segunda resistencia externa en ohmios" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Espacio de trabajo abierto en 2 columnas -->
+    <div class="workspace">
+      <div class="stage-col">
+        <section class="panel panel-reactor" aria-label="Circuito minimalista con fuente real, resistores neutros y caída visible de energía de los electrones">
+          <div class="panel-head">
+            <span class="panel-title">Fuente real (<span class="tex" data-tex="\varepsilon,\;r">ε, r</span>) y caídas de potencial</span>
+            <span class="legend">
+              <span class="lab2d-leg-item"><i class="lab2d-leg-dot" style="--c:#38bdf8"></i><span>Halo <span class="tex" data-tex="e^-">e⁻</span> = energía</span></span>
+              <span class="lab2d-leg-item"><i class="lab2d-leg-dot" style="--c:#f59e0b"></i><span>Calor Joule</span></span>
+            </span>
+          </div>
+
+          <svg id="svg-stage" viewBox="0 0 600 356" role="img" aria-label="Circuito con fuente real, resistores cerámicos neutros R1 y R2 con ventana microscópica donde los electrones pierden energía al colisionar, y amperímetro digital">
+            <defs>
+              <pattern id="stage-grid" width="30" height="30" patternUnits="userSpaceOnUse">
+                <path d="M 30 0 L 0 0 0 30" fill="none" stroke="rgba(255,255,255,0.025)" stroke-width="1" />
+              </pattern>
+
+              <!-- Cuerpo cerámico/grafito neutro (NO polarizado) -->
+              <linearGradient id="res-body" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#303848" />
+                <stop offset="40%" stop-color="#1e2430" />
+                <stop offset="100%" stop-color="#12161f" />
+              </linearGradient>
+              <linearGradient id="res-cap" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#94a3b8" />
+                <stop offset="55%" stop-color="#64748b" />
+                <stop offset="100%" stop-color="#334155" />
+              </linearGradient>
+
+              <!-- Halo luminoso de energía eléctrica del electrón -->
+              <radialGradient id="e-aura-grad" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#bae6fd" stop-opacity="0.95" />
+                <stop offset="45%" stop-color="#38bdf8" stop-opacity="0.38" />
+                <stop offset="100%" stop-color="#38bdf8" stop-opacity="0" />
+              </radialGradient>
+
+              <!-- Chispa cálida Joule -->
+              <radialGradient id="joule-glow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#fde68a" stop-opacity="0.95" />
+                <stop offset="45%" stop-color="#f59e0b" stop-opacity="0.42" />
+                <stop offset="100%" stop-color="#f59e0b" stop-opacity="0" />
+              </radialGradient>
+
+              <marker id="arr-i" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+                <path d="M 1 2 L 8.5 5 L 1 8 Z" fill="#cbd5e1" />
+              </marker>
+              <marker id="arr-e" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+                <path d="M 1 2 L 8.5 5 L 1 8 Z" fill="#38bdf8" />
+              </marker>
+
+              <clipPath id="stage-clip">
+                <rect x="0" y="0" width="600" height="356" rx="8" />
+              </clipPath>
+            </defs>
+
+            <rect x="0" y="0" width="600" height="356" rx="8" fill="#07090f" />
+            <rect x="0" y="0" width="600" height="356" rx="8" fill="url(#stage-grid)" />
+
+            <g clip-path="url(#stage-clip)">
+              <!-- CONDUCTORES PRINCIPALES (luminancia indica potencial V: más claro = mayor V) -->
+              <path id="wire-hi-1" d="M 84 286 L 46 286 L 46 76 L 94 76" fill="none" stroke="#cbd5e1" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+              <path id="wire-hi-2" d="M 138 76 L 180 76" fill="none" stroke="#cbd5e1" stroke-width="3" stroke-linecap="round" />
+              <path id="wire-mid" d="M 294 76 L 386 76" fill="none" stroke="#7c8aa0" stroke-width="3" stroke-linecap="round" />
+              <path id="wire-lo-1" d="M 500 76 L 554 76 L 554 286 L 524 286" fill="none" stroke="#475569" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+              <path id="wire-lo-2" d="M 382 286 L 342 286" fill="none" stroke="#475569" stroke-width="3" stroke-linecap="round" />
+
+              <!-- PUENTE DE CORTOCIRCUITO (solo Modo 3) -->
+              <g id="short-shunt" opacity="0">
+                <line x1="46" y1="182" x2="554" y2="182" stroke="#f59e0b" stroke-width="2.8" stroke-dasharray="7 5" />
+                <circle cx="46" cy="182" r="4.2" fill="#f59e0b" stroke="#07090f" stroke-width="1.3" />
+                <circle cx="554" cy="182" r="4.2" fill="#f59e0b" stroke="#07090f" stroke-width="1.3" />
+                <text x="300" y="166" text-anchor="middle" font-size="11.8" fill="#fde68a" class="svg-lbl">Cortocircuito (R_ext = 0 · toda ε cae en r)</text>
+              </g>
+
+              <!-- INTERRUPTOR MECÁNICO S -->
+              <circle cx="94" cy="76" r="4" fill="#07090f" stroke="#cbd5e1" stroke-width="1.5" />
+              <circle cx="138" cy="76" r="4" fill="#07090f" stroke="#cbd5e1" stroke-width="1.5" />
+              <line id="sw-arm" x1="98" y1="76" x2="134" y2="76" stroke="#cbd5e1" stroke-width="3" stroke-linecap="round" />
+              <circle id="sw-handle" cx="134" cy="76" r="3" fill="#f8fafc" />
+              <text id="sw-lbl" x="116" y="48" text-anchor="middle" font-size="11.5" fill="#94a3b8" class="svg-lbl">S cerrado</text>
+
+              <!-- RESISTOR EXTERNO R1 (neutro, ventana amplia para ver la caída de energía de e⁻) -->
+              <g id="grp-r1">
+                <rect id="r1-heat" x="176" y="53" width="122" height="46" rx="10" fill="#f59e0b" fill-opacity="0.05" />
+                <rect x="180" y="59" width="13" height="34" rx="3" fill="url(#res-cap)" />
+                <rect x="281" y="59" width="13" height="34" rx="3" fill="url(#res-cap)" />
+                <rect x="192" y="60" width="90" height="32" rx="3.5" fill="url(#res-body)" stroke="rgba(255,255,255,0.14)" stroke-width="1" />
+                <rect x="196" y="66" width="82" height="20" rx="2.5" fill="#060910" stroke="rgba(255,255,255,0.07)" stroke-width="0.8" />
+                <g fill="#475569" opacity="0.6">
+                  <circle cx="209" cy="72" r="1.4" /><circle cx="223" cy="80" r="1.4" />
+                  <circle cx="237" cy="72" r="1.4" /><circle cx="251" cy="80" r="1.4" />
+                  <circle cx="265" cy="72" r="1.4" />
+                </g>
+              </g>
+
+              <!-- NODO INTERMEDIO C -->
+              <circle id="node-c-dot" cx="340" cy="76" r="4.6" fill="#94a3b8" stroke="#07090f" stroke-width="1.5" />
+
+              <!-- RESISTOR EXTERNO R2 (neutro, ventana amplia) -->
+              <g id="grp-r2">
+                <rect id="r2-heat" x="382" y="53" width="122" height="46" rx="10" fill="#f59e0b" fill-opacity="0.05" />
+                <rect x="386" y="59" width="13" height="34" rx="3" fill="url(#res-cap)" />
+                <rect x="487" y="59" width="13" height="34" rx="3" fill="url(#res-cap)" />
+                <rect x="398" y="60" width="90" height="32" rx="3.5" fill="url(#res-body)" stroke="rgba(255,255,255,0.14)" stroke-width="1" />
+                <rect x="402" y="66" width="82" height="20" rx="2.5" fill="#060910" stroke="rgba(255,255,255,0.07)" stroke-width="0.8" />
+                <g fill="#475569" opacity="0.6">
+                  <circle cx="415" cy="72" r="1.4" /><circle cx="429" cy="80" r="1.4" />
+                  <circle cx="443" cy="72" r="1.4" /><circle cx="457" cy="80" r="1.4" />
+                  <circle cx="471" cy="72" r="1.4" />
+                </g>
+              </g>
+
+              <!-- MÓDULO INFERIOR IZQUIERDO: FUENTE REAL (ε + r) -->
+              <g id="source-unit">
+                <rect x="84" y="242" width="258" height="86" rx="9" fill="#0c1018" stroke="rgba(255,255,255,0.11)" stroke-width="1" />
+                <rect id="src-accent" x="98" y="242" width="230" height="2" rx="1" fill="#cbd5e1" opacity="0.75" />
+                <!-- Bornes A (+) y B (−) -->
+                <rect x="78" y="278" width="6" height="16" rx="2" fill="#cbd5e1" />
+                <rect x="342" y="278" width="6" height="16" rx="2" fill="#475569" />
+                <text x="95" y="291" text-anchor="middle" font-size="13" fill="#e2e8f0" class="svg-sign">+</text>
+                <text x="331" y="291" text-anchor="middle" font-size="13" fill="#94a3b8" class="svg-sign">−</text>
+
+                <text x="98" y="261" font-size="10.2" fill="#7c879b" letter-spacing="0.06em" class="svg-tick">FUENTE (ε, r)</text>
+                <text id="vm-read" x="328" y="262" text-anchor="end" font-size="12.8" fill="#f8fafc" class="svg-num">V_AB = 10,50 V</text>
+
+                <!-- Riel interno -->
+                <line x1="104" y1="286" x2="122" y2="286" stroke="#94a3b8" stroke-width="2.2" />
+                <line x1="196" y1="286" x2="240" y2="286" stroke="#64748b" stroke-width="2.2" />
+                <line x1="298" y1="286" x2="322" y2="286" stroke="#475569" stroke-width="2.2" />
+
+                <!-- Resistor interno r -->
+                <rect id="ri-heat" x="118" y="272" width="82" height="28" rx="6" fill="#f59e0b" fill-opacity="0.08" />
+                <rect x="122" y="276" width="10" height="20" rx="2" fill="url(#res-cap)" />
+                <rect x="186" y="276" width="10" height="20" rx="2" fill="url(#res-cap)" />
+                <rect x="131" y="277" width="56" height="18" rx="2.5" fill="url(#res-body)" stroke="rgba(255,255,255,0.14)" stroke-width="0.9" />
+                <rect x="134" y="280" width="50" height="12" rx="1.5" fill="#060910" />
+
+                <!-- Bomba FEM ideal ε -->
+                <rect id="fem-pump-glow" x="238" y="270" width="62" height="32" rx="6" fill="#38bdf8" fill-opacity="0.09" />
+                <line x1="244" y1="272" x2="244" y2="300" stroke="#e2e8f0" stroke-width="2.6" stroke-linecap="round" />
+                <line x1="259" y1="278" x2="259" y2="294" stroke="#64748b" stroke-width="3.6" stroke-linecap="round" />
+                <line x1="279" y1="272" x2="279" y2="300" stroke="#e2e8f0" stroke-width="2.6" stroke-linecap="round" />
+                <line x1="294" y1="278" x2="294" y2="294" stroke="#64748b" stroke-width="3.6" stroke-linecap="round" />
+
+                <text id="lbl-ri" x="159" y="318" text-anchor="middle" font-size="11.2" fill="#cbd5e1" class="svg-num">r: −1,50 V</text>
+                <text id="lbl-fem-val" x="269" y="318" text-anchor="middle" font-size="11.2" fill="#f8fafc" class="svg-num">ε = 12,0 V</text>
+              </g>
+
+              <!-- CHISPAS JOULE + ELECTRONES CON HALO DE ENERGÍA DINÁMICO -->
+              <g id="sparks-layer"></g>
+              <g id="electrons-layer"></g>
+
+              <!-- MÓDULO INFERIOR DERECHO: AMPERÍMETRO MINIMALISTA -->
+              <g id="amp-unit">
+                <rect x="382" y="254" width="142" height="64" rx="9" fill="#0c1018" stroke="rgba(255,255,255,0.11)" stroke-width="1" />
+                <rect id="am-accent" x="396" y="254" width="114" height="2" rx="1" fill="#38bdf8" opacity="0.80" />
+                <rect x="376" y="278" width="6" height="16" rx="2" fill="#475569" />
+                <rect x="524" y="278" width="6" height="16" rx="2" fill="#475569" />
+
+                <text x="453" y="273" text-anchor="middle" font-size="10.2" fill="#7c879b" letter-spacing="0.06em" class="svg-tick">CORRIENTE</text>
+                <text id="am-read" x="453" y="298" text-anchor="middle" font-size="18" fill="#f8fafc" class="svg-num">1,50 A</text>
+                <rect x="398" y="307" width="110" height="3.5" rx="2" fill="rgba(255,255,255,0.09)" />
+                <rect id="am-bar" x="398" y="307" width="18" height="3.5" rx="2" fill="#38bdf8" />
+              </g>
+
+              <!-- ETIQUETAS GRANDES Y NÍTIDAS EN PRIMER PLANO (solo lo esencial) -->
+              <text id="lbl-r1" x="237" y="46" text-anchor="middle" font-size="12.5" fill="#f1f5f9" class="svg-num">R₁ = 4,0 Ω</text>
+              <text id="lbl-drop-r1" x="237" y="114" text-anchor="middle" font-size="12.4" fill="#fde68a" class="svg-num">−6,00 V</text>
+
+              <text id="lbl-node-c" x="340" y="46" text-anchor="middle" font-size="12.2" fill="#cbd5e1" class="svg-num">C: 4,50 V</text>
+
+              <text id="lbl-r2" x="443" y="46" text-anchor="middle" font-size="12.5" fill="#f1f5f9" class="svg-num">R₂ = 3,0 Ω</text>
+              <text id="lbl-drop-r2" x="443" y="114" text-anchor="middle" font-size="12.4" fill="#fde68a" class="svg-num">−4,50 V</text>
+
+              <!-- Potencial en bornes laterales -->
+              <circle id="node-a-dot" cx="46" cy="182" r="4.5" fill="#e2e8f0" stroke="#07090f" stroke-width="1.4" />
+              <text id="lbl-node-a" x="60" y="186" font-size="12.8" fill="#f8fafc" class="svg-num">V_A = 10,50 V</text>
+
+              <circle cx="554" cy="182" r="4.5" fill="#64748b" stroke="#07090f" stroke-width="1.4" />
+              <text x="540" y="186" text-anchor="end" font-size="12.8" fill="#94a3b8" class="svg-num">V_B = 0 V</text>
+
+              <!-- Dos flechas limpias en el centro abierto -->
+              <g id="flow-cues">
+                <line x1="212" y1="168" x2="254" y2="168" stroke="#cbd5e1" stroke-width="1.8" marker-end="url(#arr-i)" />
+                <text id="cue-i" x="264" y="172" font-size="12" fill="#cbd5e1" class="svg-lbl">Corriente I (+ → −)</text>
+
+                <line x1="254" y1="196" x2="212" y2="196" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arr-e)" />
+                <text id="cue-e" x="264" y="200" font-size="12" fill="#bae6fd" class="svg-lbl">Electrones e⁻ (− → +)</text>
+              </g>
+
+              <!-- Etiquetas de bornes A y B -->
+              <text x="84" y="346" text-anchor="middle" font-size="11.5" fill="#cbd5e1" class="svg-lbl">Borne A (+)</text>
+              <text x="342" y="346" text-anchor="middle" font-size="11.5" fill="#94a3b8" class="svg-lbl">Borne B (−)</text>
+            </g>
+          </svg>
+        </section>
+
+        <div class="caption-bar" id="caption">
+          <strong>Caída de potencial visible:</strong> los electrones salen de <span class="tex" data-tex="B(-)">B(−)</span> con máxima energía (halo brillante), pierden energía y disipan calor al cruzar <span class="tex" data-tex="R_2">R₂</span> y <span class="tex" data-tex="R_1">R₁</span> (su halo se apaga progresivamente), y la FEM (<span class="tex" data-tex="\varepsilon">ε</span>) los recarga dentro de la fuente.
+        </div>
+      </div>
+
+      <!-- Columna derecha: Inspector editorial minimalista -->
+      <div class="charts-col">
+        <section class="panel inspector-panel" aria-label="Panel de magnitudes eléctricas, perfil de potencial y leyes">
+          <div class="inspector-tabs" role="tablist">
+            <button type="button" class="inspector-tab active" role="tab" data-insp="metrics" aria-selected="true">Magnitudes</button>
+            <button type="button" class="inspector-tab" role="tab" data-insp="charts" aria-selected="false">Gráficas y leyes</button>
+          </div>
+
+          <!-- Pestaña 1: Magnitudes -->
+          <div class="inspector-pane" data-insp-pane="metrics" role="tabpanel">
+            <div class="kpi-grid">
+              <div class="kpi-card">
+                <span class="kpi-lbl">Voltaje en bornes (<span class="tex" data-tex="V_{AB}">V_AB</span>)</span>
+                <span class="kpi-val" id="kpi-vab">10,50 V</span>
+                <span class="kpi-sub is-blue" id="kpi-sub-vab">ε − Ir = 12,0 − 1,5 V</span>
+              </div>
+              <div class="kpi-card">
+                <span class="kpi-lbl">Corriente (<span class="tex" data-tex="I">I</span>)</span>
+                <span class="kpi-val" id="kpi-i">1,50 A</span>
+                <span class="kpi-sub is-ok" id="kpi-sub-i">R_tot = 8,00 Ω</span>
+              </div>
+            </div>
+
+            <div class="eq-list">
+              <div class="eq-row">
+                <span class="eq-left">
+                  <i class="lab2d-leg-dot" style="--c:#e2e8f0"></i>
+                  <span>Elevación FEM (<span class="tex" data-tex="+\varepsilon">+ε</span>)</span>
+                </span>
+                <span class="eq-tag" id="tag-fem">+12,00 V</span>
+              </div>
+              <div class="eq-row">
+                <span class="eq-left">
+                  <i class="lab2d-leg-dot" style="--c:#f59e0b"></i>
+                  <span>Caída interna (<span class="tex" data-tex="-Ir">−Ir</span>)</span>
+                </span>
+                <span class="eq-tag" id="tag-dr">−1,50 V</span>
+              </div>
+              <div class="eq-row">
+                <span class="eq-left">
+                  <i class="lab2d-leg-dot" style="--c:#94a3b8"></i>
+                  <span>Caída en <span class="tex" data-tex="R_1">R₁</span> (<span class="tex" data-tex="-IR_1">−IR₁</span>)</span>
+                </span>
+                <span class="eq-tag" id="tag-dr1">−6,00 V</span>
+              </div>
+              <div class="eq-row">
+                <span class="eq-left">
+                  <i class="lab2d-leg-dot" style="--c:#38bdf8"></i>
+                  <span>Caída en <span class="tex" data-tex="R_2">R₂</span> (<span class="tex" data-tex="-IR_2">−IR₂</span>)</span>
+                </span>
+                <span class="eq-tag" id="tag-dr2">−4,50 V</span>
+              </div>
+            </div>
+
+            <div class="metrics-list">
+              <div class="metric-row">
+                <div class="metric-top">
+                  <span class="metric-name">Potencial en borne <span class="tex" data-tex="A (+)">A (+)</span></span>
+                  <span class="metric-val" id="m-va">10,50 V</span>
+                </div>
+                <div class="metric-track"><div class="metric-fill" id="bar-va" style="width:87.5%; background:#cbd5e1"></div></div>
+              </div>
+              <div class="metric-row">
+                <div class="metric-top">
+                  <span class="metric-name">Potencial en nodo <span class="tex" data-tex="C">C</span></span>
+                  <span class="metric-val" id="m-vc">4,50 V</span>
+                </div>
+                <div class="metric-track"><div class="metric-fill" id="bar-vc" style="width:37.5%; background:#94a3b8"></div></div>
+              </div>
+              <div class="metric-row">
+                <div class="metric-top">
+                  <span class="metric-name">Eficiencia (<span class="tex" data-tex="\eta = V_{AB}/\varepsilon">η = V_AB/ε</span>)</span>
+                  <span class="metric-val" id="m-eff">87,5 %</span>
+                </div>
+                <div class="metric-track"><div class="metric-fill" id="bar-eff" style="width:87.5%; background:#38bdf8"></div></div>
+              </div>
+              <div class="metric-row">
+                <div class="metric-top">
+                  <span class="metric-name">Calor perdido en fuente (<span class="tex" data-tex="P_r = I^2 r">P_r</span>)</span>
+                  <span class="metric-val" id="m-pr">2,25 W</span>
+                </div>
+                <div class="metric-track"><div class="metric-fill" id="bar-pr" style="width:12.5%; background:#f59e0b"></div></div>
+              </div>
+            </div>
+
+            <div class="status-banner" id="status-box">
+              <span class="tex" data-tex="12{,}0 = 1{,}50 + 6{,}00 + 4{,}50\text{ V}">12,0 = 1,50 + 6,00 + 4,50 V</span>
+            </div>
+          </div>
+
+          <!-- Pestaña 2: Gráficas grandes y 3 reglas claras -->
+          <div class="inspector-pane" data-insp-pane="charts" role="tabpanel" hidden>
+            <div class="inspector-chart-wrap">
+              <div class="inspector-chart-head">
+                <span class="inspector-chart-title">Escalera de potencial <span class="tex" data-tex="V">V</span> en la malla</span>
+                <span class="legend">
+                  <span class="lab2d-leg-item"><i class="lab2d-leg-line" style="background:#f59e0b"></i><span><span class="tex" data-tex="V(s)">V(s)</span></span></span>
+                  <span class="lab2d-leg-item"><i class="lab2d-leg-line dashed" style="--c:#94a3b8"></i><span><span class="tex" data-tex="\varepsilon">ε</span></span></span>
+                </span>
+              </div>
+              <svg id="svg-profile" viewBox="0 0 460 168" role="img" aria-label="Escalera de potencial eléctrico: sube en la FEM y baja al cruzar r, R1 y R2">
+                <defs>
+                  <linearGradient id="prof-area-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.20" />
+                    <stop offset="100%" stop-color="#f59e0b" stop-opacity="0.01" />
+                  </linearGradient>
+                </defs>
+                <rect width="460" height="168" fill="#07090f" />
+                <g stroke="rgba(255,255,255,0.045)" stroke-width="1">
+                  <line x1="46" y1="38" x2="442" y2="38" />
+                  <line x1="46" y1="72" x2="442" y2="72" />
+                  <line x1="46" y1="106" x2="442" y2="106" />
+                </g>
+                <line x1="46" y1="14" x2="46" y2="138" stroke="rgba(255,255,255,0.16)" stroke-width="1" />
+                <line x1="46" y1="138" x2="442" y2="138" stroke="rgba(255,255,255,0.16)" stroke-width="1" />
+                <text x="38" y="22" font-size="11" class="svg-tick" text-anchor="end">V</text>
+                <text x="38" y="141" font-size="11" class="svg-tick" text-anchor="end">0</text>
+                <text id="prof-ymax" x="38" y="38" font-size="10.8" class="svg-tick" text-anchor="end">12 V</text>
+
+                <line id="prof-fem-line" x1="46" y1="30" x2="442" y2="30" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4 3" opacity="0.45" />
+                <path id="prof-area" d="" fill="url(#prof-area-grad)" />
+                <path id="prof-path" d="" fill="none" stroke="#f59e0b" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" />
+
+                <circle id="pt-b1" cx="62" cy="138" r="3.6" fill="#64748b" stroke="#07090f" stroke-width="1.3" />
+                <circle id="pt-m" cx="114" cy="30" r="3.8" fill="#f8fafc" stroke="#07090f" stroke-width="1.3" />
+                <circle id="pt-a" cx="186" cy="44" r="4" fill="#f59e0b" stroke="#07090f" stroke-width="1.3" />
+                <circle id="pt-c" cx="306" cy="96" r="3.8" fill="#f59e0b" stroke="#07090f" stroke-width="1.3" />
+                <circle id="pt-b2" cx="424" cy="138" r="3.6" fill="#64748b" stroke="#07090f" stroke-width="1.3" />
+
+                <text x="62" y="156" text-anchor="middle" font-size="11" fill="#94a3b8" class="svg-tick">B</text>
+                <text x="114" y="156" text-anchor="middle" font-size="11" fill="#cbd5e1" class="svg-tick">+ε</text>
+                <text x="186" y="156" text-anchor="middle" font-size="11" fill="#e2e8f0" class="svg-tick">A (+)</text>
+                <text x="306" y="156" text-anchor="middle" font-size="11" fill="#cbd5e1" class="svg-tick">C</text>
+                <text x="424" y="156" text-anchor="middle" font-size="11" fill="#94a3b8" class="svg-tick">B (0 V)</text>
+
+                <text id="prof-lbl-a" x="186" y="30" text-anchor="middle" font-size="11.2" fill="#f8fafc" class="svg-num">10,5 V</text>
+                <text id="prof-lbl-c" x="306" y="84" text-anchor="middle" font-size="11.2" fill="#cbd5e1" class="svg-num">4,5 V</text>
+              </svg>
+            </div>
+
+            <div class="inspector-chart-wrap">
+              <div class="inspector-chart-head">
+                <span class="inspector-chart-title">Curva <span class="tex" data-tex="V_{AB}">V_AB</span> vs. corriente <span class="tex" data-tex="I">I</span></span>
+              </div>
+              <svg id="svg-vi" viewBox="0 0 460 132" role="img" aria-label="Recta decreciente del voltaje entre bornes conforme aumenta la corriente">
+                <defs>
+                  <linearGradient id="vi-area-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.18" />
+                    <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.01" />
+                  </linearGradient>
+                </defs>
+                <rect width="460" height="132" fill="#07090f" />
+                <g stroke="rgba(255,255,255,0.045)" stroke-width="1">
+                  <line x1="46" y1="42" x2="438" y2="42" />
+                  <line x1="46" y1="74" x2="438" y2="74" />
+                </g>
+                <line x1="46" y1="14" x2="46" y2="104" stroke="rgba(255,255,255,0.16)" stroke-width="1" />
+                <line x1="46" y1="104" x2="438" y2="104" stroke="rgba(255,255,255,0.16)" stroke-width="1" />
+                <text x="38" y="23" font-size="11" class="svg-tick" text-anchor="end">V</text>
+                <text id="vi-icc-lbl" x="434" y="122" font-size="10.8" class="svg-tick" text-anchor="end">I_cc = 12,0 A</text>
+                <text id="vi-fem-lbl" x="438" y="24" text-anchor="end" font-size="10.8" fill="#94a3b8" class="svg-tick">Abierto: ε = 12,0 V</text>
+
+                <path id="vi-area" d="M 46 104 L 46 24 L 418 104 Z" fill="url(#vi-area-grad)" />
+                <line id="vi-line" x1="46" y1="24" x2="418" y2="104" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" />
+                <line id="vi-proj-x" x1="92" y1="34" x2="92" y2="104" stroke="rgba(255,255,255,0.22)" stroke-width="1" stroke-dasharray="3 3" />
+                <line id="vi-proj-y" x1="46" y1="34" x2="92" y2="34" stroke="rgba(255,255,255,0.22)" stroke-width="1" stroke-dasharray="3 3" />
+                <circle id="vi-dot-halo" cx="92" cy="34" r="9" fill="#f59e0b" fill-opacity="0.24" />
+                <circle id="vi-dot" cx="92" cy="34" r="4.5" fill="#f59e0b" stroke="#07090f" stroke-width="1.4" />
+                <text id="vi-dot-lbl" x="104" y="30" font-size="11" fill="#f8fafc" class="svg-num">1,5 A · 10,5 V</text>
+              </svg>
+            </div>
+
+            <div class="rule-list">
+              <div class="rule-card">
+                <span class="rule-title">1. Voltaje real en bornes (pérdida interna <span class="tex" data-tex="Ir">Ir</span>)</span>
+                <span class="rule-math"><span class="tex" data-tex="V_{AB} = \varepsilon - I r">V_AB = ε − Ir</span></span>
+              </div>
+              <div class="rule-card">
+                <span class="rule-title">2. Balance de malla (lo que sube <span class="tex" data-tex="\varepsilon">ε</span> cae en <span class="tex" data-tex="r, R_1, R_2">r, R₁, R₂</span>)</span>
+                <span class="rule-math"><span class="tex" data-tex="\varepsilon = I r + I R_1 + I R_2 \implies I = \dfrac{\varepsilon}{r + R_1 + R_2}">ε = Ir + IR₁ + IR₂</span></span>
+              </div>
+              <div class="rule-card">
+                <span class="rule-title">3. Resistores neutros y pérdida de energía de <span class="tex" data-tex="e^-">e⁻</span></span>
+                <span class="rule-math">Un resistor no tiene polaridad: al cruzar <span class="tex" data-tex="R_2">R₂</span> y <span class="tex" data-tex="R_1">R₁</span>, cada <span class="tex" data-tex="e^-">e⁻</span> cede energía <span class="tex" data-tex="e\Delta V">eΔV</span> como calor Joule.</span>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script src="./vendor/katex/katex.min.js"></script>
+  <script src="lab-core.js?v=10"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      const state = {
+        mode: "closed", // closed | open | short
+        fem: 12.0,
+        ri: 1.0,
+        r1: 4.0,
+        r2: 3.0,
+        slowMo: false
+      };
+
+      const slFem = document.getElementById("sl-fem");
+      const slRi = document.getElementById("sl-ri");
+      const slR1 = document.getElementById("sl-r1");
+      const slR2 = document.getElementById("sl-r2");
+      const btnSlow = document.getElementById("btn-slow");
+
+      const valFem = document.getElementById("val-fem");
+      const valRi = document.getElementById("val-ri");
+      const valR1 = document.getElementById("val-r1");
+      const valR2 = document.getElementById("val-r2");
+
+      const regimeTxt = document.getElementById("regime-txt");
+      const stepNote = document.getElementById("step-note");
+      const elCaption = document.getElementById("caption");
+      const statusBox = document.getElementById("status-box");
+
+      // Stage elements
+      const wireHi1 = document.getElementById("wire-hi-1");
+      const wireHi2 = document.getElementById("wire-hi-2");
+      const wireMid = document.getElementById("wire-mid");
+      const wireLo1 = document.getElementById("wire-lo-1");
+      const shortShunt = document.getElementById("short-shunt");
+      const swArm = document.getElementById("sw-arm");
+      const swHandle = document.getElementById("sw-handle");
+      const swLbl = document.getElementById("sw-lbl");
+      const grpR1 = document.getElementById("grp-r1");
+      const grpR2 = document.getElementById("grp-r2");
+      const r1Heat = document.getElementById("r1-heat");
+      const r2Heat = document.getElementById("r2-heat");
+      const riHeat = document.getElementById("ri-heat");
+      const femPumpGlow = document.getElementById("fem-pump-glow");
+      const lblR1 = document.getElementById("lbl-r1");
+      const lblDropR1 = document.getElementById("lbl-drop-r1");
+      const lblR2 = document.getElementById("lbl-r2");
+      const lblDropR2 = document.getElementById("lbl-drop-r2");
+      const lblNodeA = document.getElementById("lbl-node-a");
+      const nodeADot = document.getElementById("node-a-dot");
+      const lblNodeC = document.getElementById("lbl-node-c");
+      const nodeCDot = document.getElementById("node-c-dot");
+      const flowCues = document.getElementById("flow-cues");
+      const cueI = document.getElementById("cue-i");
+      const cueE = document.getElementById("cue-e");
+
+      const srcAccent = document.getElementById("src-accent");
+      const vmRead = document.getElementById("vm-read");
+      const lblRi = document.getElementById("lbl-ri");
+      const lblFemVal = document.getElementById("lbl-fem-val");
+
+      const amAccent = document.getElementById("am-accent");
+      const amRead = document.getElementById("am-read");
+      const amBar = document.getElementById("am-bar");
+      const elElectrons = document.getElementById("electrons-layer");
+      const elSparks = document.getElementById("sparks-layer");
+
+      // Inspector
+      const kpiVab = document.getElementById("kpi-vab");
+      const kpiSubVab = document.getElementById("kpi-sub-vab");
+      const kpiI = document.getElementById("kpi-i");
+      const kpiSubI = document.getElementById("kpi-sub-i");
+      const tagFem = document.getElementById("tag-fem");
+      const tagDr = document.getElementById("tag-dr");
+      const tagDr1 = document.getElementById("tag-dr1");
+      const tagDr2 = document.getElementById("tag-dr2");
+      const mVa = document.getElementById("m-va");
+      const mVc = document.getElementById("m-vc");
+      const mEff = document.getElementById("m-eff");
+      const mPr = document.getElementById("m-pr");
+      const barVa = document.getElementById("bar-va");
+      const barVc = document.getElementById("bar-vc");
+      const barEff = document.getElementById("bar-eff");
+      const barPr = document.getElementById("bar-pr");
+
+      // Charts
+      const profYmax = document.getElementById("prof-ymax");
+      const profFemLine = document.getElementById("prof-fem-line");
+      const profArea = document.getElementById("prof-area");
+      const profPath = document.getElementById("prof-path");
+      const ptM = document.getElementById("pt-m");
+      const ptA = document.getElementById("pt-a");
+      const ptC = document.getElementById("pt-c");
+      const profLblA = document.getElementById("prof-lbl-a");
+      const profLblC = document.getElementById("prof-lbl-c");
+
+      const viIccLbl = document.getElementById("vi-icc-lbl");
+      const viFemLbl = document.getElementById("vi-fem-lbl");
+      const viProjX = document.getElementById("vi-proj-x");
+      const viProjY = document.getElementById("vi-proj-y");
+      const viDotHalo = document.getElementById("vi-dot-halo");
+      const viDot = document.getElementById("vi-dot");
+      const viDotLbl = document.getElementById("vi-dot-lbl");
+
+      // Trayectoria cerrada de electrones e⁻ (antihorario):
+      // B(−) -> Amperímetro -> sube derecha -> cruza R2 (pierde ΔV2) -> C -> cruza R1 (pierde ΔV1) -> baja izquierda -> A(+) -> cruza r -> bomba FEM ε -> B(−)
+      const MAIN_LOOP = [
+        { x: 342, y: 286 },
+        { x: 554, y: 286 },
+        { x: 554, y: 76 },
+        { x: 46, y: 76 },
+        { x: 46, y: 286 },
+        { x: 342, y: 286 }
+      ];
+      const SHORT_LOOP = [
+        { x: 342, y: 286 },
+        { x: 554, y: 286 },
+        { x: 554, y: 182 },
+        { x: 46, y: 182 },
+        { x: 46, y: 286 },
+        { x: 342, y: 286 }
+      ];
+
+      function buildPolyline(pts) {
+        const segs = [];
+        let total = 0;
+        for (let i = 0; i < pts.length - 1; i++) {
+          const dx = pts[i + 1].x - pts[i].x;
+          const dy = pts[i + 1].y - pts[i].y;
+          const len = Math.hypot(dx, dy);
+          segs.push({ x0: pts[i].x, y0: pts[i].y, dx, dy, len });
+          total += len;
+        }
+        return { segs, total };
+      }
+
+      const mainPoly = buildPolyline(MAIN_LOOP);
+      const shortPoly = buildPolyline(SHORT_LOOP);
+
+      function samplePolyline(poly, s) {
+        let d = ((s % poly.total) + poly.total) % poly.total;
+        for (let i = 0; i < poly.segs.length; i++) {
+          const seg = poly.segs[i];
+          if (d <= seg.len || i === poly.segs.length - 1) {
+            const f = seg.len > 0 ? d / seg.len : 0;
+            return { x: seg.x0 + seg.dx * f, y: seg.y0 + seg.dy * f, segIdx: i };
+          }
+          d -= seg.len;
+        }
+        return { x: 342, y: 286, segIdx: 0 };
+      }
+
+      // 20 electrones grandes y nítidos con halo dinámico de energía eléctrica
+      const N_ELECTRONS = 20;
+      const eNodes = [];
+      for (let i = 0; i < N_ELECTRONS; i++) {
+        const g = LabKit.svgEl("g", {}, elElectrons);
+        const aura = LabKit.svgEl("circle", { cx: 0, cy: 0, r: 12, fill: "url(#e-aura-grad)", opacity: 0.75 }, g);
+        const core = LabKit.svgEl("circle", { cx: 0, cy: 0, r: 4.5, fill: "#e0f2fe", stroke: "#07090f", "stroke-width": 0.9 }, g);
+        const sign = LabKit.svgEl("text", { x: 0, y: 2.3, "text-anchor": "middle", "font-size": 7.5, fill: "#071521", class: "svg-sign" }, g);
+        sign.textContent = "−";
+        eNodes.push({ g, aura, core });
+      }
+
+      // Chispas cálidas Joule dentro de R1, R2 y r
+      const sparkSpecs = [
+        { zone: "r1", x: 209, y: 76, ph: 0.3 },
+        { zone: "r1", x: 228, y: 75, ph: 1.8 },
+        { zone: "r1", x: 247, y: 77, ph: 3.3 },
+        { zone: "r1", x: 265, y: 76, ph: 4.9 },
+        { zone: "r2", x: 415, y: 76, ph: 0.8 },
+        { zone: "r2", x: 434, y: 77, ph: 2.4 },
+        { zone: "r2", x: 453, y: 75, ph: 3.9 },
+        { zone: "r2", x: 471, y: 76, ph: 5.4 },
+        { zone: "ri", x: 143, y: 286, ph: 1.2 },
+        { zone: "ri", x: 159, y: 286, ph: 3.0 },
+        { zone: "ri", x: 175, y: 286, ph: 4.7 }
+      ];
+      const sparkEls = sparkSpecs.map((sp) => {
+        const c = LabKit.svgEl("circle", { cx: sp.x, cy: sp.y, r: 5.5, fill: "url(#joule-glow)", opacity: 0 }, elSparks);
+        return { ...sp, el: c };
+      });
+
+      let currentSim = { fem: 12, I: 1.5, Icc: 12, dR: 1.5, dR1: 6, dR2: 4.5, pR: 2.25, pR1: 9, pR2: 6.75 };
+      let phase = 0;
+      let elapsed = 0;
+      let lastCaptionMode = "";
+
+      function computeCircuit() {
+        const { fem, ri, r1, r2 } = state;
+        const rExt = r1 + r2;
+        const Icc = fem / ri;
+
+        let I = 0, vA = fem, vC = 0, dR = 0, dR1 = 0, dR2 = 0, pR = 0, pR1 = 0, pR2 = 0, eff = 100;
+        if (state.mode === "closed") {
+          I = fem / (ri + rExt);
+          dR = I * ri;
+          dR1 = I * r1;
+          dR2 = I * r2;
+          vA = fem - dR;
+          vC = dR2;
+          pR = I * I * ri;
+          pR1 = I * I * r1;
+          pR2 = I * I * r2;
+          eff = (vA / fem) * 100;
+        } else if (state.mode === "open") {
+          I = 0;
+          vA = fem;
+          vC = 0;
+          eff = 100;
+        } else {
+          I = Icc;
+          dR = fem;
+          vA = 0;
+          vC = 0;
+          pR = I * I * ri;
+          eff = 0;
+        }
+        return { fem, ri, r1, r2, rExt, Icc, I, vA, vC, dR, dR1, dR2, pR, pR1, pR2, eff };
+      }
+
+      // Energía eléctrica normalizada [0..1] del electrón según su posición en el circuito
+      function electronEnergyAt(x, y, segIdx, sim) {
+        const fem = Math.max(0.1, sim.fem);
+        if (state.mode === "open") return 0.35;
+        if (state.mode === "short") {
+          if (segIdx === 4 && y > 260) {
+            if (x < 122) return 1.0;
+            if (x <= 196) return LabKit.clamp(1.0 - (x - 122) / 74, 0, 1);
+            if (x < 240) return 0.0;
+            if (x <= 298) return LabKit.clamp((x - 240) / 58, 0, 1);
+            return 1.0;
+          }
+          return 1.0;
+        }
+
+        const fR2 = sim.dR2 / fem;
+        const fR1 = sim.dR1 / fem;
+        const fRi = sim.dR / fem;
+        const eAfterR2 = LabKit.clamp(1 - fR2, 0, 1);
+        const eAfterR1 = LabKit.clamp(fRi, 0, 1);
+
+        // Rama derecha saliendo de B(−): energía máxima
+        if (segIdx === 0 || segIdx === 1) return 1.0;
+
+        // Riel superior (x = 554 -> 46): cae al cruzar R2 y cae al cruzar R1
+        if (segIdx === 2) {
+          if (x >= 500) return 1.0;
+          if (x >= 386) {
+            const t = (500 - x) / (500 - 386);
+            return 1.0 - t * fR2;
+          }
+          if (x >= 294) return eAfterR2;
+          if (x >= 180) {
+            const t = (294 - x) / (294 - 180);
+            return eAfterR2 - t * fR1;
+          }
+          return eAfterR1;
+        }
+
+        // Bajada izquierda hacia A(+): energía baja restante
+        if (segIdx === 3) return eAfterR1;
+
+        // Interior de la Fuente Real: pierde Ir en r y se recarga a 1.0 en la bomba FEM ε
+        if (x < 122) return eAfterR1;
+        if (x <= 196) return eAfterR1 * LabKit.clamp(1 - (x - 122) / 74, 0, 1);
+        if (x < 240) return 0.0;
+        if (x <= 298) return LabKit.clamp((x - 240) / 58, 0, 1);
+        return 1.0;
+      }
+
+      function updateUI() {
+        const c = computeCircuit();
+        currentSim = c;
+
+        valFem.textContent = `${LabKit.fmt(c.fem, 1)} V`;
+        valRi.textContent = `${LabKit.fmt(c.ri, 2)} Ω`;
+        valR1.textContent = `${LabKit.fmt(c.r1, 1)} Ω`;
+        valR2.textContent = `${LabKit.fmt(c.r2, 1)} Ω`;
+
+        if (state.mode === "closed") {
+          regimeTxt.textContent = "Bajo carga";
+          regimeTxt.style.color = "#f1f5f9";
+        } else if (state.mode === "open") {
+          regimeTxt.textContent = "Abierto (V_AB = ε)";
+          regimeTxt.style.color = "#7dd3fc";
+        } else {
+          regimeTxt.textContent = "Cortocircuito";
+          regimeTxt.style.color = "#fbbf24";
+        }
+        stepNote.textContent = `V_AB = ${LabKit.fmt(c.vA, 2)} V · I = ${LabKit.fmt(c.I, 2)} A`;
+
+        // Interruptor, cables monocromos y visibilidad
+        if (state.mode === "open") {
+          LabKit.setAttrs(swArm, { x2: "130", y2: "58", stroke: "#f59e0b" });
+          LabKit.setAttrs(swHandle, { cx: "130", cy: "58", fill: "#f59e0b" });
+          swLbl.textContent = "S abierto";
+          swLbl.setAttribute("fill", "#fbbf24");
+          wireHi1.setAttribute("stroke", "#e2e8f0");
+          wireHi2.setAttribute("stroke", "#475569");
+          wireMid.setAttribute("stroke", "#475569");
+          wireLo1.setAttribute("stroke", "#475569");
+          grpR1.setAttribute("opacity", "0.65");
+          grpR2.setAttribute("opacity", "0.65");
+          shortShunt.setAttribute("opacity", "0");
+          flowCues.setAttribute("opacity", "0.45");
+          cueI.textContent = "Sin corriente (I = 0)";
+          cueE.textContent = "Bornes miden V_AB = ε";
+        } else if (state.mode === "short") {
+          LabKit.setAttrs(swArm, { x2: "134", y2: "76", stroke: "#64748b" });
+          LabKit.setAttrs(swHandle, { cx: "134", cy: "76", fill: "#64748b" });
+          swLbl.textContent = "S cerrado";
+          swLbl.setAttribute("fill", "#64748b");
+          wireHi1.setAttribute("stroke", "#64748b");
+          wireHi2.setAttribute("stroke", "#334155");
+          wireMid.setAttribute("stroke", "#334155");
+          wireLo1.setAttribute("stroke", "#64748b");
+          grpR1.setAttribute("opacity", "0.28");
+          grpR2.setAttribute("opacity", "0.28");
+          shortShunt.setAttribute("opacity", "1");
+          flowCues.setAttribute("opacity", "0");
+        } else {
+          LabKit.setAttrs(swArm, { x2: "134", y2: "76", stroke: "#cbd5e1" });
+          LabKit.setAttrs(swHandle, { cx: "134", cy: "76", fill: "#f8fafc" });
+          swLbl.textContent = "S cerrado";
+          swLbl.setAttribute("fill", "#94a3b8");
+          wireHi1.setAttribute("stroke", "#cbd5e1");
+          wireHi2.setAttribute("stroke", "#cbd5e1");
+          wireMid.setAttribute("stroke", "#7c8aa0");
+          wireLo1.setAttribute("stroke", "#475569");
+          grpR1.setAttribute("opacity", "1");
+          grpR2.setAttribute("opacity", "1");
+          shortShunt.setAttribute("opacity", "0");
+          flowCues.setAttribute("opacity", "1");
+          cueI.textContent = "Corriente I (+ → −)";
+          cueE.textContent = "Electrones e⁻ (− → +)";
+        }
+
+        // Halo térmico discreto proporcional a I²R
+        riHeat.setAttribute("fill-opacity", LabKit.clamp(c.pR / 60, 0.03, 0.48).toFixed(2));
+        r1Heat.setAttribute("fill-opacity", LabKit.clamp(c.pR1 / 50, 0.03, 0.36).toFixed(2));
+        r2Heat.setAttribute("fill-opacity", LabKit.clamp(c.pR2 / 50, 0.03, 0.36).toFixed(2));
+        femPumpGlow.setAttribute("fill-opacity", c.I > 0.01 ? LabKit.clamp(0.08 + (c.I / Math.max(1, c.Icc)) * 0.18, 0.08, 0.26).toFixed(2) : "0.05");
+
+        // Etiquetas del circuito
+        lblR1.textContent = `R₁ = ${LabKit.fmt(c.r1, 1)} Ω`;
+        lblDropR1.textContent = c.dR1 > 0.005 ? `−${LabKit.fmt(c.dR1, 2)} V` : "0,00 V";
+        lblR2.textContent = `R₂ = ${LabKit.fmt(c.r2, 1)} Ω`;
+        lblDropR2.textContent = c.dR2 > 0.005 ? `−${LabKit.fmt(c.dR2, 2)} V` : "0,00 V";
+        lblNodeA.textContent = `V_A = ${LabKit.fmt(c.vA, 2)} V`;
+        nodeADot.setAttribute("fill", state.mode === "short" ? "#64748b" : "#e2e8f0");
+        lblNodeC.textContent = `C: ${LabKit.fmt(c.vC, 2)} V`;
+        nodeCDot.setAttribute("fill", c.vC > 0.01 ? "#94a3b8" : "#475569");
+
+        // Fuente Real
+        srcAccent.setAttribute("fill", state.mode === "short" ? "#f59e0b" : "#cbd5e1");
+        vmRead.textContent = `V_AB = ${LabKit.fmt(c.vA, 2)} V`;
+        lblRi.textContent = c.dR > 0.005 ? `r: −${LabKit.fmt(c.dR, 2)} V` : "r: 0,00 V";
+        lblFemVal.textContent = `ε = ${LabKit.fmt(c.fem, 1)} V`;
+
+        // Amperímetro minimalista
+        const amCol = state.mode === "short" ? "#f59e0b" : state.mode === "open" ? "#64748b" : "#38bdf8";
+        amAccent.setAttribute("fill", amCol);
+        amRead.textContent = `${LabKit.fmt(c.I, 2)} A`;
+        amRead.setAttribute("fill", state.mode === "short" ? "#fde68a" : state.mode === "open" ? "#94a3b8" : "#f8fafc");
+        const iFrac = LabKit.clamp(c.I / Math.max(0.1, c.Icc), 0, 1);
+        amBar.setAttribute("width", (iFrac * 110).toFixed(1));
+        amBar.setAttribute("fill", amCol);
+
+        // Inspector: KPIs y balance
+        kpiVab.textContent = `${LabKit.fmt(c.vA, 2)} V`;
+        kpiSubVab.textContent = state.mode === "open"
+          ? "I = 0 → sin caída interna"
+          : `ε − Ir = ${LabKit.fmt(c.fem, 1)} − ${LabKit.fmt(c.dR, 2)} V`;
+        kpiI.textContent = `${LabKit.fmt(c.I, 2)} A`;
+        kpiSubI.textContent = state.mode === "short"
+          ? `I_cc = ε / r (${LabKit.fmt(c.ri, 2)} Ω)`
+          : state.mode === "open"
+            ? "Rama externa abierta"
+            : `R_tot = ${LabKit.fmt(c.ri + c.rExt, 2)} Ω`;
+
+        tagFem.textContent = `+${LabKit.fmt(c.fem, 2)} V`;
+        tagDr.textContent = c.dR > 0.005 ? `−${LabKit.fmt(c.dR, 2)} V` : "0,00 V";
+        tagDr1.textContent = c.dR1 > 0.005 ? `−${LabKit.fmt(c.dR1, 2)} V` : "0,00 V";
+        tagDr2.textContent = c.dR2 > 0.005 ? `−${LabKit.fmt(c.dR2, 2)} V` : "0,00 V";
+
+        mVa.textContent = `${LabKit.fmt(c.vA, 2)} V`;
+        mVc.textContent = `${LabKit.fmt(c.vC, 2)} V`;
+        mEff.textContent = `${LabKit.fmt(c.eff, 1)} %`;
+        mPr.textContent = `${LabKit.fmt(c.pR, 2)} W`;
+
+        barVa.style.width = `${LabKit.clamp((c.vA / c.fem) * 100, 0, 100).toFixed(1)}%`;
+        barVc.style.width = `${LabKit.clamp((c.vC / c.fem) * 100, 0, 100).toFixed(1)}%`;
+        barEff.style.width = `${LabKit.clamp(c.eff, 0, 100).toFixed(1)}%`;
+        const pTotal = Math.max(0.01, c.fem * c.I);
+        barPr.style.width = `${c.I > 0 ? LabKit.clamp((c.pR / pTotal) * 100, 0, 100).toFixed(1) : 0}%`;
+
+        // Ecuación de malla con LabKit.renderTex (API real)
+        const texStatus = state.mode === "open"
+          ? `V_{AB} = \\varepsilon = ${LabKit.fmtTex(c.fem, 1)}\\text{ V} \\quad (I = 0)`
+          : state.mode === "short"
+            ? `\\varepsilon = I_{cc} r = ${LabKit.fmtTex(c.fem, 1)}\\text{ V} \\quad (V_{AB} = 0)`
+            : `${LabKit.fmtTex(c.fem, 1)} = ${LabKit.fmtTex(c.dR, 2)} + ${LabKit.fmtTex(c.dR1, 2)} + ${LabKit.fmtTex(c.dR2, 2)}\\text{ V}`;
+        LabKit.renderTex(statusBox, texStatus, `${LabKit.fmt(c.fem, 1)} = ${LabKit.fmt(c.dR, 2)} + ${LabKit.fmt(c.dR1, 2)} + ${LabKit.fmt(c.dR2, 2)} V`);
+
+        // Escalera de potencial (#svg-profile, viewBox 460x168)
+        const yMap = (v) => 138 - LabKit.clamp(v / Math.max(0.1, c.fem), 0, 1) * 108;
+        const yFem = yMap(c.fem);
+        const yA = yMap(c.vA);
+        const yC = yMap(c.vC);
+        const yZero = 138;
+
+        profYmax.textContent = `${LabKit.fmt(c.fem, 0)} V`;
+        LabKit.setAttrs(profFemLine, { y1: yFem.toFixed(1), y2: yFem.toFixed(1) });
+
+        let dPath = "";
+        if (state.mode === "open") {
+          dPath = `M 62 ${yZero} L 114 ${yFem.toFixed(1)} L 186 ${yFem.toFixed(1)} L 226 ${yFem.toFixed(1)} L 244 ${yZero} L 424 ${yZero}`;
+        } else if (state.mode === "short") {
+          dPath = `M 62 ${yZero} L 114 ${yFem.toFixed(1)} L 186 ${yZero} L 424 ${yZero}`;
+        } else {
+          dPath = `M 62 ${yZero} L 114 ${yFem.toFixed(1)} L 186 ${yA.toFixed(1)} L 230 ${yA.toFixed(1)} L 306 ${yC.toFixed(1)} L 348 ${yC.toFixed(1)} L 424 ${yZero}`;
+        }
+        profPath.setAttribute("d", dPath);
+        profArea.setAttribute("d", `${dPath} L 424 ${yZero} L 62 ${yZero} Z`);
+
+        ptM.setAttribute("cy", yFem.toFixed(1));
+        ptA.setAttribute("cy", yA.toFixed(1));
+        ptC.setAttribute("cy", yC.toFixed(1));
+
+        profLblA.textContent = `${LabKit.fmt(c.vA, 1)} V`;
+        profLblA.setAttribute("y", LabKit.clamp(yA - 10, 18, 126).toFixed(1));
+        profLblC.textContent = `${LabKit.fmt(c.vC, 1)} V`;
+        profLblC.setAttribute("y", LabKit.clamp(yC - 10, 18, 126).toFixed(1));
+
+        // Curva característica V_AB vs I (#svg-vi, viewBox 460x132)
+        viFemLbl.textContent = `Abierto: ε = ${LabKit.fmt(c.fem, 1)} V`;
+        viIccLbl.textContent = `I_cc = ${LabKit.fmt(c.Icc, 1)} A`;
+        const px = 46 + LabKit.clamp(c.I / Math.max(0.1, c.Icc), 0, 1) * 372;
+        const py = 104 - LabKit.clamp(c.vA / Math.max(0.1, c.fem), 0, 1) * 80;
+
+        LabKit.setAttrs(viProjX, { x1: px.toFixed(1), y1: py.toFixed(1), x2: px.toFixed(1), y2: "104" });
+        LabKit.setAttrs(viProjY, { x1: "46", y1: py.toFixed(1), x2: px.toFixed(1), y2: py.toFixed(1) });
+        LabKit.setAttrs(viDotHalo, { cx: px.toFixed(1), cy: py.toFixed(1) });
+        LabKit.setAttrs(viDot, { cx: px.toFixed(1), cy: py.toFixed(1) });
+
+        const dotAnchor = px > 310 ? "end" : "start";
+        const dotX = px > 310 ? px - 12 : px + 11;
+        const dotY = py < 34 ? py + 17 : py - 8;
+        LabKit.setAttrs(viDotLbl, { x: dotX.toFixed(1), y: dotY.toFixed(1), "text-anchor": dotAnchor });
+        viDotLbl.textContent = `${LabKit.fmt(c.I, 1)} A · ${LabKit.fmt(c.vA, 1)} V`;
+
+        // Caption solo cuando cambia de modo
+        if (lastCaptionMode !== state.mode) {
+          lastCaptionMode = state.mode;
+          if (state.mode === "open") {
+            elCaption.innerHTML = '<strong>Circuito abierto (<span class="tex" data-tex="I = 0">I = 0</span>):</strong> sin corriente no hay pérdida interna (<span class="tex" data-tex="Ir = 0">Ir = 0</span>) y el voltaje en bornes iguala a la FEM (<span class="tex" data-tex="V_{AB} = \\varepsilon">V_AB = ε</span>).';
+          } else if (state.mode === "short") {
+            elCaption.innerHTML = '<strong>Cortocircuito (<span class="tex" data-tex="R_{\\text{ext}} = 0">R_ext = 0</span>):</strong> los electrones regresan directo por el puente; toda la energía se disipa dentro de <span class="tex" data-tex="r">r</span> y <span class="tex" data-tex="V_{AB} = 0">V_AB = 0</span>.';
+          } else {
+            elCaption.innerHTML = '<strong>Caída de potencial visible:</strong> los electrones salen de <span class="tex" data-tex="B(-)">B(−)</span> con máxima energía (halo brillante), pierden energía y disipan calor al cruzar <span class="tex" data-tex="R_2">R₂</span> y <span class="tex" data-tex="R_1">R₁</span> (su halo se apaga progresivamente), y la FEM (<span class="tex" data-tex="\\varepsilon">ε</span>) los recarga dentro de la fuente.';
+          }
+          LabKit.renderStaticTex(elCaption);
+        }
+      }
+
+      function animate(dt) {
+        elapsed += dt;
+        const speedScale = state.slowMo ? 0.34 : 1.0;
+        const poly = state.mode === "short" ? shortPoly : mainPoly;
+        const speedPx = currentSim.I > 0.001
+          ? LabKit.clamp(38 + currentSim.I * 28, 42, 225) * speedScale
+          : 0;
+        phase = (phase + speedPx * dt) % poly.total;
+
+        // Electrones con halo dinámico proporcional a su energía eléctrica restante
+        for (let i = 0; i < N_ELECTRONS; i++) {
+          const s = (phase + (i / N_ELECTRONS) * poly.total) % poly.total;
+          const p = samplePolyline(poly, s);
+
+          // Ocultar suavemente detrás de la carcasa del amperímetro
+          if (p.y > 252 && p.x > 380 && p.x < 526) {
+            eNodes[i].g.setAttribute("opacity", "0");
+            continue;
+          }
+
+          // Dispersión microscópica al atravesar R2, R1 o r
+          const inR2 = state.mode === "closed" && p.segIdx === 2 && p.x <= 488 && p.x >= 398;
+          const inR1 = state.mode === "closed" && p.segIdx === 2 && p.x <= 282 && p.x >= 192;
+          const inRi = state.mode !== "open" && p.segIdx === 4 && p.x >= 130 && p.x <= 188;
+          let jy = 0;
+          if ((inR1 || inR2 || inRi) && currentSim.I > 0.01) {
+            jy = Math.sin(elapsed * 24 + i * 2.2) * 2.6;
+          }
+
+          const energy = electronEnergyAt(p.x, p.y, p.segIdx, currentSim);
+          const auraR = 3.5 + energy * 10.5;
+          const auraOp = state.mode === "open" ? 0.14 : 0.05 + energy * 0.85;
+          const coreCol = energy > 0.62 ? "#f0f9ff" : energy > 0.28 ? "#7dd3fc" : "#0ea5e9";
+          const nodeOp = state.mode === "open" ? 0.42 : 0.62 + energy * 0.38;
+
+          eNodes[i].g.setAttribute("opacity", nodeOp.toFixed(2));
+          eNodes[i].g.setAttribute("transform", `translate(${p.x.toFixed(1)} ${(p.y + jy).toFixed(1)})`);
+          LabKit.setAttrs(eNodes[i].aura, { r: auraR.toFixed(1), opacity: auraOp.toFixed(2) });
+          eNodes[i].core.setAttribute("fill", coreCol);
+        }
+
+        // Chispas cálidas por efecto Joule proporcionales a I²R en R1, R2 y r
+        const pMap = {
+          r1: state.mode === "closed" ? LabKit.clamp(currentSim.pR1 / 24, 0, 1) : 0,
+          r2: state.mode === "closed" ? LabKit.clamp(currentSim.pR2 / 24, 0, 1) : 0,
+          ri: state.mode !== "open" ? LabKit.clamp(currentSim.pR / 30, 0, 1) : 0
+        };
+        for (let i = 0; i < sparkEls.length; i++) {
+          const sp = sparkEls[i];
+          const power = pMap[sp.zone];
+          if (power <= 0.01) {
+            sp.el.setAttribute("opacity", "0");
+            continue;
+          }
+          const pulse = Math.pow(0.5 + 0.5 * Math.sin(elapsed * (7 + power * 7.5) + sp.ph), 4);
+          const op = pulse * (0.32 + power * 0.65);
+          const rad = 3.2 + pulse * (2.6 + power * 3.4);
+          LabKit.setAttrs(sp.el, { opacity: op.toFixed(2), r: rad.toFixed(1) });
+        }
+      }
+
+      // Enlaces reales con window.LabKit
+      LabKit.bindSlider(slFem, (v) => { state.fem = v; updateUI(); });
+      LabKit.bindSlider(slRi, (v) => { state.ri = v; updateUI(); });
+      LabKit.bindSlider(slR1, (v) => { state.r1 = v; updateUI(); });
+      LabKit.bindSlider(slR2, (v) => { state.r2 = v; updateUI(); });
+
+      LabKit.bindModes("#mode-group", (val) => {
+        state.mode = val;
+        updateUI();
+      });
+
+      btnSlow.addEventListener("click", () => {
+        state.slowMo = !state.slowMo;
+        btnSlow.classList.toggle("active", state.slowMo);
+        btnSlow.setAttribute("aria-pressed", String(state.slowMo));
+      });
+
+      document.getElementById("btn-reset").addEventListener("click", () => {
+        state.mode = "closed";
+        state.fem = 12.0;
+        state.ri = 1.0;
+        state.r1 = 4.0;
+        state.r2 = 3.0;
+        state.slowMo = false;
+        slFem.value = "12"; LabKit.syncRange(slFem);
+        slRi.value = "1"; LabKit.syncRange(slRi);
+        slR1.value = "4"; LabKit.syncRange(slR1);
+        slR2.value = "3"; LabKit.syncRange(slR2);
+        btnSlow.classList.remove("active");
+        btnSlow.setAttribute("aria-pressed", "false");
+        document.querySelectorAll("#mode-group .step-btn").forEach((b) => {
+          const active = b.dataset.mode === "closed";
+          b.classList.toggle("active", active);
+          b.setAttribute("aria-pressed", String(active));
+        });
+        lastCaptionMode = "";
+        updateUI();
+      });
+
+      LabKit.initInspectorTabs(".inspector-panel");
+      LabKit.renderStaticTex(document);
+      updateUI();
+      LabKit.createLoop(animate).start();
+    })();
+  </script>
+</body>
+</html>

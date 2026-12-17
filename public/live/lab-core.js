@@ -7,6 +7,17 @@
 
   const LAB_CATALOG = [
     {
+      file: "fisica_s16_fem_potencial_lab.html",
+      short: "Física S16",
+      course: "Física",
+      week: "S16",
+      title: "Fuerza Electromotriz (FEM), Resistencia Interna y Potencial",
+      group: "Animados",
+      accent: "#3b82f6",
+      summary: "Fuente real (ε, r), sentido de electrones vs. corriente, mapa de mayor/menor potencial y caídas en resistencias externas.",
+      keywords: "fem fuerza electromotriz resistencia interna bornes potencial caida voltaje electrones corriente kirchhoff cortocircuito"
+    },
+    {
       file: "fisica_s16_corriente_drude_lab.html",
       short: "Física S16",
       course: "Física",
@@ -126,6 +137,17 @@
       accent: "#a855f7",
       summary: "Descomposición canónica, cantidad y suma de divisores y función indicatriz de Euler.",
       keywords: "numeros primos divisores euler totient descomposicion canonica aritmetica"
+    },
+    {
+      file: "aritmetica_s14_divisibilidad_lab.html",
+      short: "Aritmética S14",
+      course: "Aritmética",
+      week: "S14",
+      title: "Divisibilidad, Restos Potenciales y Diofánticas",
+      group: "Animados",
+      accent: "#a855f7",
+      summary: "División inexacta, conteo de múltiplos, Newton y gaussiano, Arquímedes, criterios base 10/n y ecuación diofántica.",
+      keywords: "divisibilidad multiplos defecto exceso newton gaussiano arquimedes criterios base n diofantica aritmetica"
     },
     {
       file: "geometria_s14_triedro_t3p_lab.html",
@@ -506,6 +528,7 @@
     const scale = Math.min(rect.width / vb[0], rect.height / vb[1]);
 
     svg.querySelectorAll("text").forEach((t) => {
+      if (t.classList && t.classList.contains("svg-sign")) return;
       if (!t.dataset.fs0) {
         const attrFs = parseFloat(t.getAttribute("font-size") || "");
         const csFs = parseFloat(getComputedStyle(t).fontSize || "");
@@ -513,9 +536,17 @@
         t.dataset.fs0 = String(baseFs);
       }
       const fs0 = parseFloat(t.dataset.fs0);
-      const targetRealPx = fs0 <= 10.6 ? 11.2 : Math.max(fs0, 12.2);
-      const neededFs = targetRealPx / Math.max(scale, 0.55);
-      const nextFs = Math.max(fs0, Math.min(fs0 * 1.45, neededFs));
+      if (scale >= 0.96) {
+        // Escritorio amplio: elevar suavemente etiquetas muy chicas (<10.5px) sin desbordar
+        const minDesk = fs0 < 10.5 ? Math.min(fs0 * 1.18, 10.8) : fs0;
+        t.setAttribute("font-size", minDesk.toFixed(2));
+        return;
+      }
+      // Pantallas medianas y móviles: garantizar legibilidad real sin inflar títulos grandes
+      const targetRealPx = fs0 <= 10.2 ? 11.4 : Math.max(fs0 * 0.96, 12.4);
+      const neededFs = targetRealPx / Math.max(scale, 0.48);
+      const maxBoost = fs0 <= 10 ? fs0 * 1.48 : fs0 * 1.32;
+      const nextFs = Math.max(fs0, Math.min(maxBoost, Math.min(neededFs, 16.5)));
       t.setAttribute("font-size", nextFs.toFixed(2));
     });
   }
@@ -1026,10 +1057,37 @@
       });
       panes.forEach((pane) => {
         pane.hidden = pane.dataset.pane !== key;
+        if (!pane.hidden) {
+          requestAnimationFrame(() => pane.querySelectorAll("svg[viewBox]").forEach(compensateSvgText));
+        }
       });
     }
     tabs.forEach((btn) => {
       btn.addEventListener("click", () => select(btn.dataset.pane));
+    });
+    return { select };
+  }
+
+  function initInspectorTabs(panelOrSelector) {
+    const panel = panelOrSelector ? resolveEl(panelOrSelector) : document.querySelector(".inspector-panel");
+    if (!panel) return { select: () => {} };
+    const tabs = Array.from(panel.querySelectorAll(".inspector-tab[data-insp]"));
+    const panes = Array.from(panel.querySelectorAll(".inspector-pane[data-insp-pane]"));
+    function select(key) {
+      tabs.forEach((btn) => {
+        const active = btn.dataset.insp === key;
+        btn.classList.toggle("active", active);
+        btn.setAttribute("aria-selected", active ? "true" : "false");
+      });
+      panes.forEach((pane) => {
+        pane.hidden = pane.dataset.inspPane !== key;
+        if (!pane.hidden) {
+          requestAnimationFrame(() => pane.querySelectorAll("svg[viewBox]").forEach(compensateSvgText));
+        }
+      });
+    }
+    tabs.forEach((btn) => {
+      btn.addEventListener("click", () => select(btn.dataset.insp));
     });
     return { select };
   }
@@ -1071,6 +1129,7 @@
     renderTex,
     renderStaticTex,
     initDeckTabs,
+    initInspectorTabs,
     syncRange: syncRangeFill,
     svgEl,
     setAttrs,
