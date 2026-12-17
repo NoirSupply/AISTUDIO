@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html lang="es" data-arch="lab-amoled">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UNI • Física S14 — Campo Eléctrico, Potencial y Trabajo</title>
+  <link rel="stylesheet" href="./vendor/katex/katex.min.css" />
+  <link rel="stylesheet" href="lab-core.css?v=8" />
+  <style>
+    .svg-lbl {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", system-ui, sans-serif;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      paint-order: stroke;
+      stroke: #050508;
+      stroke-width: 3px;
+      stroke-linejoin: round;
+      pointer-events: none;
+    }
+    .svg-num {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", system-ui, sans-serif;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.01em;
+      paint-order: stroke;
+      stroke: #050508;
+      stroke-width: 3px;
+      stroke-linejoin: round;
+      pointer-events: none;
+    }
+    .svg-tick {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", system-ui, sans-serif;
+      font-size: 11px;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      fill: #8b8b96;
+      pointer-events: none;
+    }
+    .svg-sign {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", system-ui, sans-serif;
+      font-weight: 700;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- Barra superior de controles + estado en vivo -->
+    <div class="control-row">
+      <div class="btn-group" id="mode-group" role="group" aria-label="Configuración del campo eléctrico">
+        <button type="button" class="step-btn active" data-mode="radial" aria-pressed="true">1. Carga puntual</button>
+        <button type="button" class="step-btn" data-mode="dipole" aria-pressed="false">2. Dipolo <span class="tex" data-tex="+Q/-Q">+Q/−Q</span></button>
+        <button type="button" class="step-btn" data-mode="uniform" aria-pressed="false">3. Campo uniforme</button>
+      </div>
+      <div class="btn-group">
+        <button type="button" class="step-btn" id="btn-play" aria-pressed="false">Soltar <span class="tex" data-tex="q_0">q₀</span></button>
+        <button type="button" class="step-btn" id="btn-set-A">Fijar A aquí</button>
+        <button type="button" class="step-btn" id="btn-reset">Reiniciar</button>
+      </div>
+      <div class="cockpit-meta" aria-live="polite">
+        <span class="meta-state" id="regime-txt">Campo radial · Q &gt; 0</span>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span class="meta-read" id="step-note">|E| = 9,0 kV/m · V(B) = +18,0 kV · W = 0,0 mJ</span>
+      </div>
+    </div>
+
+    <!-- Franja horizontal de sliders directos -->
+    <div class="sliders-wrap">
+      <div class="sliders">
+        <div class="slider-box" style="--c:#f59e0b">
+          <div class="slider-top">
+            <span id="lbl-sl-Q" style="color:#fbbf24; font-weight:600">Fuente (<span class="tex" data-tex="Q">Q</span>)</span>
+            <span class="val tabnum" id="val-Q">+4,0 µC</span>
+          </div>
+          <input id="sl-Q" type="range" min="-6" max="6" step="0.5" value="4" aria-label="Carga fuente Q en microcoulombs" />
+        </div>
+
+        <div class="slider-box" style="--c:#34d399">
+          <div class="slider-top">
+            <span style="color:#6ee7b7; font-weight:600">Carga de prueba (<span class="tex" data-tex="q_0">q₀</span>)</span>
+            <span class="val tabnum" id="val-q0">+1,0 µC</span>
+          </div>
+          <input id="sl-q0" type="range" min="-3" max="3" step="0.5" value="1" aria-label="Carga de prueba q0 en microcoulombs" />
+        </div>
+
+        <div class="slider-box" style="--c:#38bdf8">
+          <div class="slider-top">
+            <span id="lbl-sl-r" style="color:#7dd3fc; font-weight:600">Distancia (<span class="tex" data-tex="r">r</span>)</span>
+            <span class="val tabnum" id="val-r">2,00 m</span>
+          </div>
+          <input id="sl-r" type="range" min="0.7" max="4.2" step="0.05" value="2" aria-label="Distancia o posición horizontal de q0" />
+        </div>
+
+        <div class="slider-box" id="box-ang" style="--c:#a78bfa">
+          <div class="slider-top">
+            <span style="color:#c4b5fd; font-weight:600">Ángulo (<span class="tex" data-tex="\theta">θ</span>)</span>
+            <span class="val tabnum" id="val-ang">0°</span>
+          </div>
+          <input id="sl-ang" type="range" min="-180" max="180" step="2" value="0" aria-label="Ángulo de la carga de prueba" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Espacio de trabajo abierto en 2 columnas simultáneas -->
+    <div class="workspace">
+      <div class="stage-col">
+        <section class="panel panel-reactor" aria-label="Simulador interactivo de campo eléctrico, potencial y trabajo">
+          <div class="panel-head">
+            <span class="panel-title" id="stage-title">Campo <span class="tex" data-tex="\vec{E}">E</span> y equipotenciales · arrastra <span class="tex" data-tex="q_0">q₀</span></span>
+            <span class="legend">
+              <span class="lab2d-leg-item"><i class="lab2d-leg-line" style="background:#f59e0b"></i><span><span class="tex" data-tex="\vec{E}">E</span></span></span>
+              <span class="lab2d-leg-item"><i class="lab2d-leg-line" style="background:#34d399"></i><span><span class="tex" data-tex="\vec{F}_E">F_E</span></span></span>
+              <span class="lab2d-leg-item"><i class="lab2d-leg-line dashed" style="--c:#94a3b8"></i><span>Equipotenciales</span></span>
+            </span>
+          </div>
+
+          <svg id="svg-field" class="is-draggable" viewBox="0 0 700 404" role="img" aria-label="Campo eléctrico, líneas equipotenciales y carga de prueba arrastrable">
+            <defs>
+              <pattern id="stage-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+                <circle cx="12" cy="12" r="0.8" fill="rgba(255,255,255,0.065)" />
+              </pattern>
+              <radialGradient id="stage-vignette" cx="50%" cy="50%" r="68%">
+                <stop offset="0%" stop-color="#11131b" />
+                <stop offset="68%" stop-color="#07080c" />
+                <stop offset="100%" stop-color="#040407" />
+              </radialGradient>
+              <radialGradient id="q-pos-g" cx="34%" cy="28%" r="70%">
+                <stop offset="0%" stop-color="#fef9c3" />
+                <stop offset="45%" stop-color="#f59e0b" />
+                <stop offset="100%" stop-color="#92400e" />
+              </radialGradient>
+              <radialGradient id="q-neg-g" cx="34%" cy="28%" r="70%">
+                <stop offset="0%" stop-color="#e0f2fe" />
+                <stop offset="45%" stop-color="#38bdf8" />
+                <stop offset="100%" stop-color="#1e3a8a" />
+              </radialGradient>
+              <radialGradient id="q-zero-g" cx="34%" cy="28%" r="70%">
+                <stop offset="0%" stop-color="#a1a1aa" />
+                <stop offset="55%" stop-color="#52525b" />
+                <stop offset="100%" stop-color="#27272a" />
+              </radialGradient>
+              <linearGradient id="plate-pos-v" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#78350f" />
+                <stop offset="45%" stop-color="#f59e0b" />
+                <stop offset="78%" stop-color="#fef3c7" />
+                <stop offset="100%" stop-color="#b45309" />
+              </linearGradient>
+              <linearGradient id="plate-neg-v" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#1e3a8a" />
+                <stop offset="45%" stop-color="#38bdf8" />
+                <stop offset="78%" stop-color="#e0f2fe" />
+                <stop offset="100%" stop-color="#1d4ed8" />
+              </linearGradient>
+              <marker id="arr-E" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.2" markerHeight="6.2" orient="auto-start-reverse">
+                <path d="M0,1.4 L8.6,5 L0,8.6 z" fill="#f59e0b" />
+              </marker>
+              <marker id="arr-F" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.2" markerHeight="6.2" orient="auto-start-reverse">
+                <path d="M0,1.4 L8.6,5 L0,8.6 z" fill="#34d399" />
+              </marker>
+              <clipPath id="stage-clip">
+                <rect x="14" y="10" width="672" height="384" rx="10" />
+              </clipPath>
+            </defs>
+
+            <rect x="14" y="10" width="672" height="384" rx="10" fill="url(#stage-vignette)" stroke="rgba(255,255,255,0.08)" stroke-width="1" />
+            <rect x="14" y="10" width="672" height="384" rx="10" fill="url(#stage-grid)" />
+
+            <g clip-path="url(#stage-clip)">
+              <g id="layer-equipot"></g>
+              <g id="layer-field"></g>
+              <g id="layer-flow"></g>
+              <g id="layer-sources"></g>
+              <g id="layer-flashes"></g>
+
+              <!-- Trayectoria A -> B -->
+              <polyline id="probe-trail" points="" fill="none" stroke="#a78bfa" stroke-width="2" stroke-opacity="0.6" stroke-linecap="round" stroke-linejoin="round" />
+
+              <!-- Punto de referencia A -->
+              <circle id="pt-A-ring" cx="482" cy="202" r="9" fill="none" stroke="#e4e4e7" stroke-opacity="0.28" stroke-width="1.2" />
+              <circle id="pt-A" cx="482" cy="202" r="5" fill="#07080c" stroke="#e4e4e7" stroke-width="2" />
+              <text id="lbl-A" x="482" y="186" font-size="11.5" fill="#e4e4e7" text-anchor="middle" class="svg-lbl">A</text>
+
+              <!-- Vectores E y F_E en la carga de prueba -->
+              <line id="vec-E" x1="482" y1="202" x2="544" y2="202" stroke="#f59e0b" stroke-width="2.6" stroke-linecap="round" marker-end="url(#arr-E)" />
+              <text id="lbl-E" x="554" y="196" font-size="12" fill="#fbbf24" class="svg-lbl">E</text>
+
+              <line id="vec-F" x1="482" y1="202" x2="544" y2="202" stroke="#34d399" stroke-width="2.6" stroke-linecap="round" marker-end="url(#arr-F)" />
+              <text id="lbl-F" x="554" y="216" font-size="12" fill="#34d399" class="svg-lbl">F<tspan dy="3" font-size="8.5">E</tspan></text>
+
+              <!-- Carga de prueba q0 (punto B) -->
+              <g id="probe-group" style="cursor:grab">
+                <circle id="probe-halo" cx="482" cy="202" r="21" fill="#34d399" fill-opacity="0.16" />
+                <circle id="probe-body" cx="482" cy="202" r="11.5" fill="url(#q-pos-g)" stroke="#ffffff" stroke-width="1.8" />
+                <text id="probe-sign" x="482" y="206.5" font-size="13.5" fill="#050508" text-anchor="middle" class="svg-sign">+</text>
+                <text id="probe-lbl" x="482" y="227" font-size="11.5" fill="#fafafa" text-anchor="middle" class="svg-lbl">B (q₀)</text>
+              </g>
+            </g>
+          </svg>
+        </section>
+
+        <div class="caption-bar" id="caption">
+          <strong>Campo radial:</strong> arrastra <span class="tex" data-tex="q_0">q₀</span> o pulsa <strong>Soltar</strong>; el campo <span class="tex" data-tex="\vec{E}">E</span> siempre es perpendicular a las equipotenciales y apunta hacia menor potencial <span class="tex" data-tex="V">V</span>.
+        </div>
+      </div>
+
+      <div class="charts-col">
+        <!-- Panel 1: Magnitudes y trabajo A -> B -->
+        <section class="panel" aria-label="Magnitudes electrostáticas y trabajo entre A y B">
+          <div class="panel-head">
+            <span class="panel-title">Magnitudes y trabajo <span class="tex" data-tex="A \to B">A → B</span></span>
+          </div>
+          <div class="metrics-list">
+            <div class="metric-row">
+              <div class="metric-top">
+                <span class="metric-name">Campo eléctrico (<span class="tex" data-tex="|\vec{E}(B)|">|E(B)|</span>)</span>
+                <span class="metric-val" id="m-E" style="color:#f59e0b">9,0 kV/m</span>
+              </div>
+              <div class="metric-track"><div class="metric-fill" id="bar-E" style="width:28%; background:#f59e0b"></div></div>
+            </div>
+            <div class="metric-row">
+              <div class="metric-top">
+                <span class="metric-name">Fuerza (<span class="tex" data-tex="|\vec{F}_E| = |q_0|E">|F_E| = |q₀|E</span>)</span>
+                <span class="metric-val" id="m-F" style="color:#34d399">9,0 mN</span>
+              </div>
+              <div class="metric-track"><div class="metric-fill" id="bar-F" style="width:22%; background:#34d399"></div></div>
+            </div>
+            <div class="metric-row">
+              <div class="metric-top">
+                <span class="metric-name">Potencial en <span class="tex" data-tex="B">B</span> (<span class="tex" data-tex="V(B)">V(B)</span>)</span>
+                <span class="metric-val" id="m-V" style="color:#38bdf8">+18,0 kV</span>
+              </div>
+              <div class="metric-track"><div class="metric-fill" id="bar-V" style="width:36%; background:#38bdf8"></div></div>
+            </div>
+            <div class="metric-row">
+              <div class="metric-top">
+                <span class="metric-name">Trabajo (<span class="tex" data-tex="W_{A\to B} = q_0(V_A - V_B)">W = q₀(V_A − V_B)</span>)</span>
+                <span class="metric-val" id="m-W" style="color:#a78bfa">0,0 mJ</span>
+              </div>
+              <div class="metric-track"><div class="metric-fill" id="bar-W" style="width:4%; background:#a78bfa"></div></div>
+            </div>
+          </div>
+          <div class="status-banner" id="status-box">
+            <span class="tex" data-tex="U_A = +18{,}0\text{ mJ} \;\cdot\; U_B = +18{,}0\text{ mJ} \;\cdot\; \text{equipotencial}">U_A = +18,0 mJ · U_B = +18,0 mJ · equipotencial</span>
+          </div>
+        </section>
+
+        <!-- Panel 2: Perfil de potencial siempre visible -->
+        <section class="panel panel-profile" aria-label="Perfil de potencial eléctrico respecto a la posición">
+          <div class="panel-head">
+            <span class="panel-title" id="prof-title">Perfil radial de potencial <span class="tex" data-tex="V(r)">V(r)</span></span>
+            <span class="legend">
+              <span class="lab2d-leg-item"><i class="lab2d-leg-dot" style="--c:#e4e4e7"></i><span>Ref. A</span></span>
+              <span class="lab2d-leg-item"><i class="lab2d-leg-dot" style="--c:#34d399"></i><span>Sonda B</span></span>
+            </span>
+          </div>
+          <svg id="svg-profile" viewBox="0 0 540 198" role="img" aria-label="Gráfica del perfil de potencial eléctrico y posición de los puntos A y B">
+            <rect x="4" y="4" width="532" height="190" rx="8" fill="#050609" stroke="rgba(255,255,255,0.06)" stroke-width="1" />
+            <line x1="54" y1="20" x2="54" y2="170" stroke="rgba(255,255,255,0.26)" stroke-width="1.3" />
+            <line id="prof-zero" x1="54" y1="96" x2="516" y2="96" stroke="rgba(255,255,255,0.28)" stroke-width="1.15" stroke-dasharray="4 3" />
+            <line x1="54" y1="48" x2="516" y2="48" stroke="rgba(255,255,255,0.06)" stroke-width="1" stroke-dasharray="3 3" />
+            <line x1="54" y1="144" x2="516" y2="144" stroke="rgba(255,255,255,0.06)" stroke-width="1" stroke-dasharray="3 3" />
+
+            <text x="46" y="28" text-anchor="end" fill="#e4e4e7" font-size="11.5" class="svg-tick">V</text>
+            <text x="46" y="100" text-anchor="end" fill="#71717a" font-size="10.5" class="svg-tick">0</text>
+            <text id="prof-vmax-lbl" x="46" y="52" text-anchor="end" fill="#a1a1aa" font-size="10" class="svg-tick">+V</text>
+            <text id="prof-vmin-lbl" x="46" y="148" text-anchor="end" fill="#a1a1aa" font-size="10" class="svg-tick">−V</text>
+            <text id="prof-xaxis" x="514" y="189" text-anchor="end" fill="#a1a1aa" font-size="10.5" class="svg-tick">distancia r (m) →</text>
+
+            <path id="prof-curve" d="" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round" />
+            <line id="prof-guide-B" x1="260" y1="96" x2="260" y2="60" stroke="rgba(52,211,153,0.4)" stroke-width="1.2" stroke-dasharray="3 3" />
+            <circle id="prof-dot-A" cx="260" cy="60" r="4.6" fill="#050609" stroke="#e4e4e7" stroke-width="2" />
+            <circle id="prof-dot-B" cx="260" cy="60" r="5.4" fill="#34d399" stroke="#050609" stroke-width="1.8" />
+            <text id="prof-lbl-B" x="272" y="54" font-size="11.8" fill="#6ee7b7" class="svg-num">V(B) = +18,0 kV</text>
+          </svg>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script src="./vendor/katex/katex.min.js"></script>
+  <script src="lab-core.js?v=8"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      const K_E = 9.0; // kV·m / µC
+      const W = 700;
+      const H = 404;
+      const CX = 350;
+      const CY = 202;
+      const PPM = 66; // px por metro
+
+      const state = {
+        mode: "radial",
+        Q: 4.0,
+        q0: 1.0,
+        bx: 2.0,
+        by: 0.0,
+        ax: 2.0,
+        ay: 0.0,
+        vx: 0,
+        vy: 0,
+        playing: false,
+        dragging: false,
+        trail: [],
+        time: 0,
+        lastVZone: null
+      };
+
+      const svgField = document.getElementById("svg-field");
+      const layerEquipot = document.getElementById("layer-equipot");
+      const layerField = document.getElementById("layer-field");
+      const layerFlow = document.getElementById("layer-flow");
+      const layerSources = document.getElementById("layer-sources");
+      const layerFlashes = document.getElementById("layer-flashes");
+
+      const elTrail = document.getElementById("probe-trail");
+      const elPtA = document.getElementById("pt-A");
+      const elPtARing = document.getElementById("pt-A-ring");
+      const elLblA = document.getElementById("lbl-A");
+      const elVecE = document.getElementById("vec-E");
+      const elLblE = document.getElementById("lbl-E");
+      const elVecF = document.getElementById("vec-F");
+      const elLblF = document.getElementById("lbl-F");
+      const elProbeHalo = document.getElementById("probe-halo");
+      const elProbeBody = document.getElementById("probe-body");
+      const elProbeSign = document.getElementById("probe-sign");
+      const elProbeLbl = document.getElementById("probe-lbl");
+
+      const slQ = document.getElementById("sl-Q");
+      const slq0 = document.getElementById("sl-q0");
+      const slR = document.getElementById("sl-r");
+      const slAng = document.getElementById("sl-ang");
+      const boxAng = document.getElementById("box-ang");
+      const lblSlQ = document.getElementById("lbl-sl-Q");
+      const lblSlR = document.getElementById("lbl-sl-r");
+
+      const valQ = document.getElementById("val-Q");
+      const valq0 = document.getElementById("val-q0");
+      const valR = document.getElementById("val-r");
+      const valAng = document.getElementById("val-ang");
+
+      const btnPlay = document.getElementById("btn-play");
+      const btnSetA = document.getElementById("btn-set-A");
+
+      const elRegimeTxt = document.getElementById("regime-txt");
+      const elStepNote = document.getElementById("step-note");
+      const elStageTitle = document.getElementById("stage-title");
+      const elCaption = document.getElementById("caption");
+      const elStatusBox = document.getElementById("status-box");
+
+      const mE = document.getElementById("m-E");
+      const barE = document.getElementById("bar-E");
+      const mF = document.getElementById("m-F");
+      const barF = document.getElementById("bar-F");
+      const mV = document.getElementById("m-V");
+      const barV = document.getElementById("bar-V");
+      const mW = document.getElementById("m-W");
+      const barW = document.getElementById("bar-W");
+
+      const elProfTitle = document.getElementById("prof-title");
+      const elProfXAxis = document.getElementById("prof-xaxis");
+      const elProfZero = document.getElementById("prof-zero");
+      const elProfVmax = document.getElementById("prof-vmax-lbl");
+      const elProfVmin = document.getElementById("prof-vmin-lbl");
+      const elProfCurve = document.getElementById("prof-curve");
+      const elProfGuideB = document.getElementById("prof-guide-B");
+      const elProfDotA = document.getElementById("prof-dot-A");
+      const elProfDotB = document.getElementById("prof-dot-B");
+      const elProfLblB = document.getElementById("prof-lbl-B");
+
+      const radialField = LabKit.createRadialField(layerField, { nRays: 12, pulsesPerRay: 4, spacingPx: 96, speedPx: 54 });
+      const flashes = [];
+
+      // Pool reutilizable de pulsos de campo para Dipolo y Campo Uniforme (zero-reflow 60 FPS)
+      const FLOW_COUNT = 28;
+      const flowPulses = [];
+      for (let i = 0; i < FLOW_COUNT; i++) {
+        const c = LabKit.svgEl("circle", { cx: -20, cy: -20, r: 2.3, fill: "#fbbf24", opacity: 0 }, layerFlow);
+        flowPulses.push(c);
+      }
+
+      let lastStatusTex = "";
+      let lastCaptionKey = "";
+
+      function w2sx(x) { return CX + x * PPM; }
+      function w2sy(y) { return CY - y * PPM; }
+      function s2wx(sx) { return (sx - CX) / PPM; }
+      function s2wy(sy) { return (CY - sy) / PPM; }
+
+      function clientToSvg(ev) {
+        const ctm = svgField.getScreenCTM();
+        if (ctm && typeof svgField.createSVGPoint === "function") {
+          const pt = svgField.createSVGPoint();
+          pt.x = ev.clientX;
+          pt.y = ev.clientY;
+          const m = pt.matrixTransform(ctm.inverse());
+          return { x: m.x, y: m.y };
+        }
+        const rect = svgField.getBoundingClientRect();
+        return {
+          x: ((ev.clientX - rect.left) / Math.max(1, rect.width)) * W,
+          y: ((ev.clientY - rect.top) / Math.max(1, rect.height)) * H
+        };
+      }
+
+      function evalField(x, y) {
+        if (state.mode === "radial") {
+          const r2 = Math.max(0.16, x * x + y * y);
+          const r = Math.sqrt(r2);
+          const E = (K_E * state.Q) / r2;
+          return { ex: (E * x) / r, ey: (E * y) / r, V: (K_E * state.Q) / r };
+        }
+        if (state.mode === "dipole") {
+          const d = 1.5;
+          const dx1 = x + d, dy1 = y;
+          const dx2 = x - d, dy2 = y;
+          const r12 = Math.max(0.18, dx1 * dx1 + dy1 * dy1);
+          const r22 = Math.max(0.18, dx2 * dx2 + dy2 * dy2);
+          const r1 = Math.sqrt(r12), r2 = Math.sqrt(r22);
+          const E1 = (K_E * state.Q) / r12;
+          const E2 = (-K_E * state.Q) / r22;
+          return {
+            ex: (E1 * dx1) / r1 + (E2 * dx2) / r2,
+            ey: (E1 * dy1) / r1 + (E2 * dy2) / r2,
+            V: (K_E * state.Q) / r1 - (K_E * state.Q) / r2
+          };
+        }
+        const E0 = 3.0 * state.Q;
+        return { ex: E0, ey: 0, V: -E0 * x };
+      }
+
+      function hideFlowPulses() {
+        for (let i = 0; i < flowPulses.length; i++) {
+          flowPulses[i].setAttribute("opacity", "0");
+        }
+      }
+
+      function rebuildStaticScene() {
+        layerEquipot.innerHTML = "";
+        layerSources.innerHTML = "";
+        Array.from(layerField.children).forEach((ch) => {
+          if (ch !== radialField.root) ch.remove();
+        });
+
+        if (state.mode === "radial") {
+          hideFlowPulses();
+          const eqCol = Math.abs(state.Q) < 0.05 ? "#71717a" : state.Q > 0 ? "#f59e0b" : "#38bdf8";
+          [0.95, 1.65, 2.45, 3.35].forEach((r) => {
+            const rad = r * PPM;
+            if (rad > 315) return;
+            LabKit.svgEl("circle", {
+              cx: CX, cy: CY, r: rad.toFixed(1),
+              fill: "none", stroke: eqCol, "stroke-opacity": "0.24",
+              "stroke-width": "1.15", "stroke-dasharray": "4 4"
+            }, layerEquipot);
+            if (Math.abs(state.Q) >= 0.05) {
+              const vVal = (K_E * state.Q) / r;
+              LabKit.svgEl("text", {
+                x: CX, y: (CY - rad - 4).toFixed(1),
+                "font-size": "9.8", fill: "#94a3b8", "text-anchor": "middle", class: "svg-tick"
+              }, layerEquipot).textContent = `${LabKit.fmtSigned(vVal, 0)} kV`;
+            }
+          });
+
+          // Carga fuente central con aura
+          if (Math.abs(state.Q) >= 0.05) {
+            LabKit.svgEl("circle", {
+              cx: CX, cy: CY, r: 28,
+              fill: state.Q > 0 ? "#f59e0b" : "#38bdf8", "fill-opacity": "0.14"
+            }, layerSources);
+          }
+          LabKit.svgEl("circle", {
+            cx: CX, cy: CY, r: 17,
+            fill: Math.abs(state.Q) < 0.05 ? "url(#q-zero-g)" : state.Q > 0 ? "url(#q-pos-g)" : "url(#q-neg-g)",
+            stroke: "#ffffff", "stroke-width": "1.7"
+          }, layerSources);
+          LabKit.svgEl("text", {
+            x: CX, y: CY + 5.2, "font-size": "15", fill: "#050508",
+            "text-anchor": "middle", class: "svg-sign"
+          }, layerSources).textContent = Math.abs(state.Q) < 0.05 ? "0" : state.Q > 0 ? "+" : "−";
+          LabKit.svgEl("text", {
+            x: CX, y: CY + 33, "font-size": "11.5", fill: "#e4e4e7",
+            "text-anchor": "middle", class: "svg-lbl"
+          }, layerSources).textContent = `Q = ${LabKit.fmtSigned(state.Q, 1)} µC`;
+        } else if (state.mode === "dipole") {
+          radialField.hide();
+          const d = 1.5;
+          const x1 = w2sx(-d), x2 = w2sx(d);
+
+          // Plano equipotencial V = 0
+          LabKit.svgEl("line", {
+            x1: CX, y1: 22, x2: CX, y2: H - 22,
+            stroke: "#94a3b8", "stroke-width": "1.25", "stroke-dasharray": "5 4", opacity: "0.55"
+          }, layerEquipot);
+          LabKit.svgEl("text", {
+            x: CX + 8, y: 36, "font-size": "11", fill: "#cbd5e1", class: "svg-lbl"
+          }, layerEquipot).textContent = "V = 0";
+
+          // Equipotenciales alrededor de +Q y -Q
+          const leftCol = state.Q >= 0 ? "#f59e0b" : "#38bdf8";
+          const rightCol = state.Q >= 0 ? "#38bdf8" : "#f59e0b";
+          [0.55, 0.95, 1.38].forEach((rr) => {
+            const rad = rr * PPM;
+            LabKit.svgEl("circle", { cx: (x1 - rr * 0.14 * PPM).toFixed(1), cy: CY, r: rad.toFixed(1), fill: "none", stroke: leftCol, "stroke-opacity": "0.24", "stroke-width": "1.1", "stroke-dasharray": "4 4" }, layerEquipot);
+            LabKit.svgEl("circle", { cx: (x2 + rr * 0.14 * PPM).toFixed(1), cy: CY, r: rad.toFixed(1), fill: "none", stroke: rightCol, "stroke-opacity": "0.24", "stroke-width": "1.1", "stroke-dasharray": "4 4" }, layerEquipot);
+          });
+
+          // Líneas de campo del dipolo
+          if (Math.abs(state.Q) >= 0.05) {
+            const lineCol = state.Q > 0 ? "#f59e0b" : "#38bdf8";
+            [-135, -82, -38, 0, 38, 82, 135].forEach((bend) => {
+              const dStr = `M ${x1.toFixed(1)} ${CY} Q ${CX} ${(CY + bend * 1.48).toFixed(1)} ${x2.toFixed(1)} ${CY}`;
+              LabKit.svgEl("path", { d: dStr, fill: "none", stroke: lineCol, "stroke-width": "1.25", opacity: "0.34" }, layerField);
+            });
+          }
+
+          const drawDipoleCharge = (sx, qVal, tag) => {
+            if (Math.abs(qVal) >= 0.05) {
+              LabKit.svgEl("circle", {
+                cx: sx.toFixed(1), cy: CY, r: 25,
+                fill: qVal > 0 ? "#f59e0b" : "#38bdf8", "fill-opacity": "0.14"
+              }, layerSources);
+            }
+            LabKit.svgEl("circle", {
+              cx: sx.toFixed(1), cy: CY, r: 15,
+              fill: Math.abs(qVal) < 0.05 ? "url(#q-zero-g)" : qVal > 0 ? "url(#q-pos-g)" : "url(#q-neg-g)",
+              stroke: "#ffffff", "stroke-width": "1.65"
+            }, layerSources);
+            LabKit.svgEl("text", {
+              x: sx.toFixed(1), y: CY + 4.8, "font-size": "14", fill: "#050508",
+              "text-anchor": "middle", class: "svg-sign"
+            }, layerSources).textContent = Math.abs(qVal) < 0.05 ? "0" : qVal > 0 ? "+" : "−";
+            LabKit.svgEl("text", {
+              x: sx.toFixed(1), y: CY + 31, "font-size": "11.5", fill: "#e4e4e7",
+              "text-anchor": "middle", class: "svg-lbl"
+            }, layerSources).textContent = tag;
+          };
+          drawDipoleCharge(x1, state.Q, state.Q >= 0 ? "+Q" : "−|Q|");
+          drawDipoleCharge(x2, -state.Q, state.Q >= 0 ? "−Q" : "+|Q|");
+        } else {
+          radialField.hide();
+          const leftX = 78, rightX = W - 78;
+          const zeroQ = Math.abs(state.Q) < 0.05;
+          const posLeft = state.Q >= 0;
+
+          // Auras y placas metálicas 3D
+          if (!zeroQ) {
+            LabKit.svgEl("rect", { x: leftX - 18, y: 36, width: 24, height: H - 72, rx: 8, fill: posLeft ? "#f59e0b" : "#38bdf8", "fill-opacity": "0.13" }, layerSources);
+            LabKit.svgEl("rect", { x: rightX - 6, y: 36, width: 24, height: H - 72, rx: 8, fill: posLeft ? "#38bdf8" : "#f59e0b", "fill-opacity": "0.13" }, layerSources);
+          }
+          LabKit.svgEl("rect", {
+            x: leftX - 14, y: 40, width: 14, height: H - 80, rx: 4,
+            fill: zeroQ ? "#3f3f46" : posLeft ? "url(#plate-pos-v)" : "url(#plate-neg-v)",
+            stroke: "rgba(255,255,255,0.28)", "stroke-width": "1"
+          }, layerSources);
+          LabKit.svgEl("rect", {
+            x: rightX, y: 40, width: 14, height: H - 80, rx: 4,
+            fill: zeroQ ? "#3f3f46" : posLeft ? "url(#plate-neg-v)" : "url(#plate-pos-v)",
+            stroke: "rgba(255,255,255,0.28)", "stroke-width": "1"
+          }, layerSources);
+
+          // Signos + / - sobre las placas paralelas
+          if (!zeroQ) {
+            for (let i = 0; i < 6; i++) {
+              const y = 72 + i * 52;
+              LabKit.svgEl("text", { x: leftX - 7, y: y + 4.5, "font-size": "12", fill: "#050508", "text-anchor": "middle", class: "svg-sign" }, layerSources).textContent = posLeft ? "+" : "−";
+              LabKit.svgEl("text", { x: rightX + 7, y: y + 4.5, "font-size": "12", fill: "#050508", "text-anchor": "middle", class: "svg-sign" }, layerSources).textContent = posLeft ? "−" : "+";
+            }
+          }
+          LabKit.svgEl("text", { x: leftX - 7, y: 31, "font-size": "11", fill: zeroQ ? "#a1a1aa" : posLeft ? "#fbbf24" : "#7dd3fc", "text-anchor": "middle", class: "svg-lbl" }, layerSources).textContent = zeroQ ? "0 V" : posLeft ? "Placa +" : "Placa −";
+          LabKit.svgEl("text", { x: rightX + 7, y: 31, "font-size": "11", fill: zeroQ ? "#a1a1aa" : posLeft ? "#7dd3fc" : "#fbbf24", "text-anchor": "middle", class: "svg-lbl" }, layerSources).textContent = zeroQ ? "0 V" : posLeft ? "Placa −" : "Placa +";
+
+          // Equipotenciales verticales con etiquetas de voltaje
+          for (let i = 1; i <= 5; i++) {
+            const x = leftX + ((rightX - leftX) * i) / 6;
+            const wx = s2wx(x);
+            const vLine = -3.0 * state.Q * wx;
+            LabKit.svgEl("line", {
+              x1: x.toFixed(1), y1: 42, x2: x.toFixed(1), y2: H - 42,
+              stroke: "#94a3b8", "stroke-width": "1.1", "stroke-dasharray": "4 4", opacity: "0.32"
+            }, layerEquipot);
+            if (!zeroQ) {
+              LabKit.svgEl("text", {
+                x: x.toFixed(1), y: H - 25, "font-size": "9.8", fill: "#94a3b8", "text-anchor": "middle", class: "svg-tick"
+              }, layerEquipot).textContent = `${LabKit.fmtSigned(vLine, 0)} kV`;
+            }
+          }
+
+          // Líneas horizontales de campo uniforme
+          if (!zeroQ) {
+            for (let row = 0; row < 6; row++) {
+              const y = 72 + row * 52;
+              LabKit.svgEl("line", {
+                x1: leftX + 10, y1: y, x2: rightX - 10, y2: y,
+                stroke: "#f59e0b", "stroke-width": "1.2", opacity: "0.28"
+              }, layerField);
+            }
+          }
+        }
+      }
+
+      function updateFlowPulses() {
+        if (state.mode === "radial" || Math.abs(state.Q) < 0.05) {
+          hideFlowPulses();
+          return;
+        }
+        const dir = state.Q > 0 ? 1 : -1;
+        const speed = 0.24 + Math.abs(state.Q) * 0.055;
+
+        if (state.mode === "dipole") {
+          const d = 1.5;
+          const x1 = w2sx(-d), x2 = w2sx(d);
+          const bends = [-135, -82, -38, 0, 38, 82, 135];
+          const perCurve = 4; // 7 * 4 = 28 = FLOW_COUNT
+          for (let b = 0; b < bends.length; b++) {
+            const cyCtrl = CY + bends[b] * 1.48;
+            for (let k = 0; k < perCurve; k++) {
+              const idx = b * perCurve + k;
+              const rawT = (state.time * speed + k / perCurve + b * 0.13) % 1;
+              const t = dir > 0 ? rawT : 1 - rawT;
+              const u = 1 - t;
+              const px = u * u * x1 + 2 * u * t * CX + t * t * x2;
+              const py = u * u * CY + 2 * u * t * cyCtrl + t * t * CY;
+              const fade = Math.sin(t * Math.PI);
+              LabKit.setAttrs(flowPulses[idx], {
+                cx: px.toFixed(1),
+                cy: py.toFixed(1),
+                r: "2.3",
+                fill: state.Q > 0 ? "#fbbf24" : "#7dd3fc",
+                opacity: (fade * 0.78).toFixed(2)
+              });
+            }
+          }
+        } else {
+          // Campo uniforme: 6 filas x 4 pulsos = 24
+          const leftX = 88, rightX = W - 88;
+          for (let i = 0; i < flowPulses.length; i++) {
+            if (i >= 24) {
+              flowPulses[i].setAttribute("opacity", "0");
+              continue;
+            }
+            const row = Math.floor(i / 4);
+            const k = i % 4;
+            const y = 72 + row * 52;
+            const rawT = (state.time * speed + k * 0.25 + row * 0.09) % 1;
+            const t = dir > 0 ? rawT : 1 - rawT;
+            const px = leftX + t * (rightX - leftX);
+            const fade = Math.sin(t * Math.PI);
+            LabKit.setAttrs(flowPulses[i], {
+              cx: px.toFixed(1),
+              cy: y.toFixed(1),
+              r: "2.3",
+              fill: "#fbbf24",
+              opacity: (fade * 0.8).toFixed(2)
+            });
+          }
+        }
+      }
+
+      function spawnFlash(sx, sy) {
+        if (flashes.length > 6) return;
+        const c = LabKit.svgEl("circle", {
+          cx: sx.toFixed(1), cy: sy.toFixed(1), r: "9",
+          fill: "none", stroke: "#7dd3fc", "stroke-width": "1.8"
+        }, layerFlashes);
+        flashes.push({ life: 0.36, max: 0.36, el: c });
+      }
+
+      function updateProfile(fA, fB) {
+        const pts = [];
+        const xMin = state.mode === "radial" ? 0.5 : -3.8;
+        const xMax = state.mode === "radial" ? 4.4 : 3.8;
+        const vMax = Math.max(15, Math.abs(state.Q) * 14);
+        const zeroY = 96;
+        const x0 = 54, x1 = 516;
+        const spanX = x1 - x0;
+        const spanY = 66;
+
+        elProfZero.setAttribute("y1", zeroY);
+        elProfZero.setAttribute("y2", zeroY);
+        elProfVmax.textContent = `+${LabKit.fmt(vMax * 0.72, 0)} kV`;
+        elProfVmin.textContent = `−${LabKit.fmt(vMax * 0.72, 0)} kV`;
+
+        for (let i = 0; i <= 88; i++) {
+          const u = xMin + (i / 88) * (xMax - xMin);
+          const f = state.mode === "radial" ? evalField(u, 0) : evalField(u, 0.35);
+          const vClamped = LabKit.clamp(f.V, -vMax, vMax);
+          const px = x0 + (i / 88) * spanX;
+          const py = zeroY - (vClamped / vMax) * spanY;
+          pts.push(`${i === 0 ? "M" : "L"}${px.toFixed(1)} ${py.toFixed(1)}`);
+        }
+        elProfCurve.setAttribute("d", pts.join(" "));
+        elProfCurve.setAttribute("stroke", state.Q >= 0 ? "#f59e0b" : "#38bdf8");
+
+        const coordA = state.mode === "radial" ? Math.hypot(state.ax, state.ay) : state.ax;
+        const coordB = state.mode === "radial" ? Math.hypot(state.bx, state.by) : state.bx;
+        const mapX = (val) => x0 + LabKit.clamp((val - xMin) / (xMax - xMin), 0, 1) * spanX;
+        const mapY = (v) => zeroY - (LabKit.clamp(v, -vMax, vMax) / vMax) * spanY;
+
+        LabKit.setAttrs(elProfDotA, { cx: mapX(coordA).toFixed(1), cy: mapY(fA.V).toFixed(1) });
+        const bpx = mapX(coordB);
+        const bpy = mapY(fB.V);
+        LabKit.setAttrs(elProfGuideB, { x1: bpx.toFixed(1), y1: zeroY, x2: bpx.toFixed(1), y2: bpy.toFixed(1) });
+        LabKit.setAttrs(elProfDotB, { cx: bpx.toFixed(1), cy: bpy.toFixed(1) });
+
+        const flipLbl = bpx > 390;
+        elProfLblB.setAttribute("text-anchor", flipLbl ? "end" : "start");
+        LabKit.setAttrs(elProfLblB, {
+          x: (flipLbl ? bpx - 10 : bpx + 10).toFixed(1),
+          y: LabKit.clamp(bpy - 8, 28, 162).toFixed(1)
+        });
+        elProfLblB.textContent = `V(B) = ${LabKit.fmtSigned(fB.V, 1)} kV`;
+      }
+
+      function syncSlidersFromProbe() {
+        if (state.mode === "uniform") {
+          slR.value = LabKit.clamp(state.bx, -3.5, 3.5).toFixed(2);
+          LabKit.syncRange(slR);
+        } else {
+          const r = LabKit.clamp(Math.hypot(state.bx, state.by), 0.7, 4.2);
+          const ang = Math.round((Math.atan2(state.by, state.bx) * 180) / Math.PI);
+          slR.value = r.toFixed(2);
+          slAng.value = String(ang);
+          LabKit.syncRange(slR);
+          LabKit.syncRange(slAng);
+        }
+      }
+
+      function renderUI() {
+        const fA = evalField(state.ax, state.ay);
+        const fB = evalField(state.bx, state.by);
+        const eMag = Math.hypot(fB.ex, fB.ey);
+        const fx = state.q0 * fB.ex;
+        const fy = state.q0 * fB.ey;
+        const fMag = Math.hypot(fx, fy);
+        const UA = state.q0 * fA.V;
+        const UB = state.q0 * fB.V;
+        const Wab = state.q0 * (fA.V - fB.V);
+
+        const bsx = w2sx(state.bx);
+        const bsy = w2sy(state.by);
+        const asx = w2sx(state.ax);
+        const asy = w2sy(state.ay);
+
+        LabKit.setAttrs(elPtA, { cx: asx.toFixed(1), cy: asy.toFixed(1) });
+        LabKit.setAttrs(elPtARing, { cx: asx.toFixed(1), cy: asy.toFixed(1) });
+        LabKit.setAttrs(elLblA, { x: asx.toFixed(1), y: (asy - 13).toFixed(1) });
+
+        LabKit.setAttrs(elProbeHalo, {
+          cx: bsx.toFixed(1), cy: bsy.toFixed(1),
+          fill: Math.abs(state.q0) < 0.05 ? "#71717a" : state.q0 > 0 ? "#34d399" : "#38bdf8"
+        });
+        LabKit.setAttrs(elProbeBody, {
+          cx: bsx.toFixed(1), cy: bsy.toFixed(1),
+          fill: Math.abs(state.q0) < 0.05 ? "url(#q-zero-g)" : state.q0 > 0 ? "url(#q-pos-g)" : "url(#q-neg-g)"
+        });
+        LabKit.setAttrs(elProbeSign, { x: bsx.toFixed(1), y: (bsy + 4.8).toFixed(1) });
+        elProbeSign.textContent = Math.abs(state.q0) < 0.05 ? "0" : state.q0 > 0 ? "+" : "−";
+        LabKit.setAttrs(elProbeLbl, { x: bsx.toFixed(1), y: (bsy + 26).toFixed(1) });
+
+        // Vectores E y F_E
+        const drawVec = (line, lbl, vx, vy, maxLen, offsetY) => {
+          const m = Math.hypot(vx, vy);
+          if (m < 0.08) {
+            line.setAttribute("visibility", "hidden");
+            lbl.setAttribute("visibility", "hidden");
+            return;
+          }
+          line.setAttribute("visibility", "visible");
+          lbl.setAttribute("visibility", "visible");
+          const len = LabKit.clamp(26 + Math.log1p(m) * 19, 26, maxLen);
+          const ux = vx / m;
+          const uy = -vy / m;
+          const x2 = bsx + ux * len;
+          const y2 = bsy + uy * len;
+          LabKit.setAttrs(line, { x1: bsx.toFixed(1), y1: bsy.toFixed(1), x2: x2.toFixed(1), y2: y2.toFixed(1) });
+          LabKit.setAttrs(lbl, { x: (x2 + ux * 11).toFixed(1), y: (y2 + uy * 11 + offsetY).toFixed(1) });
+        };
+
+        drawVec(elVecE, elLblE, fB.ex, fB.ey, 88, -5);
+        drawVec(elVecF, elLblF, fx, fy, 94, 14);
+
+        const vZone = Math.round(fB.V / 6);
+        if (state.lastVZone !== null && vZone !== state.lastVZone && (state.dragging || state.playing)) {
+          spawnFlash(bsx, bsy);
+        }
+        state.lastVZone = vZone;
+
+        elTrail.setAttribute("points", state.trail.map((p) => `${w2sx(p.x).toFixed(1)},${w2sy(p.y).toFixed(1)}`).join(" "));
+
+        // Lecturas de sliders
+        valQ.textContent = state.mode === "uniform"
+          ? `${LabKit.fmtSigned(3.0 * state.Q, 1)} kV/m`
+          : `${LabKit.fmtSigned(state.Q, 1)} µC`;
+        valq0.textContent = `${LabKit.fmtSigned(state.q0, 1)} µC`;
+        valR.textContent = state.mode === "uniform"
+          ? `x = ${LabKit.fmtSigned(state.bx, 2)} m`
+          : `${LabKit.fmt(Math.hypot(state.bx, state.by), 2)} m`;
+        valAng.textContent = `${Math.round((Math.atan2(state.by, state.bx) * 180) / Math.PI)}°`;
+
+        // Cabecera en vivo (.cockpit-meta)
+        const modeTag = state.mode === "radial"
+          ? (Math.abs(state.Q) < 0.05 ? "Sin fuente (Q = 0)" : state.Q > 0 ? "Campo radial saliente" : "Campo radial entrante")
+          : state.mode === "dipole"
+            ? "Dipolo eléctrico +Q / −Q"
+            : "Placas paralelas · E uniforme";
+        elRegimeTxt.textContent = modeTag;
+        elStepNote.textContent = `|E| = ${LabKit.fmt(eMag, 1)} kV/m · V(B) = ${LabKit.fmtSigned(fB.V, 1)} kV · W = ${LabKit.fmtSigned(Wab, 1)} mJ`;
+
+        // Panel derecho: 4 barras animadas
+        mE.textContent = `${LabKit.fmt(eMag, 1)} kV/m`;
+        barE.style.width = `${LabKit.clamp((eMag / 45) * 100, 3, 100).toFixed(1)}%`;
+
+        mF.textContent = `${LabKit.fmt(fMag, 1)} mN`;
+        barF.style.width = `${LabKit.clamp((fMag / 90) * 100, 3, 100).toFixed(1)}%`;
+
+        const vColor = fB.V > 0.05 ? "#f59e0b" : fB.V < -0.05 ? "#38bdf8" : "#a1a1aa";
+        mV.textContent = `${LabKit.fmtSigned(fB.V, 1)} kV`;
+        mV.style.color = vColor;
+        barV.style.background = vColor;
+        barV.style.width = `${LabKit.clamp((Math.abs(fB.V) / 60) * 100, 3, 100).toFixed(1)}%`;
+
+        const wColor = Wab > 0.05 ? "#34d399" : Wab < -0.05 ? "#f59e0b" : "#a78bfa";
+        mW.textContent = `${LabKit.fmtSigned(Wab, 1)} mJ`;
+        mW.style.color = wColor;
+        barW.style.background = wColor;
+        barW.style.width = `${LabKit.clamp((Math.abs(Wab) / 80) * 100, 3, 100).toFixed(1)}%`;
+
+        // Status banner KaTeX
+        const fmtSignedTex = (v, d) => (v >= 0 ? "+" : "-") + LabKit.fmtTex(Math.abs(v), d);
+        const wRegime = Math.abs(Wab) < 0.08 ? "\\text{equipotencial}" : Wab > 0 ? "\\text{espontáneo}" : "\\text{agente externo}";
+        const stTex = `U_A = ${fmtSignedTex(UA, 1)}\\text{ mJ} \\;\\cdot\\; U_B = ${fmtSignedTex(UB, 1)}\\text{ mJ} \\;\\cdot\\; ${wRegime}`;
+        if (stTex !== lastStatusTex) {
+          lastStatusTex = stTex;
+          LabKit.renderTex(elStatusBox, stTex, `U_A = ${LabKit.fmtSigned(UA, 1)} mJ · U_B = ${LabKit.fmtSigned(UB, 1)} mJ`);
+        }
+
+        // Pie didáctico reactivo
+        const capKey = `${state.mode}|${Math.sign(state.q0)}|${Math.abs(Wab) < 0.1 ? 0 : Wab > 0 ? 1 : -1}`;
+        if (capKey !== lastCaptionKey) {
+          lastCaptionKey = capKey;
+          if (state.mode === "uniform") {
+            elCaption.innerHTML = `<strong>Campo uniforme:</strong> entre placas paralelas <span class="tex" data-tex="\\Delta V = -E\\,\\Delta x">ΔV = −E Δx</span>; mover <span class="tex" data-tex="q_0">q₀</span> verticalmente a lo largo de una equipotencial no realiza trabajo (<span class="tex" data-tex="W = 0">W = 0</span>).`;
+          } else if (state.mode === "dipole") {
+            elCaption.innerHTML = `<strong>Dipolo eléctrico:</strong> en el plano bisectriz el potencial es <span class="tex" data-tex="V = 0">V = 0</span>, aunque el campo <span class="tex" data-tex="\\vec{E} \\neq \\vec{0}">E ≠ 0</span> apunta de la carga positiva hacia la negativa.`;
+          } else {
+            const dirNote = state.q0 < 0
+              ? `como <span class="tex" data-tex="q_0 < 0">q₀ &lt; 0</span>, la fuerza <span class="tex" data-tex="\\vec{F}_E = q_0\\vec{E}">F_E = q₀E</span> es opuesta al campo y apunta hacia mayor potencial.`
+              : `el campo <span class="tex" data-tex="\\vec{E}">E</span> es perpendicular a las equipotenciales y el trabajo <span class="tex" data-tex="W_{A\\to B} = q_0(V_A - V_B)">W = q₀(V_A − V_B)</span> solo depende de los extremos.`;
+            elCaption.innerHTML = `<strong>Carga puntual:</strong> ${dirNote}`;
+          }
+          LabKit.renderStaticTex(elCaption);
+        }
+
+        updateProfile(fA, fB);
+      }
+
+      function step(dt) {
+        state.time += dt;
+        if (state.mode === "radial") {
+          radialField.update(CX, CY, W, H, state.Q, state.time, { rayOpacity: 0.25 });
+        } else {
+          updateFlowPulses();
+        }
+
+        if (state.playing && !state.dragging) {
+          const f = evalField(state.bx, state.by);
+          const ax = state.q0 * f.ex * 0.14;
+          const ay = state.q0 * f.ey * 0.14;
+          state.vx = LabKit.clamp(state.vx + ax * dt, -5.5, 5.5);
+          state.vy = LabKit.clamp(state.vy + ay * dt, -5.5, 5.5);
+          state.bx += state.vx * dt;
+          state.by += state.vy * dt;
+
+          const xLim = (W * 0.42) / PPM;
+          const yLim = (H * 0.41) / PPM;
+          const hitSource = (state.mode === "radial" && Math.hypot(state.bx, state.by) < 0.48) ||
+            (state.mode === "dipole" && (Math.hypot(state.bx + 1.5, state.by) < 0.45 || Math.hypot(state.bx - 1.5, state.by) < 0.45));
+          if (Math.abs(state.bx) > xLim || Math.abs(state.by) > yLim || hitSource) {
+            state.playing = false;
+            btnPlay.classList.remove("active");
+            btnPlay.setAttribute("aria-pressed", "false");
+            btnPlay.innerHTML = `Soltar <span class="tex" data-tex="q_0">q₀</span>`;
+            LabKit.renderStaticTex(btnPlay);
+          } else {
+            state.trail.push({ x: state.bx, y: state.by });
+            if (state.trail.length > 95) state.trail.shift();
+            syncSlidersFromProbe();
+          }
+          renderUI();
+        }
+
+        for (let i = flashes.length - 1; i >= 0; i--) {
+          const fl = flashes[i];
+          fl.life -= dt;
+          if (fl.life <= 0) {
+            fl.el.remove();
+            flashes.splice(i, 1);
+          } else {
+            const t = 1 - fl.life / fl.max;
+            fl.el.setAttribute("r", (10 + t * 24).toFixed(1));
+            fl.el.setAttribute("opacity", (1 - t).toFixed(2));
+          }
+        }
+      }
+
+      // Arrastre 1:1 exacto con getScreenCTM().inverse()
+      let activePtr = null;
+      function moveProbeFromEvent(ev) {
+        const pt = clientToSvg(ev);
+        const padX = state.mode === "uniform" ? 96 : 40;
+        const sx = LabKit.clamp(pt.x, padX, W - padX);
+        const sy = LabKit.clamp(pt.y, 38, H - 38);
+        let wx = s2wx(sx);
+        let wy = s2wy(sy);
+        if (state.mode === "radial") {
+          const r = Math.hypot(wx, wy);
+          if (r < 0.55) {
+            const ang = Math.atan2(wy, wx);
+            wx = 0.55 * Math.cos(ang);
+            wy = 0.55 * Math.sin(ang);
+          }
+        }
+        state.bx = wx;
+        state.by = wy;
+        state.vx = 0;
+        state.vy = 0;
+        state.trail.push({ x: wx, y: wy });
+        if (state.trail.length > 95) state.trail.shift();
+        syncSlidersFromProbe();
+        renderUI();
+      }
+
+      svgField.addEventListener("pointerdown", (ev) => {
+        if (activePtr !== null) return;
+        activePtr = ev.pointerId;
+        state.dragging = true;
+        state.playing = false;
+        btnPlay.classList.remove("active");
+        btnPlay.setAttribute("aria-pressed", "false");
+        btnPlay.innerHTML = `Soltar <span class="tex" data-tex="q_0">q₀</span>`;
+        LabKit.renderStaticTex(btnPlay);
+        svgField.classList.add("dragging");
+        try { svgField.setPointerCapture(activePtr); } catch (_) {}
+        moveProbeFromEvent(ev);
+      });
+
+      svgField.addEventListener("pointermove", (ev) => {
+        if (activePtr !== ev.pointerId) return;
+        moveProbeFromEvent(ev);
+      });
+
+      const endDrag = (ev) => {
+        if (activePtr !== ev.pointerId) return;
+        try { svgField.releasePointerCapture(activePtr); } catch (_) {}
+        activePtr = null;
+        state.dragging = false;
+        svgField.classList.remove("dragging");
+      };
+      svgField.addEventListener("pointerup", endDrag);
+      svgField.addEventListener("pointercancel", endDrag);
+
+      function applyMode(m) {
+        state.mode = m;
+        state.playing = false;
+        state.vx = 0;
+        state.vy = 0;
+        lastCaptionKey = "";
+        btnPlay.classList.remove("active");
+        btnPlay.setAttribute("aria-pressed", "false");
+        btnPlay.innerHTML = `Soltar <span class="tex" data-tex="q_0">q₀</span>`;
+        LabKit.renderStaticTex(btnPlay);
+
+        if (m === "uniform") {
+          boxAng.style.display = "none";
+          slR.min = "-3.5";
+          slR.max = "3.5";
+          state.bx = -1.2;
+          state.by = 0;
+          state.ax = -1.2;
+          state.ay = 0;
+          lblSlR.innerHTML = `Posición (<span class="tex" data-tex="x">x</span>)`;
+          lblSlQ.innerHTML = `Intensidad (<span class="tex" data-tex="E">E</span>)`;
+          elStageTitle.innerHTML = `Campo uniforme entre placas · arrastra <span class="tex" data-tex="q_0">q₀</span>`;
+          elProfTitle.innerHTML = `Perfil lineal de potencial <span class="tex" data-tex="V(x) = -Ex">V(x) = −Ex</span>`;
+          elProfXAxis.textContent = "posición x (m) →";
+        } else {
+          boxAng.style.display = "";
+          slR.min = "0.7";
+          slR.max = "4.2";
+          state.bx = m === "dipole" ? 0.0 : 2.0;
+          state.by = m === "dipole" ? 1.45 : 0.0;
+          state.ax = state.bx;
+          state.ay = state.by;
+          lblSlR.innerHTML = `Distancia (<span class="tex" data-tex="r">r</span>)`;
+          lblSlQ.innerHTML = `Fuente (<span class="tex" data-tex="Q">Q</span>)`;
+          elStageTitle.innerHTML = m === "dipole"
+            ? `Dipolo eléctrico <span class="tex" data-tex="+Q/-Q">+Q/−Q</span> · arrastra <span class="tex" data-tex="q_0">q₀</span>`
+            : `Campo <span class="tex" data-tex="\\vec{E}">E</span> y equipotenciales · arrastra <span class="tex" data-tex="q_0">q₀</span>`;
+          elProfTitle.innerHTML = m === "dipole"
+            ? `Perfil axial de potencial <span class="tex" data-tex="V(x)">V(x)</span>`
+            : `Perfil radial de potencial <span class="tex" data-tex="V(r)">V(r)</span>`;
+          elProfXAxis.textContent = m === "dipole" ? "posición x (m) →" : "distancia r (m) →";
+        }
+
+        state.trail = [{ x: state.bx, y: state.by }];
+        [lblSlR, lblSlQ, elStageTitle, elProfTitle].forEach(LabKit.renderStaticTex);
+        syncSlidersFromProbe();
+        rebuildStaticScene();
+        renderUI();
+      }
+
+      LabKit.bindModes("#mode-group", applyMode);
+
+      btnPlay.addEventListener("click", () => {
+        state.playing = !state.playing;
+        state.vx = 0;
+        state.vy = 0;
+        btnPlay.classList.toggle("active", state.playing);
+        btnPlay.setAttribute("aria-pressed", state.playing ? "true" : "false");
+        btnPlay.innerHTML = state.playing
+          ? `Pausar <span class="tex" data-tex="q_0">q₀</span>`
+          : `Soltar <span class="tex" data-tex="q_0">q₀</span>`;
+        LabKit.renderStaticTex(btnPlay);
+      });
+
+      btnSetA.addEventListener("click", () => {
+        state.ax = state.bx;
+        state.ay = state.by;
+        state.trail = [{ x: state.bx, y: state.by }];
+        renderUI();
+      });
+
+      LabKit.bindSlider(slQ, (v) => { state.Q = v; rebuildStaticScene(); renderUI(); });
+      LabKit.bindSlider(slq0, (v) => { state.q0 = v; renderUI(); });
+      LabKit.bindSlider(slR, (v) => {
+        if (state.mode === "uniform") {
+          state.bx = v;
+        } else {
+          const ang = (parseFloat(slAng.value) * Math.PI) / 180;
+          state.bx = v * Math.cos(ang);
+          state.by = v * Math.sin(ang);
+        }
+        state.vx = 0;
+        state.vy = 0;
+        renderUI();
+      });
+      LabKit.bindSlider(slAng, (deg) => {
+        const r = Math.max(0.7, Math.hypot(state.bx, state.by));
+        const rad = (deg * Math.PI) / 180;
+        state.bx = r * Math.cos(rad);
+        state.by = r * Math.sin(rad);
+        state.vx = 0;
+        state.vy = 0;
+        renderUI();
+      });
+
+      LabKit.bindReset("#btn-reset", () => {
+        state.Q = 4.0;
+        state.q0 = 1.0;
+        slQ.value = "4";
+        slq0.value = "1";
+        [slQ, slq0].forEach(LabKit.syncRange);
+        const b0 = document.querySelector('#mode-group [data-mode="radial"]');
+        if (b0) b0.click();
+        else applyMode("radial");
+      });
+
+      [slQ, slq0, slR, slAng].forEach(LabKit.syncRange);
+      applyMode("radial");
+      const loop = LabKit.createLoop(step);
+      loop.start();
+    })();
+  </script>
+</body>
+</html>

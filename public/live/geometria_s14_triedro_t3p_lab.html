@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="es" data-arch="lab-amoled">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>UNI • Geometría S14 — Triedro y Teorema de las Tres Perpendiculares</title>
+  <link rel="stylesheet" href="./vendor/katex/katex.min.css" />
+  <link rel="stylesheet" href="lab-core.css?v=8" />
+  <link rel="stylesheet" href="uni3d-core.css?v=5" />
+</head>
+<body>
+  <div class="wrap lab2d-wrap">
+    <div class="control-row"></div>
+    <div id="uni3dRoot" class="uni3d-mount"></div>
+  </div>
+
+  <script src="./vendor/katex/katex.min.js"></script>
+  <script src="vendor/three-orbit.min.js"></script>
+  <script src="lab-core.js?v=9"></script>
+  <script src="uni3d-core.js?v=7"></script>
+  <script>
+    (function () {
+      const cfg = {
+        slug: "geometria_s14_triedro_t3p_lab",
+        source: "Escala OA = 4",
+        stageTitle: "Triedro O–ABC y Teorema de las 3 Perpendiculares",
+        up_axis: "z",
+        fov: 40,
+        hud_lines: [
+          { text: "Triedro O–ABC: ∠BOC = 60°, caras b = c", tex: "\\angle BOC = 60^\\circ,\\; b = c", color: "#e4e4e7" },
+          { text: "△OHA (30°–60°): OA = 4 ⇒ AH = 2, OH = 2√3", tex: "OA = 4 \\Rightarrow AH = 2,\\; OH = 2\\sqrt{3}", color: "#60a5fa" },
+          { text: "OH bisectriz (30°/30°) ⇒ OM = 3, HM = √3", tex: "OM = 3,\\; HM = \\sqrt{3}", color: "#34d399" },
+          { text: "T3P: AM ⊥ OC ⇒ cos b = 3/4 (≈ 41,41°)", tex: "AM \\perp OC \\Rightarrow \\cos b = \\tfrac{3}{4} \\approx 41{,}41^\\circ", color: "#fbbf24" }
+        ],
+        legend: [
+          { color: "#a1a1aa", label: "Aristas" },
+          { color: "#3b82f6", label: "Proyección AH" },
+          { color: "#10b981", label: "Bisectriz OH" },
+          { color: "#f59e0b", label: "T3P: AM ⊥ OC" }
+        ],
+        cameras: {
+          isometric: { label: "Vista 3D", pos: [0.1, -5.5, 4.0], target: [2.1, 1.5, 0.65] },
+          plan: { label: "Planta BOC", pos: [2.15, 1.55, 8.8], target: [2.15, 1.65, 0.0] },
+          t3p: { label: "Plano △OMA", pos: [-2.6, 4.2, 5.1], target: [1.85, 1.55, 0.65] }
+        },
+        steps: [
+          {
+            label: "1. Triedro",
+            desc: "Partimos del triedro O–ABC sobre el plano base BOC con ∠BOC = 60°, caras simétricas (b = c) y escala OA = 4 formando 30° con la cara BOC.",
+            tex: "\\angle BOC = 60^\\circ,\\; OA = 4"
+          },
+          {
+            label: "2. △OHA (30°)",
+            desc: "Trazamos la perpendicular AH ⊥ plano BOC. En el triángulo rectángulo △OHA (30°–60°) con hipotenusa OA = 4 resultan AH = 2 y OH = 2√3.",
+            tex: "AH = 2,\\; OH = 2\\sqrt{3}"
+          },
+          {
+            label: "3. Bisectriz + △OMH",
+            desc: "Por simetría (b = c), HM = HN y OH biseca ∠BOC = 60° en 30° y 30°. Al trazar HM ⊥ OC en △OMH: OM = 2√3·cos 30° = 3 y HM = √3.",
+            tex: "OM = 2\\sqrt{3}\\cos 30^\\circ = 3,\\; HM = \\sqrt{3}"
+          },
+          {
+            label: "4. T3P + △OMA",
+            desc: "Como AH ⊥ BOC y HM ⊥ OC, por el Teorema de las Tres Perpendiculares se cumple AM ⊥ OC. En △OMA: cos b = OM/OA = 3/4 (b ≈ 41,41°).",
+            tex: "\\cos b = \\frac{OM}{OA} = \\frac{3}{4}"
+          }
+        ],
+        vertices: {
+          O: { pos: [0.0, 0.0, 0.0], color: "#f4f4f5", offset: [-16, 12], step: 0 },
+          B: { pos: [4.8, 0.0, 0.0], color: "#a1a1aa", offset: [16, 10], step: 0 },
+          C: { pos: [2.4, 4.156922, 0.0], color: "#a1a1aa", offset: [12, -16], step: 0 },
+          A: { pos: [3.0, 1.732051, 2.0], color: "#f4f4f5", border: "#3b82f6", offset: [0, -22], step: 0 },
+          H: { pos: [3.0, 1.732051, 0.0], color: "#3b82f6", border: "#3b82f6", offset: [18, 12], step: 1 },
+          M: { pos: [1.5, 2.598076, 0.0], color: "#f59e0b", border: "#f59e0b", offset: [-18, -10], step: 2 },
+          N: { pos: [3.0, 0.0, 0.0], color: "#71717a", radius: 0.068, offset: [0, 18], step: 2 }
+        },
+        planes: [
+          {
+            points: ["O", "B", "C"],
+            color: "#18181b",
+            opacity: 0.32,
+            border_color: "#3f3f46",
+            border_radius: 0.014,
+            step: 0
+          }
+        ],
+        polygons: [
+          { points: ["O", "H", "A"], color: "#2563eb", opacity: 0.22, step: 1 },
+          { points: ["O", "M", "H"], color: "#059669", opacity: 0.19, step: 2 },
+          { points: ["O", "M", "A"], color: "#d97706", opacity: 0.24, step: 3 }
+        ],
+        segments: [
+          { from: "O", to: "B", color: "#71717a", radius: 0.030, step: 0 },
+          { from: "O", to: "C", color: "#71717a", radius: 0.032, step: 0 },
+          { from: "O", to: "A", color: "#e4e4e7", radius: 0.036, emissive: 0.22, label: "4", label_pos: 0.48, label_offset: [-14, -14], step: 0 },
+          { from: "O", to: "H", color: "#3b82f6", radius: 0.034, dashed: true, emissive: 0.28, label: "2√3", label_color: "#60a5fa", label_pos: 0.54, label_offset: [10, 14], step: 1 },
+          { from: "A", to: "H", color: "#3b82f6", radius: 0.036, dashed: true, emissive: 0.30, label: "2", label_color: "#60a5fa", label_pos: 0.50, label_offset: [18, 0], step: 1 },
+          { from: "H", to: "M", color: "#10b981", radius: 0.032, dashed: true, emissive: 0.28, label: "√3", label_color: "#34d399", label_pos: 0.52, label_offset: [6, -14], step: 2 },
+          { from: "H", to: "N", color: "#52525b", radius: 0.022, dashed: true, step: 2 },
+          { from: "A", to: "N", color: "#3f3f46", radius: 0.018, dashed: true, step: 2 },
+          { from: "O", to: "M", color: "#f59e0b", radius: 0.042, emissive: 0.30, label: "OM = 3", label_color: "#fbbf24", label_pos: 0.52, label_offset: [-26, -6], step: 3 },
+          { from: "A", to: "M", color: "#f59e0b", radius: 0.044, emissive: 0.32, step: 3 }
+        ],
+        right_angles: [
+          { vertex: "H", dir1: "O", dir2: "A", size: 0.38, color: "#3b82f6", step: 1 },
+          { vertex: "M", dir1: "O", dir2: "H", size: 0.34, color: "#10b981", step: 2 },
+          { vertex: "M", dir1: "O", dir2: "A", size: 0.40, color: "#f59e0b", step: 3 }
+        ],
+        angles: [
+          { vertex: "O", dir1: "A", dir2: "H", radius: 1.25, color: "#3b82f6", label: "30°", label_dist: 1.62, label_color: "#60a5fa", step: 1 },
+          { vertex: "O", dir1: "H", dir2: "C", radius: 1.12, color: "#10b981", label: "30°", label_dist: 1.52, label_color: "#34d399", step: 2 },
+          { vertex: "O", dir1: "H", dir2: "B", radius: 1.12, color: "#71717a", label: "30°", label_dist: 1.52, label_color: "#a1a1aa", step: 2 },
+          { vertex: "O", dir1: "A", dir2: "C", radius: 0.86, color: "#f59e0b", label: "b", label_dist: 1.18, label_color: "#fbbf24", label_border: "#f59e0b", step: 3 }
+        ],
+        labels: [
+          { text: "Cara BOC", pos: [3.65, 1.35, 0.0], color: "#71717a", offset: [0, 12], step: 0, small: true }
+        ]
+      };
+      window.UNI3D.mount(document.getElementById("uni3dRoot"), cfg);
+    })();
+  </script>
+</body>
+</html>

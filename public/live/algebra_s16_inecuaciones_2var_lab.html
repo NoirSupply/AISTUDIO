@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="es" data-arch="lab-amoled">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UNI • Álgebra S16 — Sistemas de Inecuaciones en ℝ² y ℤ²</title>
+  <link rel="stylesheet" href="./vendor/katex/katex.min.css" />
+  <link rel="stylesheet" href="lab-core.css?v=8" />
+</head>
+<body>
+  <div class="wrap lab2d-wrap">
+    <div class="control-row">
+      <div class="btn-group" id="mode-group" role="group" aria-label="Dominio de resolución">
+        <button type="button" class="step-btn active" data-mode="real" aria-pressed="true">Región <span class="tex" data-tex="\mathbb{R}^2">ℝ²</span></button>
+        <button type="button" class="step-btn" data-mode="int" aria-pressed="false">Retícula <span class="tex" data-tex="\mathbb{Z}^2">ℤ²</span></button>
+        <button type="button" class="step-btn" data-mode="nonlin" aria-pressed="false">No lineal <span class="tex" data-tex="|x|+|y|">|x|+|y|</span></button>
+      </div>
+      <div class="btn-group lab2d-reset-wrap">
+        <button type="button" class="step-btn" id="btn-reset">Reiniciar</button>
+      </div>
+    </div>
+
+    <div class="lab2d-layout">
+      <!-- ZONA PRINCIPAL: PLANO CARTESIANO PROTAGONISTA -->
+      <div class="lab2d-stage-col">
+        <section class="lab2d-canvas-card" aria-label="Plano cartesiano interactivo">
+          <div class="lab2d-canvas-head">
+            <span class="lab2d-canvas-title">Plano cartesiano y conjunto solución</span>
+            <span class="lab2d-legend">
+              <span class="lab2d-leg-item">
+                <i class="lab2d-leg-line" style="background:#60a5fa"></i>
+                <span>Incluida (≤, ≥)</span>
+              </span>
+              <span class="lab2d-leg-item" id="leg-strict">
+                <i class="lab2d-leg-line dashed" style="--c:#f59e0b"></i>
+                <span>Excluida (&lt;)</span>
+              </span>
+              <span class="lab2d-leg-item" id="leg-z2" hidden>
+                <i class="lab2d-leg-dot" style="--c:#34d399"></i>
+                <span>Válido <span class="tex" data-tex="\mathbb{Z}^2">ℤ²</span></span>
+              </span>
+              <span class="lab2d-leg-item" id="leg-z2-open" hidden>
+                <i class="lab2d-leg-dot open" style="--c:#f59e0b"></i>
+                <span>Borde excluido</span>
+              </span>
+            </span>
+          </div>
+
+          <div class="lab2d-svg-box">
+            <svg id="svg-stage" class="is-draggable" viewBox="0 0 720 468" role="img" aria-label="Gráfica interactiva del sistema de inecuaciones en dos variables. Arrastra el punto P para evaluar coordenadas.">
+              <defs>
+                <radialGradient id="alg-bg-grad" cx="50%" cy="46%" r="65%">
+                  <stop offset="0%" stop-color="#0d0e15" />
+                  <stop offset="65%" stop-color="#06060a" />
+                  <stop offset="100%" stop-color="#040406" />
+                </radialGradient>
+                <linearGradient id="alg-region-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#34d399" stop-opacity="0.24" />
+                  <stop offset="100%" stop-color="#10b981" stop-opacity="0.08" />
+                </linearGradient>
+                <pattern id="alg-hatch" width="11" height="11" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                  <line x1="0" y1="0" x2="0" y2="11" stroke="#34d399" stroke-opacity="0.16" stroke-width="1.1" />
+                </pattern>
+                <clipPath id="plot-clip">
+                  <rect x="44" y="24" width="644" height="414" rx="6" />
+                </clipPath>
+              </defs>
+
+              <rect x="44" y="24" width="644" height="414" rx="6" fill="url(#alg-bg-grad)" stroke="rgba(255,255,255,0.06)" stroke-width="1" />
+
+              <g clip-path="url(#plot-clip)">
+                <g id="grid-layer"></g>
+                <g id="region-layer"></g>
+                <g id="lines-layer"></g>
+                <g id="lattice-layer"></g>
+                <g id="vertices-layer"></g>
+                <g id="probe-layer"></g>
+                <g id="tags-layer"></g>
+              </g>
+              <g id="axes-labels-layer"></g>
+            </svg>
+          </div>
+        </section>
+
+        <p class="lab2d-note" id="caption">
+          <strong>C.S. en ℝ²:</strong> intersección de semiplanos; arrastra el punto <strong>P</strong> en el plano para comprobar si cumple todas las inecuaciones.
+        </p>
+      </div>
+
+      <!-- ZONA LATERAL: INSPECTOR ÚNICO CON PESTAÑAS -->
+      <aside class="lab2d-deck" aria-label="Panel de control y reglas">
+        <div class="lab2d-deck-tabs" role="tablist" aria-label="Secciones del panel">
+          <button type="button" class="lab2d-tab-btn active" role="tab" data-pane="ctrl" aria-selected="true">Controles</button>
+          <button type="button" class="lab2d-tab-btn" role="tab" data-pane="rules" aria-selected="false">Reglas clave</button>
+        </div>
+
+        <div class="lab2d-deck-pane" data-pane="ctrl" role="tabpanel">
+          <!-- Lectura viva sin barritas decorativas -->
+          <div class="lab2d-stats">
+            <div class="lab2d-stat">
+              <span class="lab2d-stat-label">Soluciones en <span class="tex" data-tex="\mathbb{Z}^2">ℤ²</span></span>
+              <span class="lab2d-stat-val" id="stat-count">16</span>
+              <span class="lab2d-stat-sub" id="stat-excl">3 excluidas en borde</span>
+            </div>
+            <div class="lab2d-stat">
+              <span class="lab2d-stat-label">Punto de prueba <span class="tex" data-tex="P">P</span></span>
+              <span class="lab2d-stat-val" id="stat-pt">(0; 0)</span>
+              <span class="lab2d-stat-sub is-ok" id="stat-status">✓ Pertenece al C.S.</span>
+            </div>
+          </div>
+
+          <!-- Sistema activo -->
+          <div class="lab2d-section">
+            <div class="lab2d-section-head">
+              <span class="lab2d-section-title">Sistema activo</span>
+              <button type="button" class="lab2d-mini-btn" id="btn-center-p" hidden>Volver P a (0; 0)</button>
+            </div>
+            <div class="lab2d-eq-list">
+              <div class="lab2d-eq-row">
+                <span class="lab2d-eq-left">
+                  <i class="lab2d-leg-line" style="background:#60a5fa"></i>
+                  <span class="lab2d-eq-math" id="eq-1">x + y ≤ 4,0</span>
+                </span>
+                <span class="lab2d-eq-tag" id="eq-1-tag">sólida</span>
+              </div>
+              <div class="lab2d-eq-row">
+                <span class="lab2d-eq-left">
+                  <i class="lab2d-leg-line dashed" style="--c:#f59e0b" id="eq-2-swatch"></i>
+                  <span class="lab2d-eq-math" id="eq-2">x − y &lt; 2,0</span>
+                </span>
+                <span class="lab2d-eq-tag" id="eq-2-tag">estricta</span>
+              </div>
+              <div class="lab2d-eq-row">
+                <span class="lab2d-eq-left">
+                  <i class="lab2d-leg-line" style="background:#94a3b8"></i>
+                  <span class="lab2d-eq-math" id="eq-3">y ≥ 0,0 · x ≥ −2</span>
+                </span>
+                <span class="lab2d-eq-tag">piso</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sliders limpios -->
+          <div class="lab2d-section">
+            <span class="lab2d-section-title">Parámetros</span>
+            <div class="lab2d-sliders">
+              <div class="lab2d-slider-row" style="--c:#60a5fa">
+                <div class="lab2d-slider-top">
+                  <span id="lbl-c1">Cota <span class="tex" data-tex="c_1">c₁</span> (<span class="tex" data-tex="x+y \le c_1">x + y ≤ c₁</span>)</span>
+                  <span class="lab2d-slider-val" id="val-c1">4,0</span>
+                </div>
+                <input id="sl-c1" type="range" min="2" max="6" step="0.5" value="4" aria-label="Cota c1" />
+              </div>
+
+              <div class="lab2d-slider-row" id="row-sl-c2" style="--c:#f59e0b">
+                <div class="lab2d-slider-top">
+                  <span id="lbl-c2">Cota <span class="tex" data-tex="c_2">c₂</span> (<span class="tex" data-tex="x-y < c_2">x − y &lt; c₂</span>)</span>
+                  <span class="lab2d-slider-val" id="val-c2">2,0</span>
+                </div>
+                <input id="sl-c2" type="range" min="-1" max="4" step="0.5" value="2" aria-label="Cota c2" />
+              </div>
+
+              <div class="lab2d-slider-row" style="--c:#94a3b8">
+                <div class="lab2d-slider-top">
+                  <span>Piso <span class="tex" data-tex="k">k</span> (<span class="tex" data-tex="y \ge k">y ≥ k</span>)</span>
+                  <span class="lab2d-slider-val" id="val-k">0,0</span>
+                </div>
+                <input id="sl-k" type="range" min="-2" max="2" step="0.5" value="0" aria-label="Piso k" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lab2d-deck-pane" data-pane="rules" role="tabpanel" hidden>
+          <div class="lab2d-rule-list">
+            <div class="lab2d-rule">
+              <span class="lab2d-rule-title">Frontera sólida (<span class="tex" data-tex="\le,\; \ge">≤, ≥</span>)</span>
+              <span class="lab2d-rule-desc">La recta forma parte del conjunto solución. Los vértices donde solo se cruzan rectas sólidas se marcan cerrados (●).</span>
+            </div>
+            <div class="lab2d-rule">
+              <span class="lab2d-rule-title">Frontera punteada (<span class="tex" data-tex="<,\; >">&lt;, &gt;</span>)</span>
+              <span class="lab2d-rule-desc">Los puntos sobre la recta quedan excluidos tanto en <span class="tex" data-tex="\mathbb{R}^2">ℝ²</span> como en <span class="tex" data-tex="\mathbb{Z}^2">ℤ²</span>. Sus intersecciones se marcan abiertas (○).</span>
+            </div>
+            <div class="lab2d-rule">
+              <span class="lab2d-rule-title">Método del punto de prueba</span>
+              <span class="lab2d-rule-desc">Evalúa cualquier punto fuera de la frontera —puedes arrastrar <span class="tex" data-tex="P">P</span> directamente sobre el gráfico— para verificar qué semiplano cumple.</span>
+            </div>
+            <div class="lab2d-rule">
+              <span class="lab2d-rule-title">Teorema de Rouché–Frobenius</span>
+              <span class="lab2d-rule-desc">Condición de compatibilidad para un sistema lineal <span class="tex" data-tex="m \times n">m × n</span>:</span>
+              <span class="lab2d-rule-math"><span class="tex" data-tex="\operatorname{ran}(A) = \operatorname{ran}(A \mid b) \le n">ran(A) = ran(A|b) ≤ n</span></span>
+            </div>
+            <div class="lab2d-rule">
+              <span class="lab2d-rule-title">Operación segura entre desigualdades</span>
+              <span class="lab2d-rule-desc">Solo suma inecuaciones del mismo sentido. Nunca las restes ni dividas entre una expresión sin conocer su signo.</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script src="./vendor/katex/katex.min.js"></script>
+  <script src="lab-core.js?v=9"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      /* ═══════════════════════════════════════════════════════════
+         [1] CONFIGURACIÓN Y ESTADO
+         ═══════════════════════════════════════════════════════════ */
+      const DEFAULTS = { mode: "real", c1: 4.0, c2: 2.0, k: 0.0, px: 0, py: 0 };
+      const state = {
+        mode: DEFAULTS.mode,
+        c1: DEFAULTS.c1,
+        c2: DEFAULTS.c2,
+        k: DEFAULTS.k,
+        visC1: DEFAULTS.c1,
+        visC2: DEFAULTS.c2,
+        visK: DEFAULTS.k,
+        px: DEFAULTS.px,
+        py: DEFAULTS.py,
+        dragging: false
+      };
+
+      // Coordenadas del plano con celdas 1:1 exactas (46 px/unidad): x ∈ [-6, 8], y ∈ [-3, 6]
+      const VB_W = 720, VB_H = 468;
+      const X_MIN = -6, X_MAX = 8;
+      const Y_MIN = -3, Y_MAX = 6;
+      const P_L = 44, P_R = 688, P_T = 24, P_B = 438;
+
+      const mapX = (x) => P_L + ((x - X_MIN) / (X_MAX - X_MIN)) * (P_R - P_L);
+      const mapY = (y) => P_B - ((y - Y_MIN) / (Y_MAX - Y_MIN)) * (P_B - P_T);
+      const unmapX = (sx) => X_MIN + ((sx - P_L) / (P_R - P_L)) * (X_MAX - X_MIN);
+      const unmapY = (sy) => Y_MIN + ((P_B - sy) / (P_B - P_T)) * (Y_MAX - Y_MIN);
+
+      function fmtCoord(v) {
+        const clean = Math.abs(v) < 1e-6 ? 0 : Math.round(v * 10) / 10;
+        if (Number.isInteger(clean)) return clean < 0 ? `−${Math.abs(clean)}` : String(clean);
+        const s = LabKit.fmt(Math.abs(clean), 1);
+        return clean < 0 ? `−${s}` : s;
+      }
+
+      function fmtTexNum(v) {
+        return LabKit.fmtTex(v, 1);
+      }
+
+      const deckTabs = LabKit.initDeckTabs();
+
+      /* ═══════════════════════════════════════════════════════════
+         [2] REFERENCIAS DOM Y CAPAS SVG
+         ═══════════════════════════════════════════════════════════ */
+      const svgStage = document.getElementById("svg-stage");
+      const gridLayer = document.getElementById("grid-layer");
+      const regionLayer = document.getElementById("region-layer");
+      const linesLayer = document.getElementById("lines-layer");
+      const latticeLayer = document.getElementById("lattice-layer");
+      const verticesLayer = document.getElementById("vertices-layer");
+      const probeLayer = document.getElementById("probe-layer");
+      const tagsLayer = document.getElementById("tags-layer");
+      const axesLabelsLayer = document.getElementById("axes-labels-layer");
+
+      const slC1 = document.getElementById("sl-c1");
+      const slC2 = document.getElementById("sl-c2");
+      const slK = document.getElementById("sl-k");
+      const rowSlC2 = document.getElementById("row-sl-c2");
+      const valC1 = document.getElementById("val-c1");
+      const valC2 = document.getElementById("val-c2");
+      const valK = document.getElementById("val-k");
+      const lblC1 = document.getElementById("lbl-c1");
+
+      const statCount = document.getElementById("stat-count");
+      const statExcl = document.getElementById("stat-excl");
+      const statPt = document.getElementById("stat-pt");
+      const statStatus = document.getElementById("stat-status");
+      const btnCenterP = document.getElementById("btn-center-p");
+      const eq1 = document.getElementById("eq-1");
+      const eq1Tag = document.getElementById("eq-1-tag");
+      const eq2 = document.getElementById("eq-2");
+      const eq2Tag = document.getElementById("eq-2-tag");
+      const eq2Swatch = document.getElementById("eq-2-swatch");
+      const eq3 = document.getElementById("eq-3");
+      const legStrict = document.getElementById("leg-strict");
+      const legZ2 = document.getElementById("leg-z2");
+      const legZ2Open = document.getElementById("leg-z2-open");
+      const captionEl = document.getElementById("caption");
+
+      // Cuadrícula editorial en 2 niveles + ejes vectoriales con flechas
+      for (let gx = X_MIN; gx <= X_MAX; gx++) {
+        const px = mapX(gx);
+        const isAxis = gx === 0;
+        const isMajor = gx % 2 === 0;
+        LabKit.svgEl("line", {
+          x1: px.toFixed(1), y1: P_T, x2: px.toFixed(1), y2: P_B,
+          stroke: isAxis ? "rgba(255,255,255,0.34)" : (isMajor ? "rgba(255,255,255,0.085)" : "rgba(255,255,255,0.04)"),
+          "stroke-width": isAxis ? 1.5 : 1
+        }, gridLayer);
+
+        if (isMajor && !isAxis && gx > X_MIN && gx < X_MAX) {
+          const tx = LabKit.svgEl("text", {
+            x: px.toFixed(1), y: (P_B + 16).toFixed(1),
+            "text-anchor": "middle", class: "svg-tick"
+          }, axesLabelsLayer);
+          tx.textContent = gx < 0 ? `−${Math.abs(gx)}` : String(gx);
+        }
+      }
+
+      for (let gy = Y_MIN; gy <= Y_MAX; gy++) {
+        const py = mapY(gy);
+        const isAxis = gy === 0;
+        const isMajor = gy % 2 === 0;
+        LabKit.svgEl("line", {
+          x1: P_L, y1: py.toFixed(1), x2: P_R, y2: py.toFixed(1),
+          stroke: isAxis ? "rgba(255,255,255,0.34)" : (isMajor ? "rgba(255,255,255,0.085)" : "rgba(255,255,255,0.04)"),
+          "stroke-width": isAxis ? 1.5 : 1
+        }, gridLayer);
+
+        if (isMajor && !isAxis && gy > Y_MIN && gy < Y_MAX) {
+          const ty = LabKit.svgEl("text", {
+            x: (P_L - 10).toFixed(1), y: (py + 4).toFixed(1),
+            "text-anchor": "end", class: "svg-tick"
+          }, axesLabelsLayer);
+          ty.textContent = gy < 0 ? `−${Math.abs(gy)}` : String(gy);
+        }
+      }
+
+      // Flechas limpias en los extremos de los ejes X e Y
+      const xAxisY = mapY(0);
+      const yAxisX = mapX(0);
+      LabKit.svgEl("polygon", {
+        points: `${P_R},${xAxisY} ${P_R - 8},${xAxisY - 4} ${P_R - 8},${xAxisY + 4}`,
+        fill: "rgba(255,255,255,0.42)"
+      }, gridLayer);
+      LabKit.svgEl("polygon", {
+        points: `${yAxisX},${P_T} ${yAxisX - 4},${P_T + 8} ${yAxisX + 4},${P_T + 8}`,
+        fill: "rgba(255,255,255,0.42)"
+      }, gridLayer);
+
+      const lblX = LabKit.svgEl("text", { x: P_R + 10, y: xAxisY + 4, class: "svg-axis-lbl" }, axesLabelsLayer);
+      lblX.textContent = "x";
+      const lblY = LabKit.svgEl("text", { x: yAxisX, y: P_T - 6, "text-anchor": "middle", class: "svg-axis-lbl" }, axesLabelsLayer);
+      lblY.textContent = "y";
+      const lblO = LabKit.svgEl("text", { x: yAxisX - 8, y: xAxisY + 14, "text-anchor": "end", class: "svg-tick" }, axesLabelsLayer);
+      lblO.textContent = "0";
+
+      // Región factible: relleno degradado + achurado sutil + contorno luminoso
+      const regionFill = LabKit.svgEl("polygon", { fill: "url(#alg-region-grad)", stroke: "none" }, regionLayer);
+      const regionHatch = LabKit.svgEl("polygon", { fill: "url(#alg-hatch)", stroke: "none" }, regionLayer);
+      const regionRim = LabKit.svgEl("polygon", {
+        fill: "none", stroke: "#34d399", "stroke-opacity": "0.35", "stroke-width": 1.2, "stroke-linejoin": "round"
+      }, regionLayer);
+
+      // Fronteras con jerarquía clara (glow suave + trazo firme)
+      const lineXmin = LabKit.svgEl("line", {
+        x1: mapX(-2).toFixed(1), y1: P_T, x2: mapX(-2).toFixed(1), y2: P_B,
+        stroke: "rgba(148,163,184,0.36)", "stroke-width": 1.4, "stroke-dasharray": "4 4"
+      }, linesLayer);
+
+      const line3 = LabKit.svgEl("line", {
+        x1: P_L, x2: P_R,
+        stroke: "#94a3b8", "stroke-width": 1.85, "stroke-linecap": "round"
+      }, linesLayer);
+
+      const line1Glow = LabKit.svgEl("polyline", {
+        fill: "none", stroke: "#60a5fa", "stroke-opacity": "0.20", "stroke-width": 6, "stroke-linejoin": "round"
+      }, linesLayer);
+      const line1 = LabKit.svgEl("polyline", {
+        fill: "none", stroke: "#60a5fa", "stroke-width": 2.3, "stroke-linecap": "round", "stroke-linejoin": "round"
+      }, linesLayer);
+
+      const line2 = LabKit.svgEl("polyline", {
+        fill: "none", stroke: "#f59e0b", "stroke-width": 2.1,
+        "stroke-dasharray": "7 5", "stroke-linecap": "round", "stroke-linejoin": "round"
+      }, linesLayer);
+
+      // Pool de puntos de retícula entera ℤ²
+      const latticeDots = [];
+      for (let gx = X_MIN; gx <= X_MAX; gx++) {
+        for (let gy = Y_MIN; gy <= Y_MAX; gy++) {
+          const cx = mapX(gx).toFixed(1);
+          const cy = mapY(gy).toFixed(1);
+          const dot = LabKit.svgEl("circle", {
+            cx, cy, r: 4.0, fill: "#34d399", stroke: "#050508", "stroke-width": 1.4, opacity: "0"
+          }, latticeLayer);
+          latticeDots.push({ gx, gy, dot });
+        }
+      }
+
+      // Pool de vértices del polígono factible (cerrado ● vs abierto ○)
+      const vertexNodes = [];
+      for (let i = 0; i < 8; i++) {
+        const node = LabKit.svgEl("circle", {
+          cx: 0, cy: 0, r: 4.6, fill: "#34d399", stroke: "#050508", "stroke-width": 1.8, opacity: "0"
+        }, verticesLayer);
+        vertexNodes.push(node);
+      }
+
+      // Etiquetas limpias sobre las fronteras (con fondo oscuro sutil sin bordes pesados)
+      function makeTag(color) {
+        const g = LabKit.svgEl("g", { "pointer-events": "none" }, tagsLayer);
+        const bg = LabKit.svgEl("rect", {
+          x: -44, y: -11, width: 88, height: 21, rx: 5,
+          fill: "rgba(6, 6, 10, 0.88)", stroke: "rgba(255,255,255,0.08)", "stroke-width": 0.9
+        }, g);
+        const txt = LabKit.svgEl("text", {
+          x: 0, y: 3.5, fill: color, "text-anchor": "middle", class: "svg-eq-txt"
+        }, g);
+        return {
+          g, bg, txt,
+          set(x, y, label) {
+            if (txt.textContent !== label) {
+              txt.textContent = label;
+              let textW = label.length * 6.5;
+              try {
+                const len = txt.getComputedTextLength();
+                if (len > 0) textW = len;
+              } catch (_) {}
+              const w = Math.max(52, textW + 16);
+              bg.setAttribute("x", (-w / 2).toFixed(1));
+              bg.setAttribute("width", w.toFixed(1));
+            }
+            g.setAttribute("transform", `translate(${x.toFixed(1)}, ${y.toFixed(1)})`);
+          }
+        };
+      }
+
+      const tag1 = makeTag("#93c5fd");
+      const tag2 = makeTag("#fbbf24");
+      const tag3 = makeTag("#cbd5e1");
+
+      // Punto de prueba interactivo P(x₀; y₀) con guías de proyección
+      const projX = LabKit.svgEl("line", {
+        stroke: "rgba(255,255,255,0.22)", "stroke-width": 1, "stroke-dasharray": "3 3", opacity: "0"
+      }, probeLayer);
+      const projY = LabKit.svgEl("line", {
+        stroke: "rgba(255,255,255,0.22)", "stroke-width": 1, "stroke-dasharray": "3 3", opacity: "0"
+      }, probeLayer);
+      const probeHalo = LabKit.svgEl("circle", {
+        r: 12, fill: "#34d399", "fill-opacity": "0.14", stroke: "none"
+      }, probeLayer);
+      const probeDot = LabKit.svgEl("circle", {
+        r: 5.5, fill: "#34d399", stroke: "#fafafa", "stroke-width": 1.8
+      }, probeLayer);
+      const probeTagBg = LabKit.svgEl("rect", {
+        height: 22, rx: 6, fill: "rgba(8, 8, 12, 0.92)", stroke: "rgba(255,255,255,0.14)", "stroke-width": 1
+      }, probeLayer);
+      const probeTagTxt = LabKit.svgEl("text", {
+        fill: "#f4f4f5", "text-anchor": "middle", class: "svg-pt-txt"
+      }, probeLayer);
+
+      /* ═══════════════════════════════════════════════════════════
+         [3] MODELO MATEMÁTICO Y RENDER
+         ═══════════════════════════════════════════════════════════ */
+      function evalPoint(x, y, c1, c2, k, mode) {
+        if (mode === "nonlin") {
+          const ok = (Math.abs(x) + Math.abs(y) <= c1 + 1e-9) &&
+                     (y >= Math.abs(x) - 1e-9) &&
+                     (y >= k - 1e-9);
+          return { ok, onStrict: false };
+        }
+        const ok1 = x + y <= c1 + 1e-9;
+        const ok2 = x - y < c2 - 1e-9;
+        const ok3 = y >= k - 1e-9 && x >= -2 - 1e-9;
+        const onStrict = Math.abs((x - y) - c2) < 1e-6 && ok1 && ok3;
+        return { ok: ok1 && ok2 && ok3, onStrict };
+      }
+
+      function clipPoly(poly, a, b, c) {
+        if (!poly.length) return [];
+        const out = [];
+        for (let i = 0; i < poly.length; i++) {
+          const A = poly[i];
+          const B = poly[(i + 1) % poly.length];
+          const fA = a * A[0] + b * A[1] - c;
+          const fB = a * B[0] + b * B[1] - c;
+          const inA = fA <= 1e-9;
+          const inB = fB <= 1e-9;
+          if (inA && inB) {
+            out.push(B);
+          } else if (inA && !inB) {
+            const t = fA / (fA - fB);
+            out.push([A[0] + t * (B[0] - A[0]), A[1] + t * (B[1] - A[1])]);
+          } else if (!inA && inB) {
+            const t = fA / (fA - fB);
+            out.push([A[0] + t * (B[0] - A[0]), A[1] + t * (B[1] - A[1])]);
+            out.push(B);
+          }
+        }
+        return out;
+      }
+
+      function computeRegion(c1, c2, k, mode) {
+        let poly = [[X_MIN, Y_MIN], [X_MAX, Y_MIN], [X_MAX, Y_MAX], [X_MIN, Y_MAX]];
+        if (mode === "nonlin") {
+          poly = clipPoly(poly, 1, 1, c1);
+          poly = clipPoly(poly, -1, 1, c1);
+          poly = clipPoly(poly, 1, -1, 0);
+          poly = clipPoly(poly, -1, -1, 0);
+          poly = clipPoly(poly, 0, -1, -k);
+        } else {
+          poly = clipPoly(poly, 1, 1, c1);
+          poly = clipPoly(poly, 1, -1, c2);
+          poly = clipPoly(poly, 0, -1, -k);
+          poly = clipPoly(poly, -1, 0, 2);
+        }
+        return poly;
+      }
+
+      function isIntegerPoint(x, y) {
+        return Math.abs(x - Math.round(x)) < 1e-6 && Math.abs(y - Math.round(y)) < 1e-6;
+      }
+
+      function updateProbeUI() {
+        const pEval = evalPoint(state.px, state.py, state.c1, state.c2, state.k, state.mode);
+        const isIntMode = state.mode === "int";
+        const intPt = isIntegerPoint(state.px, state.py);
+        statPt.textContent = `(${fmtCoord(state.px)}; ${fmtCoord(state.py)})`;
+        btnCenterP.hidden = Math.abs(state.px) < 1e-6 && Math.abs(state.py) < 1e-6;
+
+        if (isIntMode && !intPt) {
+          statStatus.textContent = pEval.ok ? "✕ En región, pero ∉ ℤ²" : "✕ Fuera del C.S. (∉ ℤ²)";
+          statStatus.className = "lab2d-stat-sub is-out";
+        } else if (pEval.ok) {
+          statStatus.textContent = isIntMode ? "✓ Solución válida en ℤ²" : "✓ Pertenece al C.S.";
+          statStatus.className = "lab2d-stat-sub is-ok";
+        } else if (pEval.onStrict) {
+          statStatus.textContent = "○ En borde estricto (fuera)";
+          statStatus.className = "lab2d-stat-sub is-warn";
+        } else {
+          statStatus.textContent = "✕ Fuera del C.S.";
+          statStatus.className = "lab2d-stat-sub is-out";
+        }
+      }
+
+      function updateUI() {
+        valC1.textContent = LabKit.fmt(state.c1, 1);
+        valC2.textContent = LabKit.fmt(state.c2, 1);
+        valK.textContent = LabKit.fmt(state.k, 1);
+
+        let validCount = 0;
+        let strictExcluded = 0;
+        for (let i = 0; i < latticeDots.length; i++) {
+          const d = latticeDots[i];
+          const res = evalPoint(d.gx, d.gy, state.c1, state.c2, state.k, state.mode);
+          if (res.ok) validCount++;
+          else if (res.onStrict) strictExcluded++;
+        }
+
+        const isNonlin = state.mode === "nonlin";
+        const isInt = state.mode === "int";
+
+        rowSlC2.hidden = isNonlin;
+        legStrict.hidden = isNonlin;
+        legZ2.hidden = !(isInt || isNonlin);
+        legZ2Open.hidden = !isInt;
+
+        statCount.textContent = String(validCount);
+        statExcl.textContent = isNonlin
+          ? "todas las fronteras incluidas"
+          : (strictExcluded === 1 ? "1 excluida en borde" : `${strictExcluded} excluidas en borde`);
+
+        updateProbeUI();
+
+        const c1Tex = fmtTexNum(state.c1);
+        const c2Tex = fmtTexNum(state.c2);
+        const kTex = fmtTexNum(state.k);
+        const capKey = `${state.mode}|${c1Tex}|${c2Tex}|${kTex}|${validCount}`;
+
+        if (isNonlin) {
+          if (lblC1.dataset.mode !== "nonlin") {
+            lblC1.dataset.mode = "nonlin";
+            lblC1.innerHTML = 'Rombo <span class="tex" data-tex="c_1">c₁</span> (<span class="tex" data-tex="|x|+|y| \\le c_1">|x| + |y| ≤ c₁</span>)';
+            LabKit.renderStaticTex(lblC1);
+          }
+          LabKit.renderTex(eq1, `|x| + |y| \\le ${c1Tex}`, `|x| + |y| ≤ ${LabKit.fmt(state.c1, 1)}`);
+          eq1Tag.textContent = "rombo";
+          LabKit.renderTex(eq2, `y \\ge |x|`, "y ≥ |x|");
+          eq2Tag.textContent = "cono";
+          eq2Swatch.className = "lab2d-leg-line";
+          eq2Swatch.style.background = "#f59e0b";
+          LabKit.renderTex(eq3, `y \\ge ${kTex}`, `y ≥ ${LabKit.fmt(state.k, 1)}`);
+          if (captionEl.dataset.capKey !== capKey) {
+            captionEl.dataset.capKey = capKey;
+            captionEl.innerHTML = `<strong>Región no lineal:</strong> intersección del rombo <span class="tex" data-tex="|x|+|y| \\le ${c1Tex}">|x| + |y| ≤ ${LabKit.fmt(state.c1, 1)}</span> con <span class="tex" data-tex="y \\ge |x|">y ≥ |x|</span> y <span class="tex" data-tex="y \\ge ${kTex}">y ≥ ${LabKit.fmt(state.k, 1)}</span>. Arrastra <strong>P</strong> para probar cualquier coordenada.`;
+            LabKit.renderStaticTex(captionEl);
+          }
+        } else {
+          if (lblC1.dataset.mode !== "lin") {
+            lblC1.dataset.mode = "lin";
+            lblC1.innerHTML = 'Cota <span class="tex" data-tex="c_1">c₁</span> (<span class="tex" data-tex="x+y \\le c_1">x + y ≤ c₁</span>)';
+            LabKit.renderStaticTex(lblC1);
+          }
+          LabKit.renderTex(eq1, `x + y \\le ${c1Tex}`, `x + y ≤ ${LabKit.fmt(state.c1, 1)}`);
+          eq1Tag.textContent = "sólida";
+          LabKit.renderTex(eq2, `x - y < ${c2Tex}`, `x − y < ${LabKit.fmt(state.c2, 1)}`);
+          eq2Tag.textContent = "estricta";
+          eq2Swatch.className = "lab2d-leg-line dashed";
+          eq2Swatch.style.setProperty("--c", "#f59e0b");
+          eq2Swatch.style.background = "";
+          LabKit.renderTex(eq3, `y \\ge ${kTex},\\; x \\ge -2`, `y ≥ ${LabKit.fmt(state.k, 1)} · x ≥ −2`);
+          if (captionEl.dataset.capKey !== capKey) {
+            captionEl.dataset.capKey = capKey;
+            captionEl.innerHTML = isInt
+              ? `<strong>Retícula <span class="tex" data-tex="\\mathbb{Z}^2">ℤ²</span>:</strong> hay <strong>${validCount}</strong> soluciones enteras válidas; los círculos abiertos sobre <span class="tex" data-tex="x-y=${c2Tex}">x − y = ${LabKit.fmt(state.c2, 1)}</span> quedan excluidos por desigualdad estricta.`
+              : `<strong>C.S. en <span class="tex" data-tex="\\mathbb{R}^2">ℝ²</span>:</strong> la frontera sólida (≤, ≥) se incluye y la punteada (&lt;) se excluye. Arrastra el punto <strong>P</strong> directamente sobre el plano para evaluarlo.`;
+            LabKit.renderStaticTex(captionEl);
+          }
+        }
+      }
+
+      let animT = 0;
+      function renderFrame(dt) {
+        animT += dt || 0;
+        state.visC1 = LabKit.lerp(state.visC1, state.c1, 0.22);
+        state.visC2 = LabKit.lerp(state.visC2, state.c2, 0.22);
+        state.visK = LabKit.lerp(state.visK, state.k, 0.22);
+
+        const isNonlin = state.mode === "nonlin";
+        const isInt = state.mode === "int";
+        const poly = computeRegion(state.visC1, state.visC2, state.visK, state.mode);
+        const ptsStr = poly.map((p) => `${mapX(p[0]).toFixed(1)},${mapY(p[1]).toFixed(1)}`).join(" ");
+
+        regionFill.setAttribute("points", ptsStr);
+        regionHatch.setAttribute("points", ptsStr);
+        regionRim.setAttribute("points", ptsStr);
+        regionFill.setAttribute("opacity", isInt ? "0.62" : "1");
+        regionHatch.setAttribute("opacity", isInt ? "0.35" : "0.95");
+
+        // Fronteras principales y etiquetas flotantes limpias
+        if (isNonlin) {
+          const c = state.visC1;
+          const diamondPts = `${mapX(-c).toFixed(1)},${mapY(0).toFixed(1)} ${mapX(0).toFixed(1)},${mapY(c).toFixed(1)} ${mapX(c).toFixed(1)},${mapY(0).toFixed(1)} ${mapX(0).toFixed(1)},${mapY(-c).toFixed(1)} ${mapX(-c).toFixed(1)},${mapY(0).toFixed(1)}`;
+          line1Glow.setAttribute("points", diamondPts);
+          line1.setAttribute("points", diamondPts);
+          const conePts = `${mapX(-6).toFixed(1)},${mapY(6).toFixed(1)} ${mapX(0).toFixed(1)},${mapY(0).toFixed(1)} ${mapX(6).toFixed(1)},${mapY(6).toFixed(1)}`;
+          line2.setAttribute("points", conePts);
+          line2.setAttribute("stroke-dasharray", "none");
+          lineXmin.setAttribute("opacity", "0");
+
+          tag1.set(mapX(Math.min(4.2, c * 0.65 + 1.0)), mapY(Math.max(0.9, c * 0.48)), `|x|+|y| = ${LabKit.fmt(state.c1, 1)}`);
+          tag2.set(mapX(-2.8), mapY(3.35), "y = |x|");
+        } else {
+          const l1Pts = `${mapX(X_MIN).toFixed(1)},${mapY(state.visC1 - X_MIN).toFixed(1)} ${mapX(X_MAX).toFixed(1)},${mapY(state.visC1 - X_MAX).toFixed(1)}`;
+          const l2Pts = `${mapX(X_MIN).toFixed(1)},${mapY(X_MIN - state.visC2).toFixed(1)} ${mapX(X_MAX).toFixed(1)},${mapY(X_MAX - state.visC2).toFixed(1)}`;
+          line1Glow.setAttribute("points", l1Pts);
+          line1.setAttribute("points", l1Pts);
+          line2.setAttribute("points", l2Pts);
+          line2.setAttribute("stroke-dasharray", "7 5");
+          lineXmin.setAttribute("opacity", "1");
+
+          const t1x = Math.min(4.4, Math.max(-1.8, state.visC1 - 4.3));
+          tag1.set(mapX(t1x) + 46, mapY(state.visC1 - t1x) - 6, `x + y = ${LabKit.fmt(state.c1, 1)}`);
+
+          const t2y = Math.min(4.8, Math.max(-1.6, 4.3 - state.visC2));
+          tag2.set(mapX(t2y + state.visC2) - 42, mapY(t2y) + 14, `x − y = ${LabKit.fmt(state.c2, 1)}`);
+        }
+
+        const ky = mapY(state.visK);
+        LabKit.setAttrs(line3, { y1: ky.toFixed(1), y2: ky.toFixed(1) });
+        tag3.set(P_R - 54, Math.max(P_T + 16, Math.min(P_B - 14, ky - 14)), `y = ${LabKit.fmt(state.k, 1)}`);
+
+        // Vértices exactos del polígono (cerrados ● vs abiertos ○ en frontera estricta)
+        for (let i = 0; i < vertexNodes.length; i++) {
+          const node = vertexNodes[i];
+          if (i >= poly.length || isInt) {
+            node.setAttribute("opacity", "0");
+            continue;
+          }
+          const pt = poly[i];
+          const inPlot = pt[0] > X_MIN + 0.05 && pt[0] < X_MAX - 0.05 && pt[1] > Y_MIN + 0.05 && pt[1] < Y_MAX - 0.05;
+          if (!inPlot) {
+            node.setAttribute("opacity", "0");
+            continue;
+          }
+          const touchesStrict = !isNonlin && Math.abs((pt[0] - pt[1]) - state.visC2) < 0.04;
+          LabKit.setAttrs(node, {
+            cx: mapX(pt[0]).toFixed(1),
+            cy: mapY(pt[1]).toFixed(1),
+            r: touchesStrict ? 4.8 : 4.2,
+            fill: touchesStrict ? "#050508" : "#34d399",
+            stroke: touchesStrict ? "#f59e0b" : "#050508",
+            "stroke-width": touchesStrict ? 2.1 : 1.5,
+            opacity: "1"
+          });
+        }
+
+        // Retícula ℤ² (válidos en verde, borde estricto en anillo abierto ámbar)
+        const showDots = isInt || isNonlin;
+        for (let i = 0; i < latticeDots.length; i++) {
+          const d = latticeDots[i];
+          if (!showDots) {
+            d.dot.setAttribute("opacity", "0");
+            continue;
+          }
+          const res = evalPoint(d.gx, d.gy, state.c1, state.c2, state.k, state.mode);
+          if (res.ok) {
+            LabKit.setAttrs(d.dot, {
+              r: 4.3, fill: "#34d399", stroke: "#050508", "stroke-width": 1.3, opacity: "0.96"
+            });
+          } else if (res.onStrict) {
+            LabKit.setAttrs(d.dot, {
+              r: 4.2, fill: "#050508", stroke: "#f59e0b", "stroke-width": 1.9, opacity: "0.95"
+            });
+          } else if (isInt && d.gx > X_MIN && d.gx < X_MAX && d.gy > Y_MIN && d.gy < Y_MAX) {
+            LabKit.setAttrs(d.dot, {
+              r: 1.5, fill: "#52525b", stroke: "none", opacity: "0.45"
+            });
+          } else {
+            d.dot.setAttribute("opacity", "0");
+          }
+        }
+
+        // Punto de prueba interactivo P(x₀; y₀)
+        const sx = mapX(state.px);
+        const sy = mapY(state.py);
+        const pEval = evalPoint(state.px, state.py, state.c1, state.c2, state.k, state.mode);
+        const intValid = !isInt || isIntegerPoint(state.px, state.py);
+        const pOk = pEval.ok && intValid;
+        const pStrict = pEval.onStrict && intValid;
+        const pCol = pOk ? "#34d399" : (pStrict ? "#f59e0b" : "#fb7185");
+
+        const haloR = state.dragging ? 16 : (11.5 + 2.5 * Math.sin(animT * 3.1));
+        LabKit.setAttrs(probeHalo, { cx: sx.toFixed(1), cy: sy.toFixed(1), r: haloR.toFixed(1), fill: pCol });
+        LabKit.setAttrs(probeDot, {
+          cx: sx.toFixed(1),
+          cy: sy.toFixed(1),
+          fill: pStrict ? "#050508" : pCol,
+          stroke: pStrict ? "#f59e0b" : "#fafafa"
+        });
+
+        const showProj = state.dragging || Math.abs(state.px) > 1e-6 || Math.abs(state.py) > 1e-6;
+        LabKit.setAttrs(projX, {
+          x1: sx.toFixed(1), y1: sy.toFixed(1), x2: sx.toFixed(1), y2: xAxisY.toFixed(1),
+          opacity: showProj ? "1" : "0"
+        });
+        LabKit.setAttrs(projY, {
+          x1: sx.toFixed(1), y1: sy.toFixed(1), x2: yAxisX.toFixed(1), y2: sy.toFixed(1),
+          opacity: showProj ? "1" : "0"
+        });
+
+        const pLabel = `P(${fmtCoord(state.px)}; ${fmtCoord(state.py)})`;
+        if (probeTagTxt.textContent !== pLabel) {
+          probeTagTxt.textContent = pLabel;
+        }
+        let pTextW = pLabel.length * 6.8;
+        try {
+          const len = probeTagTxt.getComputedTextLength();
+          if (len > 0) pTextW = len;
+        } catch (_) {}
+        const tw = Math.max(60, pTextW + 16);
+        const offsetX = state.px > X_MAX - 2.2 ? -(tw / 2 + 14) : (tw / 2 + 14);
+        const offsetY = state.py > Y_MAX - 1.2 ? 22 : -20;
+        const tx = Math.max(P_L + tw / 2 + 6, Math.min(P_R - tw / 2 - 6, sx + offsetX));
+        const ty = Math.max(P_T + 18, Math.min(P_B - 14, sy + offsetY));
+        LabKit.setAttrs(probeTagBg, {
+          x: (tx - tw / 2).toFixed(1),
+          y: (ty - 14).toFixed(1),
+          width: tw.toFixed(1),
+          stroke: pCol,
+          "stroke-opacity": "0.45"
+        });
+        LabKit.setAttrs(probeTagTxt, { x: tx.toFixed(1), y: (ty + 1).toFixed(1), fill: pCol });
+      }
+
+      /* ═══════════════════════════════════════════════════════════
+         [4] EVENTOS, ARRASTRE 1:1 EXACTO DE P Y BUCLE SUAVE
+         ═══════════════════════════════════════════════════════════ */
+      function setProbeFromSvg(svgX, svgY) {
+        const rawX = LabKit.clamp(unmapX(svgX), X_MIN, X_MAX);
+        const rawY = LabKit.clamp(unmapY(svgY), Y_MIN, Y_MAX);
+
+        // Movimiento suave 1:1 idéntico en las 3 secciones (precisión 0,1 + imán sutil en enteros)
+        const nx = Math.round(rawX);
+        const ny = Math.round(rawY);
+        state.px = Math.abs(rawX - nx) < 0.12 ? nx : Math.round(rawX * 10) / 10;
+        state.py = Math.abs(rawY - ny) < 0.12 ? ny : Math.round(rawY * 10) / 10;
+
+        updateProbeUI();
+        renderFrame(0);
+      }
+
+      LabKit.bindPointerDrag(svgStage, {
+        onStart(pt) {
+          state.dragging = true;
+          svgStage.classList.add("dragging");
+          setProbeFromSvg(pt.x, pt.y);
+        },
+        onMove(pt) {
+          setProbeFromSvg(pt.x, pt.y);
+        },
+        onEnd() {
+          state.dragging = false;
+          svgStage.classList.remove("dragging");
+        }
+      });
+
+      btnCenterP.addEventListener("click", () => {
+        state.px = 0;
+        state.py = 0;
+        updateProbeUI();
+        renderFrame(0);
+      });
+
+      LabKit.bindModes("#mode-group", (mode) => {
+        state.mode = mode;
+        updateUI();
+      });
+
+      LabKit.bindSlider(slC1, (v) => { state.c1 = v; updateUI(); });
+      LabKit.bindSlider(slC2, (v) => { state.c2 = v; updateUI(); });
+      LabKit.bindSlider(slK, (v) => { state.k = v; updateUI(); });
+
+      LabKit.bindReset("#btn-reset", () => {
+        state.c1 = DEFAULTS.c1;
+        state.c2 = DEFAULTS.c2;
+        state.k = DEFAULTS.k;
+        state.px = DEFAULTS.px;
+        state.py = DEFAULTS.py;
+        slC1.value = String(DEFAULTS.c1);
+        slC2.value = String(DEFAULTS.c2);
+        slK.value = String(DEFAULTS.k);
+        LabKit.syncRange(slC1);
+        LabKit.syncRange(slC2);
+        LabKit.syncRange(slK);
+        deckTabs.select("ctrl");
+        const b0 = document.querySelector('#mode-group [data-mode="real"]');
+        if (b0) b0.click();
+        else updateUI();
+      });
+
+      updateUI();
+      const loop = LabKit.createLoop(renderFrame);
+      loop.start();
+    })();
+  </script>
+</body>
+</html>

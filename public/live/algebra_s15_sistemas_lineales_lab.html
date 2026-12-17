@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="es" data-arch="lab-amoled">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UNI • Álgebra S15 — Sistemas Lineales 2×2 y Regla de Cramer</title>
+  <link rel="stylesheet" href="./vendor/katex/katex.min.css" />
+  <link rel="stylesheet" href="lab-core.css?v=8" />
+</head>
+<body>
+  <div class="wrap lab2d-wrap">
+    <div class="control-row">
+      <div class="btn-group" id="mode-group" role="group" aria-label="Clasificación del sistema lineal">
+        <button type="button" class="step-btn active" data-mode="det" aria-pressed="true">Compatible determinado</button>
+        <button type="button" class="step-btn" data-mode="ind" aria-pressed="false">Indeterminado</button>
+        <button type="button" class="step-btn" data-mode="inc" aria-pressed="false">Incompatible (paralelas)</button>
+      </div>
+      <div class="btn-group lab2d-reset-wrap">
+        <button type="button" class="step-btn" id="btn-reset">Reiniciar</button>
+      </div>
+    </div>
+
+    <div class="lab2d-layout">
+      <div class="lab2d-stage-col">
+        <section class="lab2d-canvas-card" aria-label="Plano cartesiano del sistema lineal 2 por 2">
+          <div class="lab2d-canvas-head">
+            <span class="lab2d-canvas-title">Plano cartesiano (<span class="tex" data-tex="L_1 \cap L_2">L₁ ∩ L₂</span>)</span>
+            <span class="lab2d-legend">
+              <span class="lab2d-leg-item"><i class="lab2d-leg-line" style="--c:#60a5fa"></i><span><span class="tex" data-tex="L_1">L₁</span> fija</span></span>
+              <span class="lab2d-leg-item"><i class="lab2d-leg-line" style="--c:#34d399"></i><span><span class="tex" data-tex="L_2">L₂</span> móvil</span></span>
+              <span class="lab2d-leg-item"><i class="lab2d-leg-dot" style="--c:#f59e0b"></i><span>Intersección</span></span>
+            </span>
+          </div>
+          <div class="lab2d-svg-box">
+            <svg id="svg-stage" class="is-draggable" viewBox="0 0 720 440" role="img" aria-label="Rectas L1 y L2 del sistema 2x2 en el plano cartesiano">
+              <defs>
+                <radialGradient id="sys-bg" cx="50%" cy="48%" r="68%">
+                  <stop offset="0%" stop-color="#0d0e15" />
+                  <stop offset="68%" stop-color="#06060a" />
+                  <stop offset="100%" stop-color="#040406" />
+                </radialGradient>
+                <clipPath id="sys-clip">
+                  <rect x="20" y="16" width="680" height="408" rx="8" />
+                </clipPath>
+              </defs>
+              <rect x="20" y="16" width="680" height="408" rx="8" fill="url(#sys-bg)" stroke="rgba(255,255,255,0.06)" stroke-width="1" />
+              <g clip-path="url(#sys-clip)">
+                <g id="grid-layer"></g>
+                <g id="lines-layer"></g>
+                <g id="pt-layer"></g>
+                <g id="anim-layer"></g>
+                <g id="lbl-layer"></g>
+              </g>
+            </svg>
+          </div>
+        </section>
+
+        <p class="lab2d-note" id="caption">
+          Ajusta los coeficientes de <span class="tex" data-tex="L_2">L₂</span> para ver cuándo las rectas se cortan en un punto único, coinciden o son paralelas.
+        </p>
+      </div>
+
+      <aside class="lab2d-deck" aria-label="Panel de control y determinantes">
+        <div class="lab2d-deck-tabs" role="tablist">
+          <button type="button" class="lab2d-tab-btn active" role="tab" data-pane="ctrl" aria-selected="true">Controles</button>
+          <button type="button" class="lab2d-tab-btn" role="tab" data-pane="rules" aria-selected="false">Reglas clave</button>
+        </div>
+
+        <div class="lab2d-deck-pane" data-pane="ctrl" role="tabpanel">
+          <div class="lab2d-stats">
+            <div class="lab2d-stat">
+              <span class="lab2d-stat-label">Determinante <span class="tex" data-tex="\Delta">Δ</span></span>
+              <span class="lab2d-stat-val" id="stat-det" style="color:#60a5fa">3</span>
+              <span class="lab2d-stat-sub" id="stat-dxy">Δx = 6 · Δy = 9</span>
+            </div>
+            <div class="lab2d-stat">
+              <span class="lab2d-stat-label">Conjunto solución</span>
+              <span class="lab2d-stat-val" id="stat-sol" style="color:#f59e0b">(2; 3)</span>
+              <span class="lab2d-stat-sub" id="stat-kind">Rectas secantes</span>
+            </div>
+          </div>
+
+          <div class="lab2d-section">
+            <span class="lab2d-section-title">Sistema activo</span>
+            <div class="lab2d-eq-list">
+              <div class="lab2d-eq-row">
+                <span class="lab2d-eq-left">
+                  <i class="lab2d-leg-line" style="--c:#60a5fa"></i>
+                  <span class="lab2d-eq-math" id="eq-l1">2x − y = 1</span>
+                </span>
+                <span class="lab2d-eq-tag">fija</span>
+              </div>
+              <div class="lab2d-eq-row">
+                <span class="lab2d-eq-left">
+                  <i class="lab2d-leg-line" style="--c:#34d399"></i>
+                  <span class="lab2d-eq-math" id="eq-l2">x + y = 5</span>
+                </span>
+                <span class="lab2d-eq-tag" id="eq-l2-tag">secante</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="lab2d-section">
+            <span class="lab2d-section-title">Coeficientes de <span class="tex" data-tex="L_2: a_2x + b_2y = c_2">L₂</span></span>
+            <div class="lab2d-sliders">
+              <div class="lab2d-slider-row" style="--c:#60a5fa">
+                <div class="lab2d-slider-top">
+                  <span>Coeficiente <span class="tex" data-tex="a_2">a₂</span></span>
+                  <span class="lab2d-slider-val" id="val-a2">1</span>
+                </div>
+                <input id="sl-a2" type="range" min="-4" max="4" step="0.5" value="1" aria-label="Coeficiente a2" />
+              </div>
+              <div class="lab2d-slider-row" style="--c:#34d399">
+                <div class="lab2d-slider-top">
+                  <span>Coeficiente <span class="tex" data-tex="b_2">b₂</span></span>
+                  <span class="lab2d-slider-val" id="val-b2">1</span>
+                </div>
+                <input id="sl-b2" type="range" min="-4" max="4" step="0.5" value="1" aria-label="Coeficiente b2" />
+              </div>
+              <div class="lab2d-slider-row" style="--c:#f59e0b">
+                <div class="lab2d-slider-top">
+                  <span>Término <span class="tex" data-tex="c_2">c₂</span></span>
+                  <span class="lab2d-slider-val" id="val-c2">5</span>
+                </div>
+                <input id="sl-c2" type="range" min="-6" max="6" step="0.5" value="5" aria-label="Término independiente c2" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lab2d-deck-pane" data-pane="rules" role="tabpanel" hidden>
+          <div class="lab2d-section">
+            <span class="lab2d-section-title">Regla de Cramer (2×2)</span>
+            <div class="lab2d-rule-list">
+              <div class="lab2d-rule">
+                <span class="lab2d-rule-title">Determinantes</span>
+                <span class="lab2d-rule-math"><span class="tex" data-tex="\Delta = a_1b_2 - b_1a_2,\quad x = \dfrac{\Delta_x}{\Delta},\quad y = \dfrac{\Delta_y}{\Delta}">Δ = a₁b₂ − b₁a₂</span></span>
+              </div>
+              <div class="lab2d-rule">
+                <span class="lab2d-rule-title">Compatible determinado</span>
+                <span class="lab2d-rule-desc"><span class="tex" data-tex="\Delta \neq 0">Δ ≠ 0</span>: las rectas tienen distinta pendiente y se cortan en un único punto.</span>
+              </div>
+              <div class="lab2d-rule">
+                <span class="lab2d-rule-title">Compatible indeterminado</span>
+                <span class="lab2d-rule-desc"><span class="tex" data-tex="\Delta = \Delta_x = \Delta_y = 0">Δ = Δx = Δy = 0</span> (con fila no absurda): rectas coincidentes e infinitas soluciones.</span>
+              </div>
+              <div class="lab2d-rule">
+                <span class="lab2d-rule-title">Incompatible</span>
+                <span class="lab2d-rule-desc"><span class="tex" data-tex="\Delta = 0">Δ = 0</span> y (<span class="tex" data-tex="\Delta_x \neq 0">Δx ≠ 0</span> o <span class="tex" data-tex="\Delta_y \neq 0">Δy ≠ 0</span>): rectas paralelas distintas, <span class="tex" data-tex="\text{C.S.} = \varnothing">C.S. = ∅</span>.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script src="./vendor/katex/katex.min.js"></script>
+  <script src="lab-core.js?v=9"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      const A1 = 2, B1 = -1, C1 = 1;
+      const PRESETS = {
+        det: { a2: 1, b2: 1, c2: 5 },
+        ind: { a2: 4, b2: -2, c2: 2 },
+        inc: { a2: 2, b2: -1, c2: -3 },
+      };
+      const ORDER = ["det", "ind", "inc"];
+
+      const CX = 360, CY = 220, SC = 30;
+      const X_LIM = 10, Y_LIM = 6;
+
+      const svgStage = document.getElementById("svg-stage");
+      const gridLayer = document.getElementById("grid-layer");
+      const linesLayer = document.getElementById("lines-layer");
+      const ptLayer = document.getElementById("pt-layer");
+      const animLayer = document.getElementById("anim-layer");
+      const lblLayer = document.getElementById("lbl-layer");
+
+      const slA2 = document.getElementById("sl-a2");
+      const slB2 = document.getElementById("sl-b2");
+      const slC2 = document.getElementById("sl-c2");
+      const valA2 = document.getElementById("val-a2");
+      const valB2 = document.getElementById("val-b2");
+      const valC2 = document.getElementById("val-c2");
+      const statDet = document.getElementById("stat-det");
+      const statDxy = document.getElementById("stat-dxy");
+      const statSol = document.getElementById("stat-sol");
+      const statKind = document.getElementById("stat-kind");
+      const eqL1 = document.getElementById("eq-l1");
+      const eqL2 = document.getElementById("eq-l2");
+      const eqL2Tag = document.getElementById("eq-l2-tag");
+      const captionEl = document.getElementById("caption");
+      const modeBtns = Array.from(document.querySelectorAll("#mode-group [data-mode]"));
+
+      const deckTabs = LabKit.initDeckTabs();
+
+      function toSvg(wx, wy) {
+        return { x: CX + wx * SC, y: CY - wy * SC };
+      }
+
+      function fmtNum(v) {
+        if (Math.abs(v) < 1e-9) return "0";
+        const s = Number.isInteger(Math.round(v * 1e6) / 1e6)
+          ? String(Math.round(v))
+          : v.toFixed(2).replace(/\.?0+$/, "");
+        return s.replace(".", ",").replace("-", "−");
+      }
+
+      function fmtTexNum(v) {
+        if (Math.abs(v) < 1e-9) return "0";
+        const s = Number.isInteger(Math.round(v * 1e6) / 1e6)
+          ? String(Math.round(v))
+          : v.toFixed(2).replace(/\.?0+$/, "");
+        return s.replace(".", "{,}");
+      }
+
+      function fmtCoeff(v, varName, isFirst, forTex) {
+        if (Math.abs(v) < 1e-9) return "";
+        const absV = Math.abs(v);
+        const numStr = Math.abs(absV - 1) < 1e-9 ? "" : (forTex ? fmtTexNum(absV) : fmtNum(absV));
+        if (isFirst) return (v < 0 ? (forTex ? "-" : "−") : "") + numStr + varName;
+        return (v < 0 ? (forTex ? " - " : " − ") : " + ") + numStr + varName;
+      }
+
+      function formatEqPlain(a, b, c) {
+        const t1 = fmtCoeff(a, "x", true, false);
+        const t2 = fmtCoeff(b, "y", !t1, false);
+        return `${(t1 + t2) || "0"} = ${fmtNum(c)}`;
+      }
+
+      function formatEqTex(a, b, c) {
+        const t1 = fmtCoeff(a, "x", true, true);
+        const t2 = fmtCoeff(b, "y", !t1, true);
+        return `${(t1 + t2) || "0x + 0y"} = ${fmtTexNum(c)}`;
+      }
+
+      function clipLine(a, b, c, limX, limY) {
+        if (Math.abs(a) < 1e-9 && Math.abs(b) < 1e-9) return null;
+        const pts = [];
+        const addIf = (x, y) => {
+          if (x >= -limX - 1e-6 && x <= limX + 1e-6 && y >= -limY - 1e-6 && y <= limY + 1e-6) {
+            const cx = LabKit.clamp(x, -limX, limX);
+            const cy = LabKit.clamp(y, -limY, limY);
+            if (!pts.some((p) => Math.hypot(p.x - cx, p.y - cy) < 1e-4)) pts.push({ x: cx, y: cy });
+          }
+        };
+        if (Math.abs(b) > 1e-9) {
+          addIf(-limX, (c - a * (-limX)) / b);
+          addIf(limX, (c - a * limX) / b);
+        }
+        if (Math.abs(a) > 1e-9) {
+          addIf((c - b * (-limY)) / a, -limY);
+          addIf((c - b * limY) / a, limY);
+        }
+        if (pts.length < 2) return null;
+        pts.sort((p, q) => (p.x - q.x) || (p.y - q.y));
+        return [pts[0], pts[pts.length - 1]];
+      }
+
+      function drawStaticGrid() {
+        const tl = toSvg(-X_LIM, Y_LIM);
+        const br = toSvg(X_LIM, -Y_LIM);
+        for (let k = -X_LIM; k <= X_LIM; k++) {
+          if (k === 0) continue;
+          const x = toSvg(k, 0).x;
+          LabKit.svgEl("line", {
+            x1: x, y1: tl.y, x2: x, y2: br.y,
+            stroke: k % 2 === 0 ? "rgba(255,255,255,0.065)" : "rgba(255,255,255,0.025)",
+            "stroke-width": 1
+          }, gridLayer);
+        }
+        for (let k = -Y_LIM; k <= Y_LIM; k++) {
+          if (k === 0) continue;
+          const y = toSvg(0, k).y;
+          LabKit.svgEl("line", {
+            x1: tl.x, y1: y, x2: br.x, y2: y,
+            stroke: k % 2 === 0 ? "rgba(255,255,255,0.065)" : "rgba(255,255,255,0.025)",
+            "stroke-width": 1
+          }, gridLayer);
+        }
+
+        const xL = toSvg(-X_LIM - 0.5, 0), xR = toSvg(X_LIM + 0.6, 0);
+        const yB = toSvg(0, -Y_LIM - 0.3), yT = toSvg(0, Y_LIM + 0.45);
+        LabKit.svgEl("line", { x1: xL.x, y1: xL.y, x2: xR.x, y2: xR.y, stroke: "#71717a", "stroke-width": 1.3 }, gridLayer);
+        LabKit.svgEl("line", { x1: yB.x, y1: yB.y, x2: yT.x, y2: yT.y, stroke: "#71717a", "stroke-width": 1.3 }, gridLayer);
+        LabKit.svgEl("polygon", { points: `${xR.x + 5},${xR.y} ${xR.x - 2},${xR.y - 3.5} ${xR.x - 2},${xR.y + 3.5}`, fill: "#71717a" }, gridLayer);
+        LabKit.svgEl("polygon", { points: `${yT.x},${yT.y - 5} ${yT.x - 3.5},${yT.y + 2} ${yT.x + 3.5},${yT.y + 2}`, fill: "#71717a" }, gridLayer);
+
+        LabKit.svgEl("text", { x: xR.x - 4, y: xR.y - 10, class: "svg-axis-lbl", "text-anchor": "end" }, gridLayer).textContent = "x";
+        LabKit.svgEl("text", { x: yT.x + 12, y: yT.y + 4, class: "svg-axis-lbl", "text-anchor": "start" }, gridLayer).textContent = "y";
+
+        for (let k = -8; k <= 8; k += 2) {
+          if (k === 0) continue;
+          const p = toSvg(k, 0);
+          LabKit.svgEl("line", { x1: p.x, y1: p.y - 3, x2: p.x, y2: p.y + 3, stroke: "#71717a", "stroke-width": 1 }, gridLayer);
+          LabKit.svgEl("text", { x: p.x, y: p.y + 15, class: "svg-tick", "text-anchor": "middle" }, gridLayer).textContent = k < 0 ? `−${Math.abs(k)}` : String(k);
+        }
+        for (let k = -4; k <= 4; k += 2) {
+          if (k === 0) continue;
+          const p = toSvg(0, k);
+          LabKit.svgEl("line", { x1: p.x - 3, y1: p.y, x2: p.x + 3, y2: p.y, stroke: "#71717a", "stroke-width": 1 }, gridLayer);
+          LabKit.svgEl("text", { x: p.x - 8, y: p.y + 3.5, class: "svg-tick", "text-anchor": "end" }, gridLayer).textContent = k < 0 ? `−${Math.abs(k)}` : String(k);
+        }
+        LabKit.svgEl("text", { x: CX - 8, y: CY + 14, class: "svg-tick", "text-anchor": "end" }, gridLayer).textContent = "0";
+      }
+
+      const lineL1 = LabKit.svgEl("line", { stroke: "#60a5fa", "stroke-linecap": "round" }, linesLayer);
+      const lineL2 = LabKit.svgEl("line", { stroke: "#34d399", "stroke-linecap": "round" }, linesLayer);
+      const guideX = LabKit.svgEl("line", { stroke: "#f59e0b", "stroke-width": 1.3, "stroke-dasharray": "4 3", opacity: 0 }, ptLayer);
+      const guideY = LabKit.svgEl("line", { stroke: "#f59e0b", "stroke-width": 1.3, "stroke-dasharray": "4 3", opacity: 0 }, ptLayer);
+      const ptHalo = LabKit.svgEl("circle", { r: 10, fill: "#f59e0b", "fill-opacity": 0.18, opacity: 0 }, ptLayer);
+      const ptDot = LabKit.svgEl("circle", { r: 5, fill: "#f59e0b", stroke: "#050508", "stroke-width": 1.8, opacity: 0 }, ptLayer);
+
+      // Elementos animados de 60 FPS (sin creación DOM dentro del loop)
+      const slideHalo = LabKit.svgEl("circle", { r: 9, fill: "#34d399", "fill-opacity": 0.22, opacity: 0 }, animLayer);
+      const slideDot = LabKit.svgEl("circle", { r: 4.2, fill: "#6ee7b7", stroke: "#050508", "stroke-width": 1.4, opacity: 0 }, animLayer);
+      const parBridge = LabKit.svgEl("line", { stroke: "#fbbf24", "stroke-width": 1.6, "stroke-dasharray": "3 3", opacity: 0 }, animLayer);
+      const parEnd1 = LabKit.svgEl("circle", { r: 3.2, fill: "#60a5fa", opacity: 0 }, animLayer);
+      const parEnd2 = LabKit.svgEl("circle", { r: 3.2, fill: "#34d399", opacity: 0 }, animLayer);
+
+      const pillL1Bg = LabKit.svgEl("rect", { rx: 5, fill: "rgba(5,5,8,0.86)", stroke: "rgba(96,165,250,0.45)", "stroke-width": 1 }, lblLayer);
+      const pillL1Txt = LabKit.svgEl("text", { class: "svg-eq-txt", fill: "#93c5fd", "text-anchor": "middle" }, lblLayer);
+      const pillL2Bg = LabKit.svgEl("rect", { rx: 5, fill: "rgba(5,5,8,0.86)", stroke: "rgba(52,211,153,0.45)", "stroke-width": 1 }, lblLayer);
+      const pillL2Txt = LabKit.svgEl("text", { class: "svg-eq-txt", fill: "#6ee7b7", "text-anchor": "middle" }, lblLayer);
+      const pillPtBg = LabKit.svgEl("rect", { rx: 5, fill: "rgba(5,5,8,0.9)", stroke: "rgba(245,158,11,0.55)", "stroke-width": 1 }, lblLayer);
+      const pillPtTxt = LabKit.svgEl("text", { class: "svg-pt-txt", fill: "#fbbf24", "text-anchor": "middle" }, lblLayer);
+      const bannerTxt = LabKit.svgEl("text", { x: 360, y: 408, "text-anchor": "middle", "font-size": 12.5, "font-weight": 600, class: "svg-lbl" }, lblLayer);
+
+      function placePill(bg, txt, cx, cy, label, show) {
+        if (!show) {
+          bg.setAttribute("opacity", "0");
+          txt.setAttribute("opacity", "0");
+          return;
+        }
+        txt.textContent = label;
+        const w = Math.max(66, label.length * 7.2 + 18);
+        const h = 23;
+        const px = LabKit.clamp(cx, 28 + w * 0.5, 692 - w * 0.5);
+        const py = LabKit.clamp(cy, 24 + h * 0.5, 412 - h * 0.5);
+        LabKit.setAttrs(bg, { x: (px - w * 0.5).toFixed(1), y: (py - h * 0.5).toFixed(1), width: w.toFixed(1), height: h, opacity: 1 });
+        LabKit.setAttrs(txt, { x: px.toFixed(1), y: (py + 4).toFixed(1), opacity: 1 });
+      }
+
+      drawStaticGrid();
+      LabKit.renderTex(eqL1, "2x - y = 1", "2x − y = 1");
+
+      const sim = {
+        ta2: 1, tb2: 1, tc2: 5,
+        ca2: 1, cb2: 1, cc2: 5,
+        kind: "det",
+        isZeroL2: false,
+        t: 0
+      };
+
+      function classifySystem(a2, b2, c2) {
+        const det = A1 * b2 - B1 * a2;
+        const dx = C1 * b2 - B1 * c2;
+        const dy = A1 * c2 - C1 * a2;
+        const isZeroL2 = Math.abs(a2) < 1e-9 && Math.abs(b2) < 1e-9;
+        let kind = "det";
+        if (isZeroL2) kind = Math.abs(c2) < 1e-9 ? "ind" : "inc";
+        else if (Math.abs(det) > 1e-9) kind = "det";
+        else if (Math.abs(dx) < 1e-9 && Math.abs(dy) < 1e-9) kind = "ind";
+        else kind = "inc";
+        return { det, dx, dy, isZeroL2, kind };
+      }
+
+      function updateTelemetry() {
+        const a2 = parseFloat(slA2.value);
+        const b2 = parseFloat(slB2.value);
+        const c2 = parseFloat(slC2.value);
+        sim.ta2 = a2;
+        sim.tb2 = b2;
+        sim.tc2 = c2;
+
+        valA2.textContent = fmtNum(a2);
+        valB2.textContent = fmtNum(b2);
+        valC2.textContent = fmtNum(c2);
+
+        const cls = classifySystem(a2, b2, c2);
+        const { det, dx, dy, isZeroL2, kind } = cls;
+        sim.kind = kind;
+        sim.isZeroL2 = isZeroL2;
+
+        modeBtns.forEach((b) => {
+          const on = b.dataset.mode === kind;
+          b.classList.toggle("active", on);
+          b.setAttribute("aria-pressed", String(on));
+        });
+
+        let x0 = 0, y0 = 0;
+        if (kind === "det") {
+          x0 = dx / det;
+          y0 = dy / det;
+        }
+
+        const dS = fmtNum(det), dxS = fmtNum(dx), dyS = fmtNum(dy);
+        const dT = fmtTexNum(det), dxT = fmtTexNum(dx), dyT = fmtTexNum(dy);
+        statDet.textContent = dS;
+        statDet.style.color = kind === "det" ? "#60a5fa" : (kind === "ind" ? "#34d399" : "#f59e0b");
+        statDxy.textContent = `Δx = ${dxS} · Δy = ${dyS}`;
+
+        const eq2Tex = formatEqTex(a2, b2, c2);
+        LabKit.renderTex(eqL2, eq2Tex, formatEqPlain(a2, b2, c2));
+
+        if (kind === "det") {
+          statSol.textContent = `(${fmtNum(x0)}; ${fmtNum(y0)})`;
+          statSol.style.color = "#f59e0b";
+          statKind.textContent = "Solución única";
+          eqL2Tag.textContent = "secante";
+          captionEl.innerHTML =
+            `<strong>Compatible determinado (<span class="tex" data-tex="\\Delta = ${dT} \\neq 0"></span>):</strong> ` +
+            `por Cramer, <span class="tex" data-tex="x = \\dfrac{${dxT}}{${dT}} = ${fmtTexNum(x0)}"></span> y ` +
+            `<span class="tex" data-tex="y = \\dfrac{${dyT}}{${dT}} = ${fmtTexNum(y0)}"></span>.`;
+        } else if (kind === "ind") {
+          statSol.textContent = "∞ sol.";
+          statSol.style.color = "#34d399";
+          statKind.textContent = isZeroL2 ? "Fila trivial 0 = 0" : "Rectas coincidentes";
+          eqL2Tag.textContent = "coincidente";
+          captionEl.innerHTML = isZeroL2
+            ? `<strong>Caso borde (<span class="tex" data-tex="0x + 0y = 0"></span>):</strong> la segunda ecuación se cumple siempre y el sistema equivale a <span class="tex" data-tex="L_1: 2x - y = 1"></span> (<strong>compatible indeterminado</strong>).`
+            : `<strong>Compatible indeterminado (<span class="tex" data-tex="\\Delta = \\Delta_x = \\Delta_y = 0"></span>):</strong> <span class="tex" data-tex="L_1"></span> y <span class="tex" data-tex="L_2"></span> coinciden en todos sus puntos.`;
+        } else {
+          statSol.textContent = "∅";
+          statSol.style.color = "#fb7185";
+          statKind.textContent = isZeroL2 ? `Absurdo 0 = ${fmtNum(c2)}` : "Rectas paralelas";
+          eqL2Tag.textContent = isZeroL2 ? "absurda" : "paralela";
+          captionEl.innerHTML = isZeroL2
+            ? `<strong>Caso borde (<span class="tex" data-tex="0x + 0y = ${fmtTexNum(c2)}"></span>):</strong> aunque <span class="tex" data-tex="\\Delta = \\Delta_x = \\Delta_y = 0"></span>, la segunda fila es absurda: sistema <strong>incompatible</strong> (<span class="tex" data-tex="\\text{C.S.} = \\varnothing"></span>).`
+            : `<strong>Incompatible (<span class="tex" data-tex="\\Delta = 0"></span>, <span class="tex" data-tex="\\Delta_x = ${dxT}"></span>, <span class="tex" data-tex="\\Delta_y = ${dyT}"></span>):</strong> mismas pendientes pero distinto término independiente (<span class="tex" data-tex="\\text{C.S.} = \\varnothing"></span>).`;
+        }
+        LabKit.renderStaticTex(captionEl);
+      }
+
+      function renderGeometry() {
+        const a2 = sim.ca2, b2 = sim.cb2, c2 = sim.cc2;
+        const det = A1 * b2 - B1 * a2;
+        const dx = C1 * b2 - B1 * c2;
+        const dy = A1 * c2 - C1 * a2;
+        const isZeroL2 = Math.abs(a2) < 1e-4 && Math.abs(b2) < 1e-4;
+        const settled = Math.hypot(a2 - sim.ta2, b2 - sim.tb2, c2 - sim.tc2) < 0.03;
+        const activeKind = settled ? sim.kind : (isZeroL2 ? sim.kind : (Math.abs(det) > 0.03 ? "det" : sim.kind));
+        const coincident = !isZeroL2 && activeKind === "ind" && settled;
+
+        const seg1 = clipLine(A1, B1, C1, X_LIM, Y_LIM);
+        const seg2 = clipLine(a2, b2, c2, X_LIM, Y_LIM);
+
+        if (seg1) {
+          const p1 = toSvg(seg1[0].x, seg1[0].y);
+          const p2 = toSvg(seg1[1].x, seg1[1].y);
+          LabKit.setAttrs(lineL1, {
+            x1: p1.x.toFixed(1), y1: p1.y.toFixed(1), x2: p2.x.toFixed(1), y2: p2.y.toFixed(1),
+            "stroke-width": coincident ? 4.8 : 2.5, opacity: coincident ? 0.52 : 1
+          });
+        }
+        if (seg2) {
+          const q1 = toSvg(seg2[0].x, seg2[0].y);
+          const q2 = toSvg(seg2[1].x, seg2[1].y);
+          LabKit.setAttrs(lineL2, {
+            x1: q1.x.toFixed(1), y1: q1.y.toFixed(1), x2: q2.x.toFixed(1), y2: q2.y.toFixed(1),
+            "stroke-width": 2.5,
+            "stroke-dasharray": coincident ? "8 5" : "none",
+            "stroke-dashoffset": coincident ? (-sim.t * 28).toFixed(1) : "0",
+            opacity: 1
+          });
+        } else {
+          lineL2.setAttribute("opacity", "0");
+        }
+
+        const l1Pos = toSvg(3.0, 5.0);
+        placePill(pillL1Bg, pillL1Txt, l1Pos.x + 76, l1Pos.y + 4, "L₁: 2x − y = 1", true);
+
+        let x0 = 0, y0 = 0, inBox = false;
+        if (Math.abs(det) > 0.03 && !isZeroL2) {
+          x0 = dx / det;
+          y0 = dy / det;
+          inBox = Math.abs(x0) <= X_LIM - 0.3 && Math.abs(y0) <= Y_LIM - 0.3;
+        }
+
+        if (activeKind === "det" && inBox) {
+          const P = toSvg(x0, y0);
+          const Px = toSvg(x0, 0);
+          const Py = toSvg(0, y0);
+          const pulseR = 10 + 3.2 * Math.sin(sim.t * 3.6);
+          LabKit.setAttrs(guideX, { x1: P.x.toFixed(1), y1: P.y.toFixed(1), x2: Px.x.toFixed(1), y2: Px.y.toFixed(1), opacity: 0.75 });
+          LabKit.setAttrs(guideY, { x1: P.x.toFixed(1), y1: P.y.toFixed(1), x2: Py.x.toFixed(1), y2: Py.y.toFixed(1), opacity: 0.75 });
+          LabKit.setAttrs(ptHalo, {
+            cx: P.x.toFixed(1), cy: P.y.toFixed(1), r: pulseR.toFixed(2),
+            "fill-opacity": (0.16 + 0.09 * Math.sin(sim.t * 3.6)).toFixed(2), opacity: 1
+          });
+          LabKit.setAttrs(ptDot, { cx: P.x.toFixed(1), cy: P.y.toFixed(1), opacity: 1 });
+          const offX = P.x > 540 ? -64 : 64;
+          const offY = P.y < 70 ? 28 : -24;
+          placePill(pillPtBg, pillPtTxt, P.x + offX, P.y + offY, `P(${fmtNum(x0)}; ${fmtNum(y0)})`, true);
+        } else {
+          guideX.setAttribute("opacity", "0");
+          guideY.setAttribute("opacity", "0");
+          ptHalo.setAttribute("opacity", "0");
+          ptDot.setAttribute("opacity", "0");
+          placePill(pillPtBg, pillPtTxt, 0, 0, "", false);
+        }
+
+        // Indicador animado en rectas coincidentes o paralelas
+        if (coincident && seg2) {
+          const u = 0.5 + 0.42 * Math.sin(sim.t * 1.45);
+          const wx = LabKit.lerp(seg2[0].x, seg2[1].x, u);
+          const wy = LabKit.lerp(seg2[0].y, seg2[1].y, u);
+          const S = toSvg(wx, wy);
+          LabKit.setAttrs(slideHalo, { cx: S.x.toFixed(1), cy: S.y.toFixed(1), r: (9 + 2.5 * Math.sin(sim.t * 4)).toFixed(1), opacity: 1 });
+          LabKit.setAttrs(slideDot, { cx: S.x.toFixed(1), cy: S.y.toFixed(1), opacity: 1 });
+          parBridge.setAttribute("opacity", "0");
+          parEnd1.setAttribute("opacity", "0");
+          parEnd2.setAttribute("opacity", "0");
+        } else if (activeKind === "inc" && settled && !isZeroL2) {
+          slideHalo.setAttribute("opacity", "0");
+          slideDot.setAttribute("opacity", "0");
+          // Puente perpendicular animado deslizando a lo largo de L1 para mostrar distancia constante
+          const u = 0.5 + 0.45 * Math.sin(sim.t * 1.15);
+          const xOn1 = -1.5 + u * 3.8;
+          const yOn1 = 2 * xOn1 - 1;
+          const kDist = (a2 * xOn1 + b2 * yOn1 - c2) / (a2 * a2 + b2 * b2 || 1);
+          const xOn2 = xOn1 - a2 * kDist;
+          const yOn2 = yOn1 - b2 * kDist;
+          const P1 = toSvg(xOn1, yOn1);
+          const P2 = toSvg(xOn2, yOn2);
+          LabKit.setAttrs(parBridge, { x1: P1.x.toFixed(1), y1: P1.y.toFixed(1), x2: P2.x.toFixed(1), y2: P2.y.toFixed(1), opacity: 0.85 });
+          LabKit.setAttrs(parEnd1, { cx: P1.x.toFixed(1), cy: P1.y.toFixed(1), opacity: 0.9 });
+          LabKit.setAttrs(parEnd2, { cx: P2.x.toFixed(1), cy: P2.y.toFixed(1), opacity: 0.9 });
+        } else {
+          slideHalo.setAttribute("opacity", "0");
+          slideDot.setAttribute("opacity", "0");
+          parBridge.setAttribute("opacity", "0");
+          parEnd1.setAttribute("opacity", "0");
+          parEnd2.setAttribute("opacity", "0");
+        }
+
+        const l2Plain = `L₂: ${formatEqPlain(sim.ta2, sim.tb2, sim.tc2)}`;
+        if (seg2) {
+          const pick = toSvg(seg2[0].x * 0.72 + seg2[1].x * 0.28, seg2[0].y * 0.72 + seg2[1].y * 0.28);
+          placePill(pillL2Bg, pillL2Txt, pick.x - 10, pick.y - 24, l2Plain, true);
+        } else {
+          placePill(pillL2Bg, pillL2Txt, 360, 48, `L₂ degenerada: 0 = ${fmtNum(sim.tc2)}`, true);
+        }
+
+        if (activeKind === "det" && !inBox) {
+          bannerTxt.setAttribute("fill", "#fbbf24");
+          bannerTxt.textContent = `Corte fuera de la vista: (${fmtNum(x0)}; ${fmtNum(y0)})`;
+        } else if (activeKind === "inc" && !isZeroL2) {
+          bannerTxt.setAttribute("fill", "#fbbf24");
+          bannerTxt.textContent = "Rectas paralelas distintas · C.S. = ∅";
+        } else if (activeKind === "ind" && !isZeroL2) {
+          bannerTxt.setAttribute("fill", "#34d399");
+          bannerTxt.textContent = "Rectas coincidentes · infinitas soluciones";
+        } else {
+          bannerTxt.textContent = "";
+        }
+      }
+
+      function renderFrame(dt) {
+        sim.t += dt;
+        const k = 1 - Math.exp(-12 * dt);
+        sim.ca2 = LabKit.lerp(sim.ca2, sim.ta2, k);
+        sim.cb2 = LabKit.lerp(sim.cb2, sim.tb2, k);
+        sim.cc2 = LabKit.lerp(sim.cc2, sim.tc2, k);
+        renderGeometry();
+      }
+
+      function applyPreset(name, instant) {
+        const p = PRESETS[name] || PRESETS.det;
+        slA2.value = String(p.a2);
+        slB2.value = String(p.b2);
+        slC2.value = String(p.c2);
+        [slA2, slB2, slC2].forEach((s) => LabKit.syncRange(s));
+        if (instant) {
+          sim.ca2 = p.a2; sim.cb2 = p.b2; sim.cc2 = p.c2;
+        }
+        updateTelemetry();
+        renderGeometry();
+      }
+
+      modeBtns.forEach((b) => b.addEventListener("click", () => applyPreset(b.dataset.mode, false)));
+      LabKit.bindSlider(slA2, () => { sim.ca2 = parseFloat(slA2.value); updateTelemetry(); renderGeometry(); });
+      LabKit.bindSlider(slB2, () => { sim.cb2 = parseFloat(slB2.value); updateTelemetry(); renderGeometry(); });
+      LabKit.bindSlider(slC2, () => { sim.cc2 = parseFloat(slC2.value); updateTelemetry(); renderGeometry(); });
+
+      // Arrastre directo 1:1 en el plano para desplazar L2 sobre cualquier punto (ajusta c2)
+      function moveLineToPointer(pt) {
+        const wx = (pt.x - CX) / SC;
+        const wy = (CY - pt.y) / SC;
+        const a2 = parseFloat(slA2.value);
+        const b2 = parseFloat(slB2.value);
+        if (Math.abs(a2) < 1e-6 && Math.abs(b2) < 1e-6) return;
+        const rawC = LabKit.clamp(a2 * wx + b2 * wy, -6, 6);
+        const snappedC = Math.round(rawC * 2) / 2;
+        slC2.value = String(snappedC);
+        LabKit.syncRange(slC2);
+        sim.cc2 = rawC;
+        updateTelemetry();
+        renderGeometry();
+      }
+
+      LabKit.bindPointerDrag(svgStage, {
+        onStart(pt) {
+          svgStage.classList.add("dragging");
+          moveLineToPointer(pt);
+        },
+        onMove(pt) {
+          moveLineToPointer(pt);
+        },
+        onEnd() {
+          svgStage.classList.remove("dragging");
+          sim.cc2 = parseFloat(slC2.value);
+          renderGeometry();
+        }
+      });
+
+      LabKit.bindReset("#btn-reset", () => {
+        deckTabs.select("ctrl");
+        applyPreset("det", false);
+      });
+
+      document.addEventListener("keydown", (ev) => {
+        if (ev.key === "1") applyPreset("det", false);
+        else if (ev.key === "2") applyPreset("ind", false);
+        else if (ev.key === "3") applyPreset("inc", false);
+        else if (ev.key === "ArrowRight" || ev.key === "ArrowLeft") {
+          const active = modeBtns.find((b) => b.classList.contains("active"));
+          const cur = active ? active.dataset.mode : "det";
+          const delta = ev.key === "ArrowRight" ? 1 : -1;
+          applyPreset(ORDER[(ORDER.indexOf(cur) + delta + ORDER.length) % ORDER.length], false);
+        }
+      });
+
+      const initStep = new URLSearchParams(window.location.search).get("step");
+      applyPreset(PRESETS[initStep] ? initStep : "det", true);
+      const loop = LabKit.createLoop(renderFrame);
+      loop.start();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="es" data-arch="lab-amoled">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UNI • Trigonometría S14 — Resolución de Triángulos Oblicuángulos</title>
+  <link rel="stylesheet" href="./vendor/katex/katex.min.css" />
+  <link rel="stylesheet" href="lab-core.css?v=8" />
+</head>
+<body>
+  <div class="wrap lab2d-wrap">
+    <div class="control-row">
+      <div class="btn-group" id="mode-group" role="group" aria-label="Casos del criterio LLA">
+        <button type="button" class="step-btn active" data-mode="unique" aria-pressed="true">Solución única</button>
+        <button type="button" class="step-btn" data-mode="ambig" aria-pressed="false">Caso ambiguo (2)</button>
+        <button type="button" class="step-btn" data-mode="right" aria-pressed="false">Rectángulo (<span class="tex" data-tex="a=h">a = h</span>)</button>
+        <button type="button" class="step-btn" data-mode="none" aria-pressed="false">Sin solución</button>
+      </div>
+      <div class="btn-group lab2d-reset-wrap">
+        <button type="button" class="step-btn play-on" id="btn-anim" aria-pressed="true">Pausar</button>
+        <button type="button" class="step-btn" id="btn-reset">Reiniciar</button>
+      </div>
+    </div>
+
+    <div class="lab2d-layout">
+      <div class="lab2d-stage-col">
+        <section class="lab2d-canvas-card" aria-label="Construcción geométrica del criterio LLA">
+          <div class="lab2d-canvas-head">
+            <span class="lab2d-canvas-title">Construcción LLA (<span class="tex" data-tex="b = 6{,}0">b = 6,0</span> fijo)</span>
+            <span class="lab2d-legend">
+              <span class="lab2d-leg-item"><i class="lab2d-leg-line" style="background:#60a5fa"></i><span>Solución 1 (<span class="tex" data-tex="B_1">B₁</span>)</span></span>
+              <span class="lab2d-leg-item"><i class="lab2d-leg-line" style="background:#34d399"></i><span>Solución 2 (<span class="tex" data-tex="B_2">B₂</span>)</span></span>
+              <span class="lab2d-leg-item"><i class="lab2d-leg-line dashed" style="--c:#f59e0b"></i><span>Arco radio <span class="tex" data-tex="a">a</span></span></span>
+            </span>
+          </div>
+          <div class="lab2d-svg-box">
+            <svg id="svg-tri" viewBox="0 0 700 420" role="img" aria-label="Construcción de triángulos oblicuángulos dados A, b y a">
+              <defs>
+                <radialGradient id="tri-bg" cx="46%" cy="54%" r="68%">
+                  <stop offset="0%" stop-color="#0d0e15" />
+                  <stop offset="68%" stop-color="#06060a" />
+                  <stop offset="100%" stop-color="#040406" />
+                </radialGradient>
+                <pattern id="tri-hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(42)">
+                  <line x1="0" y1="0" x2="0" y2="8" stroke="#60a5fa" stroke-width="1" stroke-opacity="0.16" />
+                </pattern>
+                <clipPath id="tri-clip">
+                  <rect x="20" y="18" width="660" height="384" rx="8" />
+                </clipPath>
+              </defs>
+
+              <rect x="20" y="18" width="660" height="384" rx="8" fill="url(#tri-bg)" stroke="rgba(255,255,255,0.06)" stroke-width="1" />
+
+              <g clip-path="url(#tri-clip)">
+                <!-- Rayo base desde A -->
+                <line x1="68" y1="340" x2="660" y2="340" stroke="#3f3f46" stroke-width="1.35" stroke-dasharray="5 4" />
+                <text x="650" y="362" class="svg-tick" text-anchor="end">rayo base (c)</text>
+
+                <!-- Rellenos de triángulos válidos -->
+                <polygon id="tri-fill-1" points="" fill="#60a5fa" fill-opacity="0.11" />
+                <polygon id="tri-hatch-1" points="" fill="url(#tri-hatch)" />
+                <polygon id="tri-fill-2" points="" fill="#34d399" fill-opacity="0.12" visibility="hidden" />
+
+                <!-- Arco circular de centro C y radio a -->
+                <circle id="arc-a" cx="260" cy="180" r="120" fill="none" stroke="#f59e0b" stroke-width="1.45" stroke-dasharray="5 4" opacity="0.62" />
+
+                <!-- Altura h = b sen A -->
+                <line id="alt-h" x1="260" y1="180" x2="260" y2="340" stroke="#a1a1aa" stroke-width="1.3" stroke-dasharray="3 3" />
+                <rect id="right-mark" x="260" y="328" width="12" height="12" fill="none" stroke="#a1a1aa" stroke-width="1.15" />
+
+                <!-- Arco del ángulo A -->
+                <path id="ang-A-arc" d="" fill="rgba(244,244,245,0.08)" stroke="#e4e4e7" stroke-width="1.4" />
+                <text id="lbl-ang-A" x="128" y="326" font-size="12" fill="#e4e4e7" class="svg-num">A = 35°</text>
+
+                <!-- Lado fijo b = AC -->
+                <line id="side-b" x1="92" y1="340" x2="260" y2="180" stroke="#e4e4e7" stroke-width="2.6" stroke-linecap="round" />
+
+                <!-- Solución 1: C-B1 y A-B1 -->
+                <line id="side-c1" x1="92" y1="340" x2="450" y2="340" stroke="#60a5fa" stroke-width="2.5" stroke-linecap="round" />
+                <line id="side-a1" x1="260" y1="180" x2="450" y2="340" stroke="#60a5fa" stroke-width="2.6" stroke-linecap="round" />
+
+                <!-- Solución 2 (caso ambiguo): C-B2 y A-B2 -->
+                <line id="side-c2" x1="92" y1="340" x2="200" y2="340" stroke="#34d399" stroke-width="2.4" stroke-linecap="round" visibility="hidden" />
+                <line id="side-a2" x1="260" y1="180" x2="200" y2="340" stroke="#34d399" stroke-width="2.5" stroke-linecap="round" visibility="hidden" />
+
+                <!-- Segmento guía cuando a < h -->
+                <line id="side-short" x1="260" y1="180" x2="260" y2="270" stroke="#fb7185" stroke-width="2.4" stroke-linecap="round" visibility="hidden" />
+
+                <!-- Puntos clave y capa animada de compás -->
+                <g id="anim-layer" pointer-events="none"></g>
+                <circle id="pt-H" cx="260" cy="340" r="3.4" fill="#a1a1aa" />
+                <circle id="pt-A" cx="92" cy="340" r="5" fill="#e4e4e7" stroke="#050508" stroke-width="1.8" />
+                <circle id="pt-C" cx="260" cy="180" r="5" fill="#f59e0b" stroke="#050508" stroke-width="1.8" />
+                <circle id="pt-B1" cx="450" cy="340" r="5.5" fill="#60a5fa" stroke="#050508" stroke-width="1.8" />
+                <circle id="pt-B2" cx="200" cy="340" r="5.5" fill="#34d399" stroke="#050508" stroke-width="1.8" visibility="hidden" />
+
+                <!-- Etiquetas -->
+                <text id="lbl-A" x="78" y="362" font-size="13" fill="#fafafa" class="svg-lbl">A</text>
+                <text id="lbl-C" x="260" y="164" font-size="13" fill="#fbbf24" text-anchor="middle" class="svg-lbl">C</text>
+                <text id="lbl-H" x="260" y="360" font-size="11.5" fill="#a1a1aa" text-anchor="middle" class="svg-lbl">H</text>
+                <text id="lbl-B1" x="450" y="362" font-size="13" fill="#60a5fa" text-anchor="middle" class="svg-lbl">B₁</text>
+                <text id="lbl-B2" x="200" y="362" font-size="13" fill="#34d399" text-anchor="middle" class="svg-lbl" visibility="hidden">B₂</text>
+
+                <text id="lbl-b" x="160" y="250" font-size="12" fill="#e4e4e7" class="svg-num">b = 6,0</text>
+                <text id="lbl-h" x="272" y="264" font-size="11.5" fill="#a1a1aa" class="svg-num">h = 3,44</text>
+                <text id="lbl-a1" x="366" y="250" font-size="12" fill="#60a5fa" class="svg-num">a = 7,2</text>
+                <text id="lbl-a2" x="218" y="264" font-size="11.5" fill="#34d399" class="svg-num" visibility="hidden">a</text>
+              </g>
+            </svg>
+          </div>
+        </section>
+
+        <p class="lab2d-note" id="caption">
+          Ajusta el ángulo <span class="tex" data-tex="A">A</span> y el lado <span class="tex" data-tex="a">a</span> para comparar con la altura crítica <span class="tex" data-tex="h = b\operatorname{sen}A">h = b sen A</span>.
+        </p>
+      </div>
+
+      <aside class="lab2d-deck" aria-label="Panel de control y teoremas de triángulos oblicuángulos">
+        <div class="lab2d-deck-tabs" role="tablist">
+          <button type="button" class="lab2d-tab-btn active" role="tab" data-pane="ctrl" aria-selected="true">Controles</button>
+          <button type="button" class="lab2d-tab-btn" role="tab" data-pane="rules" aria-selected="false">Teoremas</button>
+        </div>
+
+        <div class="lab2d-deck-pane" data-pane="ctrl" role="tabpanel">
+          <div class="lab2d-stats">
+            <div class="lab2d-stat">
+              <span class="lab2d-stat-label">Régimen LLA</span>
+              <span class="lab2d-stat-val" id="stat-reg" style="color:#60a5fa">1 solución</span>
+              <span class="lab2d-stat-sub" id="stat-cond">a ≥ b</span>
+            </div>
+            <div class="lab2d-stat">
+              <span class="lab2d-stat-label">Circundiámetro <span class="tex" data-tex="2R">2R</span></span>
+              <span class="lab2d-stat-val" id="stat-2r">12,55</span>
+              <span class="lab2d-stat-sub" id="stat-h">h = 3,44</span>
+            </div>
+          </div>
+
+          <div class="lab2d-section">
+            <span class="lab2d-section-title">Triángulos obtenidos</span>
+            <div class="lab2d-eq-list">
+              <div class="lab2d-eq-row">
+                <span class="lab2d-eq-left">
+                  <i class="lab2d-leg-dot" style="--c:#a1a1aa"></i>
+                  <span class="lab2d-eq-math" id="eq-h">h = 6,0·sen 35° = 3,44</span>
+                </span>
+                <span class="lab2d-eq-tag">crítica</span>
+              </div>
+              <div class="lab2d-eq-row">
+                <span class="lab2d-eq-left">
+                  <i class="lab2d-leg-dot" style="--c:#60a5fa"></i>
+                  <span class="lab2d-eq-math" id="eq-s1">B₁ = 28,6° · c₁ = 11,15</span>
+                </span>
+                <span class="lab2d-eq-tag" id="tag-s1">agudo</span>
+              </div>
+              <div class="lab2d-eq-row">
+                <span class="lab2d-eq-left">
+                  <i class="lab2d-leg-dot" style="--c:#34d399"></i>
+                  <span class="lab2d-eq-math" id="eq-s2">Sin segunda solución</span>
+                </span>
+                <span class="lab2d-eq-tag" id="tag-s2">—</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="lab2d-section">
+            <span class="lab2d-section-title">Parámetros (<span class="tex" data-tex="b = 6{,}0">b = 6,0</span>)</span>
+            <div class="lab2d-sliders">
+              <div class="lab2d-slider-row" style="--c:#f59e0b">
+                <div class="lab2d-slider-top">
+                  <span>Ángulo <span class="tex" data-tex="A">A</span></span>
+                  <span class="lab2d-slider-val" id="val-A">35°</span>
+                </div>
+                <input id="sl-A" type="range" min="20" max="70" step="1" value="35" aria-label="Ángulo A en grados" />
+              </div>
+
+              <div class="lab2d-slider-row" style="--c:#60a5fa">
+                <div class="lab2d-slider-top">
+                  <span>Lado opuesto <span class="tex" data-tex="a">a</span></span>
+                  <span class="lab2d-slider-val" id="val-a">7,2</span>
+                </div>
+                <input id="sl-a" type="range" min="2" max="10" step="0.1" value="7.2" aria-label="Longitud del lado opuesto a" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lab2d-deck-pane" data-pane="rules" role="tabpanel" hidden>
+          <div class="lab2d-section">
+            <span class="lab2d-section-title">Leyes en triángulos oblicuángulos</span>
+            <div class="lab2d-rule-list">
+              <div class="lab2d-rule">
+                <span class="lab2d-rule-title">Ley de Senos</span>
+                <span class="lab2d-rule-math"><span class="tex" data-tex="\dfrac{a}{\operatorname{sen}A} = \dfrac{b}{\operatorname{sen}B} = \dfrac{c}{\operatorname{sen}C} = 2R">a / sen A = 2R</span></span>
+              </div>
+              <div class="lab2d-rule">
+                <span class="lab2d-rule-title">Ley de Cosenos</span>
+                <span class="lab2d-rule-math"><span class="tex" data-tex="a^2 = b^2 + c^2 - 2bc\cos A">a² = b² + c² − 2bc cos A</span></span>
+              </div>
+              <div class="lab2d-rule">
+                <span class="lab2d-rule-title">Criterio LLA (para <span class="tex" data-tex="A < 90^\circ">A &lt; 90°</span>)</span>
+                <span class="lab2d-rule-desc">Sea <span class="tex" data-tex="h = b\operatorname{sen}A">h = b sen A</span>: si <span class="tex" data-tex="a < h">a &lt; h</span> no existe triángulo; si <span class="tex" data-tex="a = h">a = h</span> es rectángulo; si <span class="tex" data-tex="h < a < b">h &lt; a &lt; b</span> existen dos triángulos con <span class="tex" data-tex="B_1 + B_2 = 180^\circ">B₁ + B₂ = 180°</span>; si <span class="tex" data-tex="a \ge b">a ≥ b</span> hay solución única.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script src="./vendor/katex/katex.min.js"></script>
+  <script src="lab-core.js?v=9"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      const B_FIXED = 6.0;
+      const AX = 92;
+      const AY = 340;
+      const SCALE = 44; // px por unidad (con ajuste dinámico si c1 se extiende)
+
+      const PRESETS = {
+        unique: { A: 35, a: 7.2 },
+        ambig: { A: 30, a: 4.2 },
+        right: { A: 30, a: 3.0 },
+        none: { A: 50, a: 3.0 }
+      };
+
+      const state = { A: 35, a: 7.2, curA: 35, cur_a: 7.2, t: 0, isAnim: true };
+      const geomState = { cx: 260, cy: 180, rPx: 120, b1x: 450, b2x: 200, regime: "unique", hasB1: true, hasB2: false };
+
+      const animLayer = document.getElementById("anim-layer");
+      const btnAnim = document.getElementById("btn-anim");
+      const slA = document.getElementById("sl-A");
+      const sl_a = document.getElementById("sl-a");
+      const valA = document.getElementById("val-A");
+      const val_a = document.getElementById("val-a");
+
+      // Pool fijo de compás animado (0 DOM writes en rAF)
+      const compassArm = LabKit.svgEl("line", { stroke: "#fbbf24", "stroke-width": 1.6, "stroke-dasharray": "4 3", opacity: 0.72 }, animLayer);
+      const compassHalo = LabKit.svgEl("circle", { r: 8.5, fill: "#fbbf24", "fill-opacity": 0.25 }, animLayer);
+      const compassDot = LabKit.svgEl("circle", { r: 4, fill: "#fcd34d", stroke: "#050508", "stroke-width": 1.3 }, animLayer);
+      const haloB1 = LabKit.svgEl("circle", { r: 10, fill: "#60a5fa", "fill-opacity": 0.22, opacity: 0 }, animLayer);
+      const haloB2 = LabKit.svgEl("circle", { r: 10, fill: "#34d399", "fill-opacity": 0.22, opacity: 0 }, animLayer);
+
+      const elFill1 = document.getElementById("tri-fill-1");
+      const elHatch1 = document.getElementById("tri-hatch-1");
+      const elFill2 = document.getElementById("tri-fill-2");
+      const elArc = document.getElementById("arc-a");
+      const elAltH = document.getElementById("alt-h");
+      const elRight = document.getElementById("right-mark");
+      const elAngArc = document.getElementById("ang-A-arc");
+      const elLblAngA = document.getElementById("lbl-ang-A");
+      const elSideB = document.getElementById("side-b");
+      const elSideC1 = document.getElementById("side-c1");
+      const elSideA1 = document.getElementById("side-a1");
+      const elSideC2 = document.getElementById("side-c2");
+      const elSideA2 = document.getElementById("side-a2");
+      const elShort = document.getElementById("side-short");
+
+      const elPtH = document.getElementById("pt-H");
+      const elPtC = document.getElementById("pt-C");
+      const elPtB1 = document.getElementById("pt-B1");
+      const elPtB2 = document.getElementById("pt-B2");
+
+      const elLblC = document.getElementById("lbl-C");
+      const elLblH = document.getElementById("lbl-H");
+      const elLblB1 = document.getElementById("lbl-B1");
+      const elLblB2 = document.getElementById("lbl-B2");
+      const elLblB = document.getElementById("lbl-b");
+      const elLblHVal = document.getElementById("lbl-h");
+      const elLblA1 = document.getElementById("lbl-a1");
+      const elLblA2 = document.getElementById("lbl-a2");
+
+      const elStatReg = document.getElementById("stat-reg");
+      const elStatCond = document.getElementById("stat-cond");
+      const elStat2R = document.getElementById("stat-2r");
+      const elStatH = document.getElementById("stat-h");
+      const elEqH = document.getElementById("eq-h");
+      const elEqS1 = document.getElementById("eq-s1");
+      const elTagS1 = document.getElementById("tag-s1");
+      const elEqS2 = document.getElementById("eq-s2");
+      const elTagS2 = document.getElementById("tag-s2");
+      const elCaption = document.getElementById("caption");
+
+      const deckTabs = LabKit.initDeckTabs();
+      const modeBtns = Array.from(document.querySelectorAll("#mode-group .step-btn"));
+
+      function setActivePreset(regime) {
+        modeBtns.forEach((b) => {
+          const on = b.dataset.mode === regime;
+          b.classList.toggle("active", on);
+          b.setAttribute("aria-pressed", on ? "true" : "false");
+        });
+      }
+
+      function setAnimState(on) {
+        state.isAnim = Boolean(on);
+        btnAnim.classList.toggle("play-on", state.isAnim);
+        btnAnim.setAttribute("aria-pressed", String(state.isAnim));
+        btnAnim.textContent = state.isAnim ? "Pausar" : "Animar";
+      }
+
+      function computeRegime(Adeg, a) {
+        const Arad = (Adeg * Math.PI) / 180;
+        const sinA = Math.sin(Arad);
+        const cosA = Math.cos(Arad);
+        const h = B_FIXED * sinA;
+        const eps = 0.04;
+        let regime = "none";
+        let c1 = null, c2 = null, B1 = null, B2 = null;
+
+        if (a < h - eps) {
+          regime = "none";
+        } else if (Math.abs(a - h) <= eps) {
+          regime = "right";
+          c1 = B_FIXED * cosA;
+          B1 = 90;
+        } else if (a < B_FIXED - 1e-6) {
+          regime = "ambig";
+          const dx = Math.sqrt(Math.max(0, a * a - h * h));
+          c1 = B_FIXED * cosA + dx;
+          c2 = B_FIXED * cosA - dx;
+          const sinB = LabKit.clamp((B_FIXED * sinA) / a, -1, 1);
+          B1 = (Math.asin(sinB) * 180) / Math.PI;
+          B2 = 180 - B1;
+        } else {
+          regime = "unique";
+          const dx = Math.sqrt(Math.max(0, a * a - h * h));
+          c1 = B_FIXED * cosA + dx;
+          const sinB = LabKit.clamp((B_FIXED * sinA) / a, -1, 1);
+          B1 = (Math.asin(sinB) * 180) / Math.PI;
+        }
+        return { Arad, sinA, cosA, h, twoR: a / sinA, regime, c1, c2, B1, B2 };
+      }
+
+      function renderTelemetry() {
+        const Adeg = state.A;
+        const a = state.a;
+        const m = computeRegime(Adeg, a);
+        const { sinA, h, twoR, regime, c1, c2, B1, B2 } = m;
+
+        valA.textContent = `${Adeg}°`;
+        val_a.textContent = LabKit.fmt(a, 1);
+        setActivePreset(regime);
+
+        elStat2R.textContent = regime === "none" ? "—" : LabKit.fmt(twoR, 2);
+        elStatH.textContent = `h = ${LabKit.fmt(h, 2)}`;
+        LabKit.renderTex(elEqH, `h = 6{,}0\\operatorname{sen}${Adeg}^\\circ = ${LabKit.fmtTex(h, 2)}`, `h = 6,0·sen ${Adeg}° = ${LabKit.fmt(h, 2)}`);
+
+        if (regime === "unique") {
+          elStatReg.textContent = "1 solución";
+          elStatReg.style.color = "#60a5fa";
+          LabKit.renderTex(elStatCond, "a \\ge b", "a ≥ b");
+          elStatCond.className = "lab2d-stat-sub is-blue";
+          LabKit.renderTex(elEqS1, `B = ${LabKit.fmtTex(B1, 1)}^\\circ,\\; c = ${LabKit.fmtTex(c1, 2)}`, `B = ${LabKit.fmt(B1, 1)}° · c = ${LabKit.fmt(c1, 2)}`);
+          elTagS1.textContent = "único";
+          elEqS2.textContent = "Solo corta el rayo positivo en B";
+          elTagS2.textContent = "—";
+          elCaption.innerHTML = `<strong>Solución única (<span class="tex" data-tex="a \\ge b">a ≥ b</span>):</strong> el arco de radio ${LabKit.fmt(a, 1)} corta una sola vez el rayo base, determinando un único triángulo con <span class="tex" data-tex="B = ${LabKit.fmtTex(B1, 1)}^\\circ">B = ${LabKit.fmt(B1, 1)}°</span>.`;
+        } else if (regime === "ambig") {
+          elStatReg.textContent = "2 soluciones";
+          elStatReg.style.color = "#34d399";
+          LabKit.renderTex(elStatCond, "h < a < b", "h < a < b");
+          elStatCond.className = "lab2d-stat-sub is-ok";
+          LabKit.renderTex(elEqS1, `B_1 = ${LabKit.fmtTex(B1, 1)}^\\circ,\\; c_1 = ${LabKit.fmtTex(c1, 2)}`, `B₁ = ${LabKit.fmt(B1, 1)}° · c₁ = ${LabKit.fmt(c1, 2)}`);
+          elTagS1.textContent = "agudo";
+          LabKit.renderTex(elEqS2, `B_2 = ${LabKit.fmtTex(B2, 1)}^\\circ,\\; c_2 = ${LabKit.fmtTex(c2, 2)}`, `B₂ = ${LabKit.fmt(B2, 1)}° · c₂ = ${LabKit.fmt(c2, 2)}`);
+          elTagS2.textContent = "obtuso";
+          elCaption.innerHTML = `<strong>Caso ambiguo (<span class="tex" data-tex="h < a < b">h &lt; a &lt; b</span>):</strong> el arco corta en <span class="tex" data-tex="B_1">B₁</span> y <span class="tex" data-tex="B_2">B₂</span>, generando dos triángulos válidos con ángulos suplementarios (<span class="tex" data-tex="B_1 + B_2 = 180^\\circ">B₁ + B₂ = 180°</span>).`;
+        } else if (regime === "right") {
+          elStatReg.textContent = "Rectángulo";
+          elStatReg.style.color = "#f59e0b";
+          LabKit.renderTex(elStatCond, "a = h", "a = h");
+          elStatCond.className = "lab2d-stat-sub is-warn";
+          LabKit.renderTex(elEqS1, `B = 90{,}0^\\circ,\\; c = ${LabKit.fmtTex(c1, 2)}`, `B = 90,0° · c = ${LabKit.fmt(c1, 2)}`);
+          elTagS1.textContent = "tangente";
+          elEqS2.textContent = "El arco es tangente en H";
+          elTagS2.textContent = "—";
+          elCaption.innerHTML = `<strong>Triángulo rectángulo (<span class="tex" data-tex="a = h">a = h</span>):</strong> el arco de radio ${LabKit.fmt(a, 1)} toca exactamente en el pie de altura <span class="tex" data-tex="H">H</span>, formando <span class="tex" data-tex="B = 90^\\circ">B = 90°</span>.`;
+        } else {
+          elStatReg.textContent = "Sin solución";
+          elStatReg.style.color = "#fb7185";
+          LabKit.renderTex(elStatCond, "a < h", "a < h");
+          elStatCond.className = "lab2d-stat-sub is-out";
+          LabKit.renderTex(elEqS1, `a = ${LabKit.fmtTex(a, 1)} < h = ${LabKit.fmtTex(h, 2)}`, `a = ${LabKit.fmt(a, 1)} < h = ${LabKit.fmt(h, 2)}`);
+          elTagS1.textContent = "no corta";
+          LabKit.renderTex(elEqS2, "\\operatorname{sen}B = \\dfrac{b\\operatorname{sen}A}{a} > 1", "sen B = b·sen A / a > 1");
+          elTagS2.textContent = "imposible";
+          elCaption.innerHTML = `<strong>Sin solución (<span class="tex" data-tex="a < h">a &lt; h</span>):</strong> el lado opuesto no alcanza el rayo base; por Ley de Senos resultaría <span class="tex" data-tex="\\operatorname{sen}B > 1">sen B &gt; 1</span>.`;
+        }
+
+        LabKit.renderStaticTex(elCaption);
+      }
+
+      function renderGeometry() {
+        const Adeg = state.curA;
+        const a = state.cur_a;
+        const m = computeRegime(Adeg, a);
+        const { Arad, sinA, cosA, h, regime, c1, c2 } = m;
+
+        const maxWorldX = Math.max(B_FIXED * cosA + a, c1 || 0, 9.5);
+        const maxWorldY = Math.max(h, 4.6);
+        const sc = Math.min(SCALE, 540 / maxWorldX, 240 / maxWorldY);
+
+        const cx = AX + B_FIXED * cosA * sc;
+        const cy = AY - h * sc;
+        const rPx = a * sc;
+
+        geomState.cx = cx;
+        geomState.cy = cy;
+        geomState.rPx = rPx;
+        geomState.regime = regime;
+
+        // Lado b y altura h
+        LabKit.setAttrs(elSideB, { x1: AX, y1: AY, x2: cx.toFixed(1), y2: cy.toFixed(1) });
+        LabKit.setAttrs(elAltH, { x1: cx.toFixed(1), y1: cy.toFixed(1), x2: cx.toFixed(1), y2: AY });
+        const sq = 11;
+        LabKit.setAttrs(elRight, { x: cx.toFixed(1), y: (AY - sq).toFixed(1), width: sq, height: sq });
+        LabKit.setAttrs(elPtC, { cx: cx.toFixed(1), cy: cy.toFixed(1) });
+        LabKit.setAttrs(elPtH, { cx: cx.toFixed(1), cy: AY });
+        LabKit.setAttrs(elLblC, { x: cx.toFixed(1), y: Math.max(38, cy - 14).toFixed(1) });
+        LabKit.setAttrs(elLblH, { x: cx.toFixed(1), y: (AY + 20).toFixed(1) });
+
+        // Etiqueta b (arriba-izquierda del punto medio AC)
+        const mbx = (AX + cx) * 0.5 - 16 * sinA;
+        const mby = (AY + cy) * 0.5 - 14 * cosA;
+        LabKit.setAttrs(elLblB, { x: mbx.toFixed(1), y: mby.toFixed(1), "text-anchor": "end" });
+
+        // Etiqueta h
+        LabKit.setAttrs(elLblHVal, { x: (cx + 8).toFixed(1), y: ((cy + AY) * 0.5 + 4).toFixed(1) });
+        elLblHVal.textContent = `h = ${LabKit.fmt(h, 2)}`;
+
+        // Arco del ángulo A
+        const arcR = 38;
+        const ax2 = AX + arcR * cosA;
+        const ay2 = AY - arcR * sinA;
+        elAngArc.setAttribute("d", `M ${AX} ${AY} L ${AX + arcR} ${AY} A ${arcR} ${arcR} 0 0 0 ${ax2.toFixed(1)} ${ay2.toFixed(1)} Z`);
+        LabKit.setAttrs(elLblAngA, {
+          x: (AX + (arcR + 14) * Math.cos(Arad * 0.45)).toFixed(1),
+          y: (AY - (arcR + 10) * Math.sin(Arad * 0.45) + 4).toFixed(1)
+        });
+        elLblAngA.textContent = `A = ${Math.round(Adeg)}°`;
+
+        // Círculo guía radio a
+        LabKit.setAttrs(elArc, {
+          cx: cx.toFixed(1),
+          cy: cy.toFixed(1),
+          r: rPx.toFixed(1),
+          stroke: regime === "none" ? "#fb7185" : "#f59e0b"
+        });
+
+        // Soluciones visuales
+        if (regime === "none") {
+          geomState.hasB1 = false;
+          geomState.hasB2 = false;
+          elFill1.setAttribute("points", "");
+          elHatch1.setAttribute("points", "");
+          elFill2.setAttribute("visibility", "hidden");
+          elSideC1.setAttribute("visibility", "hidden");
+          elSideA1.setAttribute("visibility", "hidden");
+          elSideC2.setAttribute("visibility", "hidden");
+          elSideA2.setAttribute("visibility", "hidden");
+          elPtB1.setAttribute("visibility", "hidden");
+          elPtB2.setAttribute("visibility", "hidden");
+          elLblB1.setAttribute("visibility", "hidden");
+          elLblB2.setAttribute("visibility", "hidden");
+          elLblA1.setAttribute("visibility", "hidden");
+          elLblA2.setAttribute("visibility", "hidden");
+
+          elShort.setAttribute("visibility", "visible");
+          LabKit.setAttrs(elShort, { x1: cx.toFixed(1), y1: cy.toFixed(1), x2: cx.toFixed(1), y2: (cy + rPx).toFixed(1) });
+        } else {
+          elShort.setAttribute("visibility", "hidden");
+          const b1x = AX + c1 * sc;
+          geomState.hasB1 = true;
+          geomState.b1x = b1x;
+          const pts1 = `${AX},${AY} ${cx.toFixed(1)},${cy.toFixed(1)} ${b1x.toFixed(1)},${AY}`;
+          elFill1.setAttribute("points", pts1);
+          elHatch1.setAttribute("points", pts1);
+
+          elSideC1.setAttribute("visibility", "visible");
+          elSideA1.setAttribute("visibility", "visible");
+          elPtB1.setAttribute("visibility", "visible");
+          elLblB1.setAttribute("visibility", "visible");
+          elLblA1.setAttribute("visibility", "visible");
+
+          LabKit.setAttrs(elSideC1, { x1: AX, y1: AY, x2: b1x.toFixed(1), y2: AY });
+          LabKit.setAttrs(elSideA1, { x1: cx.toFixed(1), y1: cy.toFixed(1), x2: b1x.toFixed(1), y2: AY });
+          LabKit.setAttrs(elPtB1, { cx: b1x.toFixed(1), cy: AY });
+          LabKit.setAttrs(elLblB1, { x: b1x.toFixed(1), y: (AY + 22).toFixed(1) });
+          elLblB1.textContent = regime === "ambig" ? "B₁" : "B";
+          elLblH.setAttribute("visibility", Math.abs(b1x - cx) < 16 ? "hidden" : "visible");
+
+          const ma1x = (cx + b1x) * 0.5 + 12;
+          const ma1y = (cy + AY) * 0.5 - 6;
+          LabKit.setAttrs(elLblA1, { x: ma1x.toFixed(1), y: ma1y.toFixed(1) });
+          elLblA1.textContent = `a = ${LabKit.fmt(a, 1)}`;
+
+          if (regime === "ambig" && c2 !== null) {
+            const b2x = AX + c2 * sc;
+            geomState.hasB2 = true;
+            geomState.b2x = b2x;
+            elFill2.setAttribute("points", `${AX},${AY} ${cx.toFixed(1)},${cy.toFixed(1)} ${b2x.toFixed(1)},${AY}`);
+            elFill2.setAttribute("visibility", "visible");
+            elSideC2.setAttribute("visibility", "visible");
+            elSideA2.setAttribute("visibility", "visible");
+            elPtB2.setAttribute("visibility", "visible");
+            elLblB2.setAttribute("visibility", "visible");
+            elLblA2.setAttribute("visibility", "visible");
+
+            LabKit.setAttrs(elSideC2, { x1: AX, y1: AY, x2: b2x.toFixed(1), y2: AY });
+            LabKit.setAttrs(elSideA2, { x1: cx.toFixed(1), y1: cy.toFixed(1), x2: b2x.toFixed(1), y2: AY });
+            LabKit.setAttrs(elPtB2, { cx: b2x.toFixed(1), cy: AY });
+            LabKit.setAttrs(elLblB2, { x: b2x.toFixed(1), y: (AY + 22).toFixed(1) });
+            LabKit.setAttrs(elLblA2, { x: ((cx + b2x) * 0.5 - 12).toFixed(1), y: ((cy + AY) * 0.5 + 4).toFixed(1), "text-anchor": "end" });
+            elLblA2.textContent = "a";
+          } else {
+            geomState.hasB2 = false;
+            elFill2.setAttribute("visibility", "hidden");
+            elSideC2.setAttribute("visibility", "hidden");
+            elSideA2.setAttribute("visibility", "hidden");
+            elPtB2.setAttribute("visibility", "hidden");
+            elLblB2.setAttribute("visibility", "hidden");
+            elLblA2.setAttribute("visibility", "hidden");
+          }
+        }
+      }
+
+      function renderFrame(dt) {
+        if (state.isAnim) state.t += dt;
+        const k = 1 - Math.exp(-12 * dt);
+        const moving = Math.abs(state.curA - state.A) > 0.02 || Math.abs(state.cur_a - state.a) > 0.004;
+        if (moving) {
+          state.curA = LabKit.lerp(state.curA, state.A, k);
+          state.cur_a = LabKit.lerp(state.cur_a, state.a, k);
+        } else {
+          state.curA = state.A;
+          state.cur_a = state.a;
+        }
+        renderGeometry();
+
+        // Barrido continuo del compás sobre la parte inferior del arco centrado en C
+        const sweepAng = Math.PI * 0.5 + Math.sin(state.t * 1.45) * 1.28;
+        const tipX = geomState.cx + geomState.rPx * Math.cos(sweepAng);
+        const tipY = geomState.cy + geomState.rPx * Math.sin(sweepAng);
+        const col = geomState.regime === "none" ? "#fb7185" : "#fbbf24";
+
+        LabKit.setAttrs(compassArm, {
+          x1: geomState.cx.toFixed(1), y1: geomState.cy.toFixed(1),
+          x2: tipX.toFixed(1), y2: tipY.toFixed(1),
+          stroke: col, opacity: state.isAnim ? "0.78" : "0.38"
+        });
+        LabKit.setAttrs(compassHalo, {
+          cx: tipX.toFixed(1), cy: tipY.toFixed(1),
+          r: (7.5 + 2.5 * Math.sin(state.t * 4.2)).toFixed(1),
+          fill: col, opacity: state.isAnim ? "0.85" : "0.4"
+        });
+        LabKit.setAttrs(compassDot, {
+          cx: tipX.toFixed(1), cy: tipY.toFixed(1),
+          fill: col, opacity: state.isAnim ? "1" : "0.5"
+        });
+
+        const pulse = 9.5 + 3 * Math.sin(state.t * 3.4);
+        if (geomState.hasB1) {
+          LabKit.setAttrs(haloB1, { cx: geomState.b1x.toFixed(1), cy: AY, r: pulse.toFixed(1), opacity: "0.9" });
+        } else {
+          haloB1.setAttribute("opacity", "0");
+        }
+        if (geomState.hasB2) {
+          LabKit.setAttrs(haloB2, { cx: geomState.b2x.toFixed(1), cy: AY, r: pulse.toFixed(1), opacity: "0.9" });
+        } else {
+          haloB2.setAttribute("opacity", "0");
+        }
+      }
+
+      btnAnim.addEventListener("click", () => setAnimState(!state.isAnim));
+
+      modeBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const p = PRESETS[btn.dataset.mode];
+          if (!p) return;
+          state.A = p.A;
+          state.a = p.a;
+          slA.value = String(p.A);
+          sl_a.value = String(p.a);
+          LabKit.syncRange(slA);
+          LabKit.syncRange(sl_a);
+          renderTelemetry();
+        });
+      });
+
+      LabKit.bindSlider(slA, (v) => { state.A = Math.round(v); state.curA = state.A; renderTelemetry(); renderGeometry(); });
+      LabKit.bindSlider(sl_a, (v) => { state.a = v; state.cur_a = state.a; renderTelemetry(); renderGeometry(); });
+
+      LabKit.bindReset("#btn-reset", () => {
+        state.A = PRESETS.unique.A;
+        state.a = PRESETS.unique.a;
+        slA.value = String(state.A);
+        sl_a.value = String(state.a);
+        LabKit.syncRange(slA);
+        LabKit.syncRange(sl_a);
+        setAnimState(true);
+        deckTabs.select("ctrl");
+        renderTelemetry();
+      });
+
+      renderTelemetry();
+      renderGeometry();
+      const loop = LabKit.createLoop(renderFrame);
+      loop.start();
+    })();
+  </script>
+</body>
+</html>

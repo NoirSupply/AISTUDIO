@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#000000" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+  <meta name="apple-mobile-web-app-title" content="UNI Labs" />
+  <title>UNI 2027-1 • Índice de Labs Interactivos</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="icon" href="icon-192.png" sizes="192x192" type="image/png" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" sizes="180x180" />
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #000000;
+      color: #e4e4e7;
+      font-family: "Segoe UI Variable", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 15px;
+      line-height: 1.45;
+    }
+    .wrap {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 20px 18px 28px;
+    }
+    .head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .head h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      color: #ffffff;
+    }
+    .head span {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px;
+      color: #a1a1aa;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 10px;
+    }
+    .card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 13px 15px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      text-decoration: none;
+      color: inherit;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .card:hover {
+      border-color: rgba(96, 165, 250, 0.55);
+      background: rgba(255, 255, 255, 0.045);
+    }
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .course {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px;
+      color: #60a5fa;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }
+    .badge {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(52, 211, 153, 0.4);
+      color: #6ee7b7;
+      background: rgba(52, 211, 153, 0.1);
+    }
+    .badge.old {
+      border-color: rgba(255, 255, 255, 0.14);
+      color: #a1a1aa;
+      background: rgba(255, 255, 255, 0.03);
+    }
+    .title {
+      font-size: 15px;
+      font-weight: 600;
+      color: #ffffff;
+    }
+    .file {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      color: #71717a;
+      word-break: break-all;
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header class="head">
+      <h1>UNI 2027-1 • Labs Interactivos</h1>
+      <span>11 disponibles · clic para abrir</span>
+    </header>
+    <section class="grid">
+      <a class="card" href="fisica_s15_capacitores_lab.html">
+        <div class="card-top"><span class="course">FÍSICA · S15</span><span class="badge">Animado</span></div>
+        <div class="title">Capacitores, Dieléctricos y Asociación</div>
+        <div class="file">fisica_s15_capacitores_lab.html</div>
+      </a>
+      <a class="card" href="fisica_s14_energia_potencial_lab.html">
+        <div class="card-top"><span class="course">FÍSICA · S14</span><span class="badge">Animado</span></div>
+        <div class="title">Energía Potencial Eléctrica y Conservación</div>
+        <div class="file">fisica_s14_energia_potencial_lab.html</div>
+      </a>
+      <a class="card" href="fisica_s14_campo_potencial_lab.html">
+        <div class="card-top"><span class="course">FÍSICA · S14</span><span class="badge">Animado</span></div>
+        <div class="title">Campo Eléctrico, Potencial y Equipotenciales</div>
+        <div class="file">fisica_s14_campo_potencial_lab.html</div>
+      </a>
+      <a class="card" href="quimica_s14_equilibrio_le_chatelier_lab.html">
+        <div class="card-top"><span class="course">QUÍMICA · S14</span><span class="badge">Animado</span></div>
+        <div class="title">Equilibrio Químico y Le Chatelier</div>
+        <div class="file">quimica_s14_equilibrio_le_chatelier_lab.html</div>
+      </a>
+      <a class="card" href="quimica_s15_ph_titulacion_lab.html">
+        <div class="card-top"><span class="course">QUÍMICA · S15</span><span class="badge old">Clásico</span></div>
+        <div class="title">Escala pH/pOH y Titulación Ácido–Base</div>
+        <div class="file">quimica_s15_ph_titulacion_lab.html</div>
+      </a>
+      <a class="card" href="algebra_s15_sistemas_lineales_lab.html">
+        <div class="card-top"><span class="course">ÁLGEBRA · S15</span><span class="badge old">Clásico</span></div>
+        <div class="title">Sistemas Lineales 2×2 y Regla de Cramer</div>
+        <div class="file">algebra_s15_sistemas_lineales_lab.html</div>
+      </a>
+      <a class="card" href="aritmetica_s15_primos_euler_lab.html">
+        <div class="card-top"><span class="course">ARITMÉTICA · S15</span><span class="badge old">Clásico</span></div>
+        <div class="title">Primos, Divisores y Función φ(N)</div>
+        <div class="file">aritmetica_s15_primos_euler_lab.html</div>
+      </a>
+      <a class="card" href="geometria_s14_triedro_t3p_lab.html">
+        <div class="card-top"><span class="course">GEOMETRÍA · S14</span><span class="badge old">Clásico</span></div>
+        <div class="title">Triedro y Teorema de las Tres Perpendiculares</div>
+        <div class="file">geometria_s14_triedro_t3p_lab.html</div>
+      </a>
+      <a class="card" href="geometria_s15_poliedros_euler_lab.html">
+        <div class="card-top"><span class="course">GEOMETRÍA · S15</span><span class="badge old">Clásico</span></div>
+        <div class="title">Poliedros Regulares, Conjugados y Euler</div>
+        <div class="file">geometria_s15_poliedros_euler_lab.html</div>
+      </a>
+      <a class="card" href="trigonometria_s14_oblicuangulos_lab.html">
+        <div class="card-top"><span class="course">TRIGONOMETRÍA · S14</span><span class="badge old">Clásico</span></div>
+        <div class="title">Triángulos Oblicuángulos y Caso Ambiguo (LLA)</div>
+        <div class="file">trigonometria_s14_oblicuangulos_lab.html</div>
+      </a>
+      <a class="card" href="trigonometria_s15_areas_triangulares_lab.html">
+        <div class="card-top"><span class="course">TRIGONOMETRÍA · S15</span><span class="badge old">Clásico</span></div>
+        <div class="title">Áreas de Regiones Triangulares</div>
+        <div class="file">trigonometria_s15_areas_triangulares_lab.html</div>
+      </a>
+    </section>
+  </main>
+  <script>
+    if (location.protocol === "https:" && "serviceWorker" in navigator) {
+      window.addEventListener("load", function () {
+        navigator.serviceWorker.register("./sw.js").catch(function () {});
+      });
+    }
+  </script>
+</body>
+</html>

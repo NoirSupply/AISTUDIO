@@ -1,0 +1,6 @@
+{
+  "name": "UNI 2027-1 • Labs Interactivos",
+  "description": "Maqueta interactiva fiel y guía quirúrgica AMOLED para el catálogo y navegación de los 11 laboratorios de Física, Química y Matemática — CEPRE-UNI 2027-1.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

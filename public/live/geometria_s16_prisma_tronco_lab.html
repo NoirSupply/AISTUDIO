@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="es" data-arch="lab-amoled">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>UNI • Geometría S16 — Prisma Oblicuo, Sección Recta y Tronco de Prisma</title>
+  <link rel="stylesheet" href="./vendor/katex/katex.min.css" />
+  <link rel="stylesheet" href="lab-core.css?v=8" />
+  <link rel="stylesheet" href="uni3d-core.css?v=5" />
+</head>
+<body>
+  <div class="wrap lab2d-wrap">
+    <div class="control-row"></div>
+    <div id="uni3dRoot" class="uni3d-mount"></div>
+  </div>
+
+  <script src="./vendor/katex/katex.min.js"></script>
+  <script src="vendor/three-orbit.min.js"></script>
+  <script src="lab-core.js?v=9"></script>
+  <script src="uni3d-core.js?v=7"></script>
+  <script>
+    (function () {
+      const cfg = {
+        slug: "geometria_s16_prisma_tronco_lab",
+        source: "Teoría S16",
+        stageTitle: "Prisma Oblicuo, Sección Recta y Tronco",
+        up_axis: "z",
+        fov: 40,
+        hud_lines: [
+          { text: "Prisma oblicuo: arista lateral a, altura h = a·sen α", tex: "h = a\\,\\mathrm{sen}\\,\\alpha", color: "#e4e4e7" },
+          { text: "Sección recta (S.R.) ⊥ aristas laterales", tex: "S_{\\mathrm{SR}} = S_B\\,\\mathrm{sen}\\,\\alpha", color: "#34d399" },
+          { text: "SL = (2p S.R.)·a | V = SB·h = S S.R.·a", tex: "S_L = (2p_{\\mathrm{SR}})a,\\; V = S_B h = S_{\\mathrm{SR}} a", color: "#60a5fa" },
+          { text: "Tronco triangular: V = S S.R.·(a₁ + a₂ + a₃)/3", tex: "V_{\\text{tronco}} = S_{\\mathrm{SR}}\\,\\tfrac{a_1 + a_2 + a_3}{3}", color: "#fbbf24" }
+        ],
+        legend: [
+          { color: "#a1a1aa", label: "Prisma" },
+          { color: "#3b82f6", label: "Altura h" },
+          { color: "#10b981", label: "Sección recta" },
+          { color: "#f59e0b", label: "Corte tronco" }
+        ],
+        cameras: {
+          isometric: { label: "Vista 3D", pos: [-4.6, -5.8, 3.8], target: [0.45, 0.25, 1.35] },
+          profile: { label: "Perfil α", pos: [6.4, -3.2, 2.1], target: [0.45, 0.25, 1.35] },
+          top: { label: "Planta", pos: [0.45, 0.25, 8.6], target: [0.45, 0.25, 0.5] }
+        },
+        steps: [
+          {
+            label: "1. Prisma oblicuo",
+            desc: "Las bases ABC y A'B'C' son paralelas y congruentes; las aristas laterales miden a y forman un ángulo α < 90° con el plano de la base.",
+            tex: "\\alpha < 90^\\circ,\\; AA' \\parallel BB' \\parallel CC'"
+          },
+          {
+            label: "2. Altura h",
+            desc: "Trazamos la perpendicular C'H al plano de la base: en el triángulo rectángulo △CC'H se cumple h = a·sen α y V = SB·h.",
+            tex: "h = a\\,\\mathrm{sen}\\,\\alpha,\\; V = S_B\\cdot h"
+          },
+          {
+            label: "3. Sección recta",
+            desc: "El plano S.R. (verde) corta perpendicularmente a todas las aristas laterales: SL = (2p S.R.)·a, V = S S.R.·a y S S.R. = SB·sen α.",
+            tex: "S_L = (2p_{\\mathrm{SR}})a,\\; V = S_{\\mathrm{SR}}\\cdot a"
+          },
+          {
+            label: "4. Tronco oblicuo",
+            desc: "Un plano secante no paralelo a la base determina el tronco ABC–T₁T₂T₃ con aristas laterales a₁, a₂, a₃ y volumen V = S S.R.·(a₁ + a₂ + a₃)/3.",
+            tex: "V = S_{\\mathrm{SR}}\\cdot\\frac{a_1 + a_2 + a_3}{3}"
+          }
+        ],
+        vertices: {
+          A: { pos: [-1.5, -1.0, 0.0], color: "#cbd5e1", offset: [-16, 12], step: 0 },
+          B: { pos: [1.5, -1.0, 0.0], color: "#cbd5e1", offset: [16, 12], step: 0 },
+          C: { pos: [0.0, 1.598076, 0.0], color: "#cbd5e1", offset: [-16, -12], step: 0 },
+          Ap: { label: "A'", pos: [-0.48, -0.32, 3.171309], color: "#e4e4e7", offset: [-16, -12], step: 0 },
+          Bp: { label: "B'", pos: [2.52, -0.32, 3.171309], color: "#e4e4e7", offset: [16, -12], step: 0 },
+          Cp: { label: "C'", pos: [1.02, 2.278076, 3.171309], color: "#60a5fa", border: "#60a5fa", offset: [16, -16], step: 0 },
+          H: { pos: [1.02, 2.278076, 0.0], color: "#60a5fa", border: "#60a5fa", offset: [18, 10], step: 1 },
+          RA: { label: "R₁", pos: [-0.84, -0.56, 2.052023], color: "#34d399", border: "#34d399", offset: [-18, 0], step: 2 },
+          RB: { label: "R₂", pos: [1.89, -0.74, 1.212559], color: "#34d399", border: "#34d399", offset: [18, 8], step: 2 },
+          RC: { label: "R₃", pos: [0.369116, 1.844153, 1.147627], color: "#34d399", border: "#34d399", offset: [-18, -10], step: 2 },
+          TA: { label: "T₁", pos: [-0.63, -0.42, 2.704940], color: "#fbbf24", border: "#f59e0b", offset: [-18, -8], step: 3 },
+          TB: { label: "T₂", pos: [2.04, -0.64, 1.678928], color: "#fbbf24", border: "#f59e0b", offset: [18, 4], step: 3 },
+          TC: { label: "T₃", pos: [0.69, 2.058076, 2.145297], color: "#fbbf24", border: "#f59e0b", offset: [18, -12], step: 3 }
+        },
+        planes: [
+          { points: ["A", "B", "C"], color: "#18181b", opacity: 0.34, border_color: "#52525b", border_radius: 0.018, step: 0 }
+        ],
+        polygons: [
+          { points: ["Ap", "Bp", "Cp"], color: "#3b82f6", opacity: 0.14, step: 0 },
+          { points: ["C", "H", "Cp"], color: "#2563eb", opacity: 0.20, step: 1 },
+          { points: ["RA", "RB", "RC"], color: "#10b981", opacity: 0.30, step: 2 },
+          { points: ["TA", "TB", "TC"], color: "#f59e0b", opacity: 0.30, step: 3 }
+        ],
+        segments: [
+          { from: "Ap", to: "Bp", color: "#71717a", radius: 0.024, step: 0 },
+          { from: "Bp", to: "Cp", color: "#71717a", radius: 0.024, step: 0 },
+          { from: "Cp", to: "Ap", color: "#71717a", radius: 0.024, step: 0 },
+          { from: "A", to: "Ap", color: "#a1a1aa", radius: 0.030, label: "a", label_pos: 0.52, label_offset: [-16, 0], step: 0 },
+          { from: "B", to: "Bp", color: "#a1a1aa", radius: 0.030, step: 0 },
+          { from: "C", to: "Cp", color: "#a1a1aa", radius: 0.030, step: 0 },
+          { from: "Cp", to: "H", color: "#3b82f6", radius: 0.036, dashed: true, emissive: 0.32, label: "h", label_pos: 0.50, label_offset: [16, 0], step: 1 },
+          { from: "C", to: "H", color: "#3b82f6", radius: 0.022, dashed: true, step: 1 },
+          { from: "RA", to: "RB", color: "#10b981", radius: 0.038, emissive: 0.32, step: 2 },
+          { from: "RB", to: "RC", color: "#10b981", radius: 0.038, emissive: 0.32, step: 2 },
+          { from: "RC", to: "RA", color: "#10b981", radius: 0.038, emissive: 0.32, step: 2 },
+          { from: "TA", to: "TB", color: "#f59e0b", radius: 0.042, emissive: 0.32, step: 3 },
+          { from: "TB", to: "TC", color: "#f59e0b", radius: 0.042, emissive: 0.32, step: 3 },
+          { from: "TC", to: "TA", color: "#f59e0b", radius: 0.042, emissive: 0.32, step: 3 }
+        ],
+        right_angles: [
+          { vertex: "H", dir1: "C", dir2: "Cp", size: 0.34, color: "#3b82f6", step: 1 },
+          { vertex: "RA", dir1: "A", dir2: "RB", size: 0.30, color: "#10b981", step: 2 },
+          { vertex: "RB", dir1: "B", dir2: "RA", size: 0.30, color: "#10b981", step: 2 }
+        ],
+        angles: [
+          {
+            vertex: "C",
+            dir1: "Cp",
+            dir2: "H",
+            radius: 0.72,
+            color: "#3b82f6",
+            label: "α",
+            label_dist: 1.02,
+            label_color: "#60a5fa",
+            step: 1
+          }
+        ],
+        labels: [
+          { text: "S.R.", pos: [0.47, 0.18, 1.47], color: "#6ee7b7", border: "#34d399", offset: [0, 0], step: 2, small: true }
+        ]
+      };
+      window.UNI3D.mount(document.getElementById("uni3dRoot"), cfg);
+    })();
+  </script>
+</body>
+</html>

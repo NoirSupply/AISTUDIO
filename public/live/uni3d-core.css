@@ -1,0 +1,47 @@
+/* uni3d-core.css — Integración del motor 3D Three.js con la arquitectura unificada .lab2d-* (UNI 2027-1) */
+
+.uni3d-mount {
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+
+.sim3d-canvas-host {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+.sim3d-canvas-host canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+}
+
+.sim3d-canvas-host canvas:active {
+  cursor: grabbing;
+}
+
+.sim3d-fallback {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  text-align: center;
+  background: #09090b;
+  color: #d4d4d8;
+  font-size: 13px;
+}
+
+.sim3d-eq-text {
+  color: var(--lab-ink);
+  font-size: 13px;
+  line-height: 1.38;
+}

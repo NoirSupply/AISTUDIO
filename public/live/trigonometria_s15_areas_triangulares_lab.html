@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="es" data-arch="lab-amoled">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UNI • Trigonometría S15 — Áreas de Regiones Triangulares</title>
+  <link rel="stylesheet" href="./vendor/katex/katex.min.css" />
+  <link rel="stylesheet" href="lab-core.css?v=8" />
+</head>
+<body>
+  <div class="wrap lab2d-wrap">
+    <div class="control-row">
+      <div class="btn-group" id="mode-group" role="group" aria-label="Fórmulas de área triangular">
+        <button type="button" class="step-btn active" data-mode="1" aria-pressed="true"><span class="tex" data-tex="\tfrac{1}{2}ab\operatorname{sen}C">½ab·sen C</span></button>
+        <button type="button" class="step-btn" data-mode="2" aria-pressed="false">Herón (<span class="tex" data-tex="p">p</span>)</button>
+        <button type="button" class="step-btn" data-mode="3" aria-pressed="false">Inradio (<span class="tex" data-tex="p\cdot r">p·r</span>)</button>
+        <button type="button" class="step-btn" data-mode="4" aria-pressed="false"><span class="tex" data-tex="R">R</span> y <span class="tex" data-tex="r_a">rₐ</span></button>
+      </div>
+      <div class="btn-group lab2d-reset-wrap">
+        <button type="button" class="step-btn play-on" id="btn-anim" aria-pressed="true">Pausar</button>
+        <button type="button" class="step-btn" id="btn-reset">Reiniciar</button>
+      </div>
+    </div>
+
+    <div class="lab2d-layout">
+      <div class="lab2d-stage-col">
+        <section class="lab2d-canvas-card" aria-label="Triángulo ABC y elementos métricos de área">
+          <div class="lab2d-canvas-head">
+            <span class="lab2d-canvas-title">Triángulo <span class="tex" data-tex="\triangle ABC">△ABC</span> (<span class="tex" data-tex="a = 6{,}0">a = 6,0</span> fijo)</span>
+            <span class="lab2d-legend">
+              <span class="lab2d-leg-item"><i class="lab2d-leg-line" style="--c:#60a5fa"></i><span>Altura / <span class="tex" data-tex="R">R</span></span></span>
+              <span class="lab2d-leg-item"><i class="lab2d-leg-dot" style="--c:#f59e0b"></i><span>Inradio <span class="tex" data-tex="r">r</span></span></span>
+              <span class="lab2d-leg-item"><i class="lab2d-leg-dot" style="--c:#34d399"></i><span>Área <span class="tex" data-tex="S">S</span></span></span>
+            </span>
+          </div>
+          <div class="lab2d-svg-box">
+            <svg id="svg-stage" viewBox="0 0 700 420" role="img" aria-label="Triángulo ABC con elementos geométricos para el cálculo del área">
+              <defs>
+                <radialGradient id="tri-bg" cx="50%" cy="48%" r="68%">
+                  <stop offset="0%" stop-color="#0d0e15" />
+                  <stop offset="68%" stop-color="#06060a" />
+                  <stop offset="100%" stop-color="#040406" />
+                </radialGradient>
+                <pattern id="tri-hatch" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(42)">
+                  <line x1="0" y1="0" x2="0" y2="12" stroke="rgba(255,255,255,0.08)" stroke-width="1" />
+                </pattern>
+              </defs>
+              <rect x="16" y="14" width="668" height="392" rx="8" fill="url(#tri-bg)" stroke="rgba(255,255,255,0.06)" stroke-width="1" />
+              <g id="stage-content"></g>
+              <g id="anim-layer" pointer-events="none"></g>
+            </svg>
+          </div>
+        </section>
+
+        <p class="lab2d-note" id="caption">
+          Cambia el ángulo <span class="tex" data-tex="C">C</span> y la base <span class="tex" data-tex="b">b</span> para verificar que las cuatro fórmulas arrojan exactamente la misma área <span class="tex" data-tex="S">S</span>.
+        </p>
+      </div>
+
+      <aside class="lab2d-deck" aria-label="Panel de control y fórmulas de área">
+        <div class="lab2d-deck-tabs" role="tablist">
+          <button type="button" class="lab2d-tab-btn active" role="tab" data-pane="ctrl" aria-selected="true">Controles</button>
+          <button type="button" class="lab2d-tab-btn" role="tab" data-pane="rules" aria-selected="false">Fórmulas</button>
+        </div>
+
+        <div class="lab2d-deck-pane" data-pane="ctrl" role="tabpanel">
+          <div class="lab2d-stats">
+            <div class="lab2d-stat">
+              <span class="lab2d-stat-label">Área <span class="tex" data-tex="S">S</span></span>
+              <span class="lab2d-stat-val" id="stat-area" style="color:#34d399">18,19 u²</span>
+              <span class="lab2d-stat-sub" id="stat-sides">c = 6,56 u</span>
+            </div>
+            <div class="lab2d-stat">
+              <span class="lab2d-stat-label" id="stat-aux-lbl">Altura <span class="tex" data-tex="h_b">h_b</span></span>
+              <span class="lab2d-stat-val" id="stat-aux" style="color:#60a5fa">5,20 u</span>
+              <span class="lab2d-stat-sub" id="stat-aux-sub">p = 9,78 u</span>
+            </div>
+          </div>
+
+          <div class="lab2d-section">
+            <span class="lab2d-section-title">Fórmula activa</span>
+            <div class="lab2d-eq-list">
+              <div class="lab2d-eq-row">
+                <span class="lab2d-eq-left">
+                  <i class="lab2d-leg-dot" id="eq-dot" style="--c:#60a5fa"></i>
+                  <span class="lab2d-eq-math" id="eq-active">S = ½ab·sen C</span>
+                </span>
+                <span class="lab2d-eq-tag" id="eq-tag">trig.</span>
+              </div>
+              <div class="lab2d-eq-row">
+                <span class="lab2d-eq-left">
+                  <i class="lab2d-leg-dot" style="--c:#f59e0b"></i>
+                  <span class="lab2d-eq-math" id="eq-radii">r = 1,86 · R = 3,78</span>
+                </span>
+                <span class="lab2d-eq-tag">radios</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="lab2d-section">
+            <span class="lab2d-section-title">Parámetros</span>
+            <div class="lab2d-sliders">
+              <div class="lab2d-slider-row" style="--c:#60a5fa">
+                <div class="lab2d-slider-top">
+                  <span>Ángulo <span class="tex" data-tex="C">C</span></span>
+                  <span class="lab2d-slider-val" id="val-c">60°</span>
+                </div>
+                <input id="sl-c" type="range" min="45" max="105" step="1" value="60" aria-label="Ángulo C en grados" />
+              </div>
+              <div class="lab2d-slider-row" style="--c:#f59e0b">
+                <div class="lab2d-slider-top">
+                  <span>Base <span class="tex" data-tex="b = AC">b = AC</span></span>
+                  <span class="lab2d-slider-val" id="val-b">7,0 u</span>
+                </div>
+                <input id="sl-b" type="range" min="5" max="8.5" step="0.5" value="7" aria-label="Longitud de base b" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lab2d-deck-pane" data-pane="rules" role="tabpanel" hidden>
+          <div class="lab2d-section">
+            <span class="lab2d-section-title">Cuatro formas del área triangular</span>
+            <div class="lab2d-rule-list">
+              <div class="lab2d-rule">
+                <span class="lab2d-rule-title">1. Trigonométrica</span>
+                <span class="lab2d-rule-math"><span class="tex" data-tex="S = \dfrac{a\,b}{2}\operatorname{sen}C = \dfrac{b\,h_b}{2}">S = ½ab·sen C</span></span>
+              </div>
+              <div class="lab2d-rule">
+                <span class="lab2d-rule-title">2. Fórmula de Herón</span>
+                <span class="lab2d-rule-math"><span class="tex" data-tex="S = \sqrt{p(p-a)(p-b)(p-c)},\quad p = \dfrac{a+b+c}{2}">Herón</span></span>
+              </div>
+              <div class="lab2d-rule">
+                <span class="lab2d-rule-title">3. En función del inradio</span>
+                <span class="lab2d-rule-math"><span class="tex" data-tex="S = p\cdot r,\quad AT_b = p - a">S = p·r</span></span>
+              </div>
+              <div class="lab2d-rule">
+                <span class="lab2d-rule-title">4. Circunradio y exradio</span>
+                <span class="lab2d-rule-math"><span class="tex" data-tex="S = \dfrac{abc}{4R} = (p-a)\,r_a">S = abc/4R = (p-a)r_a</span></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script src="./vendor/katex/katex.min.js"></script>
+  <script src="lab-core.js?v=9"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      const ORDER = ["1", "2", "3", "4"];
+      const SIDE_A = 6.0;
+      let currentStep = "1";
+
+      const stage = document.getElementById("stage-content");
+      const animLayer = document.getElementById("anim-layer");
+      const btnAnim = document.getElementById("btn-anim");
+      const modeBtns = Array.from(document.querySelectorAll("#mode-group [data-mode]"));
+      const slC = document.getElementById("sl-c");
+      const slB = document.getElementById("sl-b");
+      const valC = document.getElementById("val-c");
+      const valB = document.getElementById("val-b");
+      const statArea = document.getElementById("stat-area");
+      const statSides = document.getElementById("stat-sides");
+      const statAuxLbl = document.getElementById("stat-aux-lbl");
+      const statAux = document.getElementById("stat-aux");
+      const statAuxSub = document.getElementById("stat-aux-sub");
+      const eqDot = document.getElementById("eq-dot");
+      const eqActive = document.getElementById("eq-active");
+      const eqTag = document.getElementById("eq-tag");
+      const eqRadii = document.getElementById("eq-radii");
+      const captionEl = document.getElementById("caption");
+
+      const deckTabs = LabKit.initDeckTabs();
+      const fmt = LabKit.fmt;
+
+      let isAnim = true;
+      let animT = 0;
+      let animGeo = null;
+      let curC = parseFloat(slC.value);
+      let curB = parseFloat(slB.value);
+      let targetC = curC;
+      let targetB = curB;
+
+      function addSubLabel(parent, x, y, mainTxt, subTxt, extraTxt, opts) {
+        const o = opts || {};
+        const sz = o.size || 13;
+        const t = LabKit.svgEl("text", {
+          x: x.toFixed(1), y: y.toFixed(1), "font-size": sz, "font-weight": o.weight || 600,
+          fill: o.fill || "#e4e4e7", "text-anchor": o.anchor || "middle", class: "svg-num"
+        }, parent);
+        t.appendChild(document.createTextNode(mainTxt));
+        if (subTxt) {
+          const ts = LabKit.svgEl("tspan", { dy: "3", "font-size": sz - 3 }, t);
+          ts.textContent = subTxt;
+          if (extraTxt) {
+            const te = LabKit.svgEl("tspan", { dy: "-3", "font-size": sz }, t);
+            te.textContent = extraTxt;
+          }
+        } else if (extraTxt) {
+          t.appendChild(document.createTextNode(extraTxt));
+        }
+        return t;
+      }
+
+      function rightAnglePath(vx, vy, u1x, u1y, u2x, u2y, sz) {
+        const p1x = vx + u1x * sz, p1y = vy + u1y * sz;
+        const p2x = p1x + u2x * sz, p2y = p1y + u2y * sz;
+        const p3x = vx + u2x * sz, p3y = vy + u2y * sz;
+        return `M ${p1x.toFixed(1)},${p1y.toFixed(1)} L ${p2x.toFixed(1)},${p2y.toFixed(1)} L ${p3x.toFixed(1)},${p3y.toFixed(1)}`;
+      }
+
+      function computeState() {
+        const Cdeg = curC;
+        const b = curB;
+        const a = SIDE_A;
+        const Crad = (Cdeg * Math.PI) / 180;
+        const Ax = 0, Ay = 0, Cx = b, Cy = 0;
+        const Bx = b - a * Math.cos(Crad), By = a * Math.sin(Crad);
+        const c = Math.hypot(Bx - Ax, By - Ay);
+        const p = 0.5 * (a + b + c);
+        const S = 0.5 * a * b * Math.sin(Crad);
+        const hb = a * Math.sin(Crad);
+        const r = S / p;
+        const R = (a * b * c) / (4 * S);
+        const ra = S / (p - a);
+
+        const Ix = (a * Ax + b * Bx + c * Cx) / (2 * p);
+        const Iy = (a * Ay + b * By + c * Cy) / (2 * p);
+        const denomEa = b + c - a;
+        const Eax = (-a * Ax + b * Bx + c * Cx) / denomEa;
+        const Eay = (-a * Ay + b * By + c * Cy) / denomEa;
+        const dO = 2 * (Ax * (By - Cy) + Bx * (Cy - Ay) + Cx * (Ay - By));
+        const Ox = ((Ax * Ax + Ay * Ay) * (By - Cy) + (Bx * Bx + By * By) * (Cy - Ay) + (Cx * Cx + Cy * Cy) * (Ay - By)) / dO;
+        const Oy = ((Ax * Ax + Ay * Ay) * (Cx - Bx) + (Bx * Bx + By * By) * (Ax - Cx) + (Cx * Cx + Cy * Cy) * (Bx - Ax)) / dO;
+
+        return {
+          a, b, c, Cdeg, Crad, p, S, hb, r, R, ra,
+          A: { x: Ax, y: Ay }, B: { x: Bx, y: By }, C: { x: Cx, y: Cy },
+          H: { x: Bx, y: 0 }, I: { x: Ix, y: Iy }, Ea: { x: Eax, y: Eay }, O: { x: Ox, y: Oy }
+        };
+      }
+
+      function buildMapper(st, mode) {
+        const xs = [st.A.x, st.B.x, st.C.x];
+        const ys = [st.A.y, st.B.y, st.C.y];
+        if (mode === "1") { xs.push(st.H.x); ys.push(st.H.y); }
+        else if (mode === "4") {
+          xs.push(st.O.x - st.R, st.O.x + st.R, st.Ea.x - st.ra, st.Ea.x + st.ra);
+          ys.push(st.O.y - st.R, st.O.y + st.R, st.Ea.y - st.ra, st.Ea.y + st.ra);
+        }
+        const minX = Math.min(...xs), maxX = Math.max(...xs);
+        const minY = Math.min(...ys), maxY = Math.max(...ys);
+        const padL = mode === "4" ? 68 : 96;
+        const padR = mode === "4" ? 68 : 96;
+        const padT = mode === "4" ? 42 : 52;
+        const padB = mode === "4" ? 44 : 74;
+        const availW = 700 - padL - padR;
+        const availH = 420 - padT - padB;
+        const scale = Math.min(availW / Math.max(1e-3, maxX - minX), availH / Math.max(1e-3, maxY - minY));
+        const cxW = 0.5 * (minX + maxX), cyW = 0.5 * (minY + maxY);
+        const cxS = padL + 0.5 * availW, cyS = padT + 0.5 * availH;
+        return {
+          scale,
+          toSvg(pt) { return { x: cxS + (pt.x - cxW) * scale, y: cyS - (pt.y - cyW) * scale }; }
+        };
+      }
+
+      function render() {
+        const st = computeState();
+        valC.textContent = `${Math.round(st.Cdeg)}°`;
+        valB.textContent = `${fmt(st.b, 1)} u`;
+
+        stage.innerHTML = "";
+        const mapper = buildMapper(st, currentStep);
+        const A = mapper.toSvg(st.A), B = mapper.toSvg(st.B), C = mapper.toSvg(st.C);
+        const H = mapper.toSvg(st.H), I = mapper.toSvg(st.I), Ea = mapper.toSvg(st.Ea), O = mapper.toSvg(st.O);
+        const sc = mapper.scale;
+        const G = { x: (A.x + B.x + C.x) / 3, y: (A.y + B.y + C.y) / 3 };
+
+        const fillColors = { "1": "#60a5fa", "2": "#34d399", "3": "#f59e0b", "4": "#a78bfa" };
+        const ptsStr = `${A.x.toFixed(1)},${A.y.toFixed(1)} ${B.x.toFixed(1)},${B.y.toFixed(1)} ${C.x.toFixed(1)},${C.y.toFixed(1)}`;
+        LabKit.svgEl("polygon", { points: ptsStr, fill: fillColors[currentStep], "fill-opacity": currentStep === "2" ? "0.14" : "0.09" }, stage);
+        LabKit.svgEl("polygon", { points: ptsStr, fill: "url(#tri-hatch)" }, stage);
+
+        if (currentStep === "1") {
+          const nearRight = Math.abs(st.Cdeg - 90) <= 2;
+          if (st.Cdeg > 91) {
+            LabKit.svgEl("line", { x1: C.x.toFixed(1), y1: C.y.toFixed(1), x2: H.x.toFixed(1), y2: H.y.toFixed(1), stroke: "#71717a", "stroke-width": 1.5, "stroke-dasharray": "5 4" }, stage);
+          }
+          if (!nearRight) {
+            LabKit.svgEl("line", { x1: B.x.toFixed(1), y1: B.y.toFixed(1), x2: H.x.toFixed(1), y2: H.y.toFixed(1), stroke: "#60a5fa", "stroke-width": 2.2, "stroke-dasharray": "6 4" }, stage);
+            const dirX = H.x >= C.x ? -1 : 1;
+            LabKit.svgEl("path", { d: rightAnglePath(H.x, H.y, dirX, 0, 0, -1, 11), fill: "none", stroke: "#60a5fa", "stroke-width": 1.5 }, stage);
+            const hbSide = st.Cdeg > 90 ? 14 : -14;
+            addSubLabel(stage, H.x + hbSide, 0.45 * B.y + 0.55 * H.y, "h", "b", ` = ${fmt(st.hb, 2)}`, {
+              fill: "#93c5fd", size: 13, anchor: st.Cdeg > 90 ? "start" : "end"
+            });
+            LabKit.svgEl("circle", { cx: H.x.toFixed(1), cy: H.y.toFixed(1), r: 3.2, fill: "#60a5fa" }, stage);
+            LabKit.svgEl("text", { x: H.x.toFixed(1), y: (H.y + 18).toFixed(1), "font-size": 12.5, "font-weight": 700, fill: "#60a5fa", "text-anchor": "middle", class: "svg-lbl" }, stage).textContent = "H";
+          } else {
+            LabKit.svgEl("path", { d: rightAnglePath(C.x, C.y, -1, 0, 0, -1, 12), fill: "none", stroke: "#60a5fa", "stroke-width": 1.6 }, stage);
+          }
+
+          const arcR = 32;
+          const angCA = Math.PI;
+          const angCB = Math.atan2(B.y - C.y, B.x - C.x);
+          const p1x = C.x + arcR * Math.cos(angCA), p1y = C.y + arcR * Math.sin(angCA);
+          const p2x = C.x + arcR * Math.cos(angCB), p2y = C.y + arcR * Math.sin(angCB);
+          LabKit.svgEl("path", { d: `M ${p1x.toFixed(1)},${p1y.toFixed(1)} A ${arcR},${arcR} 0 0 1 ${p2x.toFixed(1)},${p2y.toFixed(1)}`, fill: "none", stroke: "#60a5fa", "stroke-width": 2 }, stage);
+          const midAng = 0.5 * (-Math.PI + angCB);
+          const cLblR = nearRight ? 46 : 52;
+          LabKit.svgEl("text", {
+            x: (C.x + cLblR * Math.cos(midAng)).toFixed(1), y: (C.y + cLblR * Math.sin(midAng) + 4).toFixed(1),
+            "font-size": 13, "font-weight": 700, fill: "#93c5fd", "text-anchor": "middle", class: "svg-num"
+          }, stage).textContent = `${Math.round(st.Cdeg)}°`;
+
+          const cyDim = A.y + 36;
+          LabKit.svgEl("line", { x1: A.x.toFixed(1), y1: cyDim.toFixed(1), x2: C.x.toFixed(1), y2: cyDim.toFixed(1), stroke: "#71717a", "stroke-width": 1.1 }, stage);
+          LabKit.svgEl("line", { x1: A.x.toFixed(1), y1: (cyDim - 5).toFixed(1), x2: A.x.toFixed(1), y2: (cyDim + 5).toFixed(1), stroke: "#71717a", "stroke-width": 1.1 }, stage);
+          LabKit.svgEl("line", { x1: C.x.toFixed(1), y1: (cyDim - 5).toFixed(1), x2: C.x.toFixed(1), y2: (cyDim + 5).toFixed(1), stroke: "#71717a", "stroke-width": 1.1 }, stage);
+          LabKit.svgEl("text", { x: (0.5 * (A.x + C.x)).toFixed(1), y: (cyDim + 16).toFixed(1), "font-size": 12.5, "font-weight": 600, fill: "#d4d4d8", "text-anchor": "middle", class: "svg-num" }, stage).textContent = `b = ${fmt(st.b, 1)}`;
+        } else if (currentStep === "2") {
+          LabKit.svgEl("text", { x: G.x.toFixed(1), y: (G.y - 4).toFixed(1), "font-size": 16, "font-weight": 700, fill: "#34d399", "text-anchor": "middle", class: "svg-num" }, stage).textContent = `S = ${fmt(st.S, 2)} u²`;
+          LabKit.svgEl("text", { x: G.x.toFixed(1), y: (G.y + 18).toFixed(1), "font-size": 13, "font-weight": 600, fill: "#e4e4e7", "text-anchor": "middle", class: "svg-num" }, stage).textContent = `p = ${fmt(st.p, 2)} u`;
+        } else if (currentStep === "3") {
+          const rPx = st.r * sc;
+          [A, B, C].forEach((V) => {
+            LabKit.svgEl("line", { x1: I.x.toFixed(1), y1: I.y.toFixed(1), x2: V.x.toFixed(1), y2: V.y.toFixed(1), stroke: "#71717a", "stroke-width": 1.1, "stroke-dasharray": "4 3" }, stage);
+          });
+          LabKit.svgEl("circle", { cx: I.x.toFixed(1), cy: I.y.toFixed(1), r: rPx.toFixed(1), fill: "#f59e0b", "fill-opacity": 0.08, stroke: "#f59e0b", "stroke-width": 2.1 }, stage);
+
+          const Tbx = I.x, Tby = A.y;
+          LabKit.svgEl("line", { x1: I.x.toFixed(1), y1: I.y.toFixed(1), x2: Tbx.toFixed(1), y2: Tby.toFixed(1), stroke: "#f59e0b", "stroke-width": 2 }, stage);
+          LabKit.svgEl("path", { d: rightAnglePath(Tbx, Tby, 1, 0, 0, -1, 9), fill: "none", stroke: "#f59e0b", "stroke-width": 1.4 }, stage);
+          LabKit.svgEl("line", { x1: A.x.toFixed(1), y1: A.y.toFixed(1), x2: Tbx.toFixed(1), y2: Tby.toFixed(1), stroke: "#34d399", "stroke-width": 3.6, "stroke-linecap": "round" }, stage);
+
+          LabKit.svgEl("circle", { cx: I.x.toFixed(1), cy: I.y.toFixed(1), r: 3.6, fill: "#f59e0b" }, stage);
+          LabKit.svgEl("circle", { cx: Tbx.toFixed(1), cy: Tby.toFixed(1), r: 3, fill: "#f59e0b" }, stage);
+          LabKit.svgEl("text", { x: (I.x - 11).toFixed(1), y: (I.y - 9).toFixed(1), "font-size": 13, "font-weight": 700, fill: "#fbbf24", "text-anchor": "end", class: "svg-lbl" }, stage).textContent = "I";
+          LabKit.svgEl("text", { x: (I.x + 10).toFixed(1), y: (0.5 * (I.y + Tby) + 4).toFixed(1), "font-size": 12.5, "font-weight": 700, fill: "#fbbf24", "text-anchor": "start", class: "svg-num" }, stage).textContent = `r = ${fmt(st.r, 2)}`;
+          addSubLabel(stage, Tbx + 5, Tby + 19, "T", "b", null, { fill: "#fbbf24", size: 12.5, anchor: "start" });
+          LabKit.svgEl("text", { x: (0.5 * (A.x + Tbx)).toFixed(1), y: (A.y + 34).toFixed(1), "font-size": 12, "font-weight": 600, fill: "#34d399", "text-anchor": "middle", class: "svg-num" }, stage).textContent = `p − a = ${fmt(st.p - st.a, 2)}`;
+        } else {
+          const RPx = st.R * sc, raPx = st.ra * sc;
+          LabKit.svgEl("circle", { cx: O.x.toFixed(1), cy: O.y.toFixed(1), r: RPx.toFixed(1), fill: "none", stroke: "#60a5fa", "stroke-width": 1.8, "stroke-dasharray": "6 4" }, stage);
+          LabKit.svgEl("line", { x1: O.x.toFixed(1), y1: O.y.toFixed(1), x2: B.x.toFixed(1), y2: B.y.toFixed(1), stroke: "#60a5fa", "stroke-width": 1.9 }, stage);
+          LabKit.svgEl("circle", { cx: O.x.toFixed(1), cy: O.y.toFixed(1), r: 3.4, fill: "#60a5fa" }, stage);
+          LabKit.svgEl("text", { x: (O.x - 10).toFixed(1), y: (O.y + 15).toFixed(1), "font-size": 12.5, "font-weight": 700, fill: "#93c5fd", "text-anchor": "end", class: "svg-lbl" }, stage).textContent = "O";
+          const rMidX = 0.62 * O.x + 0.38 * B.x, rMidY = 0.62 * O.y + 0.38 * B.y;
+          LabKit.svgEl("text", { x: (rMidX - 10).toFixed(1), y: (rMidY + (st.Cdeg > 92 ? -12 : 4)).toFixed(1), "font-size": 13, "font-weight": 700, fill: "#93c5fd", "text-anchor": "end", class: "svg-lbl" }, stage).textContent = "R";
+
+          const T2x = Ea.x, T2y = A.y;
+          const lenAB = Math.hypot(B.x - A.x, B.y - A.y);
+          const T1x = A.x + ((B.x - A.x) / lenAB) * st.p * sc;
+          const T1y = A.y + ((B.y - A.y) / lenAB) * st.p * sc;
+          LabKit.svgEl("line", { x1: B.x.toFixed(1), y1: B.y.toFixed(1), x2: T1x.toFixed(1), y2: T1y.toFixed(1), stroke: "#71717a", "stroke-width": 1.3, "stroke-dasharray": "5 4" }, stage);
+          LabKit.svgEl("line", { x1: C.x.toFixed(1), y1: C.y.toFixed(1), x2: T2x.toFixed(1), y2: T2y.toFixed(1), stroke: "#71717a", "stroke-width": 1.3, "stroke-dasharray": "5 4" }, stage);
+
+          LabKit.svgEl("circle", { cx: Ea.x.toFixed(1), cy: Ea.y.toFixed(1), r: raPx.toFixed(1), fill: "#a78bfa", "fill-opacity": 0.06, stroke: "#a78bfa", "stroke-width": 2 }, stage);
+          LabKit.svgEl("line", { x1: Ea.x.toFixed(1), y1: Ea.y.toFixed(1), x2: T2x.toFixed(1), y2: T2y.toFixed(1), stroke: "#a78bfa", "stroke-width": 1.9 }, stage);
+          LabKit.svgEl("path", { d: rightAnglePath(T2x, T2y, -1, 0, 0, -1, 8), fill: "none", stroke: "#a78bfa", "stroke-width": 1.4 }, stage);
+          LabKit.svgEl("circle", { cx: Ea.x.toFixed(1), cy: Ea.y.toFixed(1), r: 3.4, fill: "#a78bfa" }, stage);
+          LabKit.svgEl("circle", { cx: T2x.toFixed(1), cy: T2y.toFixed(1), r: 3, fill: "#a78bfa" }, stage);
+          addSubLabel(stage, Ea.x + 10, Ea.y - 8, "E", "a", null, { fill: "#c4b5fd", size: 12.5, anchor: "start" });
+          addSubLabel(stage, Ea.x + 9, 0.5 * (Ea.y + T2y) + 4, "r", "a", ` = ${fmt(st.ra, 2)}`, { fill: "#c4b5fd", size: 12.5, anchor: "start" });
+          addSubLabel(stage, T2x, T2y + 19, "T", "a", null, { fill: "#c4b5fd", size: 12.5 });
+        }
+
+        [
+          [A, B, currentStep === "2" ? "#60a5fa" : "#e4e4e7"],
+          [B, C, currentStep === "2" ? "#34d399" : "#e4e4e7"],
+          [C, A, currentStep === "2" ? "#f59e0b" : "#e4e4e7"],
+        ].forEach(([P, Q, col]) => {
+          LabKit.svgEl("line", { x1: P.x.toFixed(1), y1: P.y.toFixed(1), x2: Q.x.toFixed(1), y2: Q.y.toFixed(1), stroke: col, "stroke-width": 2.4, "stroke-linecap": "round" }, stage);
+        });
+
+        if (currentStep !== "4") {
+          const placeSide = (P, Q, label, color, dist, anchor) => {
+            const mx = 0.5 * (P.x + Q.x), my = 0.5 * (P.y + Q.y);
+            let nx = -(Q.y - P.y), ny = Q.x - P.x;
+            const len = Math.hypot(nx, ny) || 1;
+            nx /= len; ny /= len;
+            if ((mx - G.x) * nx + (my - G.y) * ny < 0) { nx = -nx; ny = -ny; }
+            LabKit.svgEl("text", {
+              x: (mx + nx * dist).toFixed(1), y: (my + ny * dist + 4).toFixed(1),
+              "font-size": 12.5, "font-weight": 600, fill: color, "text-anchor": anchor, class: "svg-num"
+            }, stage).textContent = label;
+          };
+          placeSide(A, B, `c = ${fmt(st.c, 2)}`, currentStep === "2" ? "#93c5fd" : "#d4d4d8", 16, "end");
+          placeSide(B, C, `a = ${fmt(st.a, 1)}`, currentStep === "2" ? "#6ee7b7" : "#d4d4d8", 16, st.Cdeg > 92 ? "end" : "start");
+          if (currentStep === "2") placeSide(C, A, `b = ${fmt(st.b, 1)}`, "#fbbf24", 22, "middle");
+        }
+
+        [
+          [A, "A", -14, 16, "end"],
+          [B, "B", 0, -14, "middle"],
+          [C, "C", currentStep === "4" ? -8 : 14, 18, currentStep === "4" ? "end" : "start"],
+        ].forEach(([P, name, dx, dy, anc]) => {
+          LabKit.svgEl("circle", { cx: P.x.toFixed(1), cy: P.y.toFixed(1), r: 4.2, fill: "#f4f4f5", stroke: "#050508", "stroke-width": 1.4 }, stage);
+          LabKit.svgEl("text", { x: (P.x + dx).toFixed(1), y: (P.y + dy).toFixed(1), "font-size": 14, "font-weight": 700, fill: "#f4f4f5", "text-anchor": anc, class: "svg-lbl" }, stage).textContent = name;
+        });
+
+        // Deck & KaTeX caption
+        statArea.textContent = `${fmt(st.S, 2)} u²`;
+        statSides.textContent = `a = ${fmt(st.a, 1)} · b = ${fmt(st.b, 1)} · c = ${fmt(st.c, 2)}`;
+        LabKit.renderTex(eqRadii, `r = ${LabKit.fmtTex(st.r, 2)},\\; R = ${LabKit.fmtTex(st.R, 2)},\\; r_a = ${LabKit.fmtTex(st.ra, 2)}`, `r=${fmt(st.r, 2)} · R=${fmt(st.R, 2)}`);
+
+        const aT = LabKit.fmtTex(st.a, 1), bT = LabKit.fmtTex(st.b, 1), cT = LabKit.fmtTex(st.c, 2);
+        const sT = LabKit.fmtTex(st.S, 2), pT = LabKit.fmtTex(st.p, 2), hbT = LabKit.fmtTex(st.hb, 2);
+        const rT = LabKit.fmtTex(st.r, 2), RT = LabKit.fmtTex(st.R, 2), raT = LabKit.fmtTex(st.ra, 2);
+
+        const CdegInt = Math.round(st.Cdeg);
+        if (currentStep === "1") {
+          statAuxLbl.innerHTML = 'Altura <span class="tex" data-tex="h_b">h_b</span>';
+          LabKit.renderStaticTex(statAuxLbl);
+          statAux.textContent = `${fmt(st.hb, 2)} u`; statAux.style.color = "#60a5fa";
+          statAuxSub.textContent = `sen ${CdegInt}° = ${fmt(Math.sin(st.Crad), 3)}`;
+          eqDot.style.setProperty("--c", "#60a5fa"); eqTag.textContent = "trig.";
+          LabKit.renderTex(eqActive, `S = \\tfrac{1}{2}(${aT})(${bT})\\operatorname{sen}${CdegInt}^\\circ = ${sT}`, `S = ${fmt(st.S, 2)}`);
+          captionEl.innerHTML =
+            `<strong>Forma trigonométrica:</strong> con <span class="tex" data-tex="h_b = a\\operatorname{sen}C = ${hbT}"></span>, el área es <span class="tex" data-tex="S = \\dfrac{b\\,h_b}{2} = \\dfrac{ab}{2}\\operatorname{sen}${CdegInt}^\\circ = ${sT}\\text{ u}^2"></span>.`;
+        } else if (currentStep === "2") {
+          statAuxLbl.innerHTML = 'Semiperímetro <span class="tex" data-tex="p">p</span>';
+          LabKit.renderStaticTex(statAuxLbl);
+          statAux.textContent = `${fmt(st.p, 2)} u`; statAux.style.color = "#34d399";
+          statAuxSub.textContent = `p − a = ${fmt(st.p - st.a, 2)} u`;
+          eqDot.style.setProperty("--c", "#34d399"); eqTag.textContent = "Herón";
+          LabKit.renderTex(eqActive, `S = \\sqrt{p(p-a)(p-b)(p-c)} = ${sT}`, `S = ${fmt(st.S, 2)}`);
+          captionEl.innerHTML =
+            `<strong>Fórmula de Herón:</strong> con <span class="tex" data-tex="c = ${cT}"></span> y semiperímetro <span class="tex" data-tex="p = ${pT}"></span>, se obtiene <span class="tex" data-tex="S = \\sqrt{p(p-a)(p-b)(p-c)} = ${sT}\\text{ u}^2"></span>.`;
+        } else if (currentStep === "3") {
+          statAuxLbl.innerHTML = 'Inradio <span class="tex" data-tex="r">r</span>';
+          LabKit.renderStaticTex(statAuxLbl);
+          statAux.textContent = `${fmt(st.r, 2)} u`; statAux.style.color = "#f59e0b";
+          statAuxSub.textContent = `ATb = p − a = ${fmt(st.p - st.a, 2)}`;
+          eqDot.style.setProperty("--c", "#f59e0b"); eqTag.textContent = "inradio";
+          LabKit.renderTex(eqActive, `S = p\\,r = (${pT})(${rT}) = ${sT}`, `S = p·r = ${fmt(st.S, 2)}`);
+          captionEl.innerHTML =
+            `<strong>Área con inradio:</strong> descomponiendo en tres triángulos de altura <span class="tex" data-tex="r = ${rT}"></span>, resulta <span class="tex" data-tex="S = p\\,r = ${sT}\\text{ u}^2"></span> y <span class="tex" data-tex="AT_b = p-a = ${LabKit.fmtTex(st.p - st.a, 2)}"></span>.`;
+        } else {
+          statAuxLbl.innerHTML = 'Radios <span class="tex" data-tex="R, r_a">R, rₐ</span>';
+          LabKit.renderStaticTex(statAuxLbl);
+          statAux.textContent = `R = ${fmt(st.R, 2)}`; statAux.style.color = "#a78bfa";
+          statAuxSub.textContent = `rₐ = ${fmt(st.ra, 2)} u`;
+          eqDot.style.setProperty("--c", "#a78bfa"); eqTag.textContent = "R y rₐ";
+          LabKit.renderTex(eqActive, `S = \\dfrac{abc}{4R} = (p-a)r_a = ${sT}`, `S = ${fmt(st.S, 2)}`);
+          captionEl.innerHTML =
+            `<strong>Circunradio y exradio:</strong> <span class="tex" data-tex="S = \\dfrac{abc}{4R} = ${sT}"></span> (<span class="tex" data-tex="R = ${RT}"></span>) y con el excírculo relativo a <span class="tex" data-tex="a"></span>: <span class="tex" data-tex="S = (p-a)r_a = ${sT}\\text{ u}^2"></span> (<span class="tex" data-tex="r_a = ${raT}"></span>).`;
+        }
+        LabKit.renderStaticTex(captionEl);
+
+        animGeo = {
+          mode: currentStep,
+          A, B, C, H, G, I, O, Ea,
+          nearRight: Math.abs(st.Cdeg - 90) <= 2,
+          rPx: st.r * sc,
+          RPx: st.R * sc,
+          raPx: st.ra * sc
+        };
+      }
+
+      // Pre-created animated overlay nodes (zero DOM allocation inside rAF)
+      const g1 = LabKit.svgEl("g", {}, animLayer);
+      const m1AngleHalo = LabKit.svgEl("circle", { fill: "none", stroke: "#60a5fa", "stroke-width": 1.6 }, g1);
+      const m1AltGlow = LabKit.svgEl("circle", { r: 9.5, fill: "#60a5fa" }, g1);
+      const m1AltDot = LabKit.svgEl("circle", { r: 4.5, fill: "#93c5fd", stroke: "#050508", "stroke-width": 1.4 }, g1);
+
+      const g2 = LabKit.svgEl("g", {}, animLayer);
+      const m2CentroidHalo = LabKit.svgEl("circle", { fill: "none", stroke: "#34d399", "stroke-width": 1.5 }, g2);
+      const m2PerimGlow = LabKit.svgEl("circle", { r: 9.5, fill: "#34d399" }, g2);
+      const m2PerimDot = LabKit.svgEl("circle", { r: 4.5, fill: "#6ee7b7", stroke: "#050508", "stroke-width": 1.4 }, g2);
+
+      const g3 = LabKit.svgEl("g", {}, animLayer);
+      const m3Spoke = LabKit.svgEl("line", { stroke: "#fbbf24", "stroke-width": 2, "stroke-linecap": "round", opacity: 0.85 }, g3);
+      const m3RimDot = LabKit.svgEl("circle", { r: 4, fill: "#fbbf24", stroke: "#050508", "stroke-width": 1.3 }, g3);
+      const m3VertDots = [0, 1, 2].map(() =>
+        LabKit.svgEl("circle", { r: 3.4, fill: "#fde68a", stroke: "#050508", "stroke-width": 1.1 }, g3)
+      );
+
+      const g4 = LabKit.svgEl("g", {}, animLayer);
+      const m4CircSpoke = LabKit.svgEl("line", { stroke: "#93c5fd", "stroke-width": 1.9, "stroke-linecap": "round", opacity: 0.85 }, g4);
+      const m4CircDot = LabKit.svgEl("circle", { r: 4, fill: "#93c5fd", stroke: "#050508", "stroke-width": 1.3 }, g4);
+      const m4ExSpoke = LabKit.svgEl("line", { stroke: "#c4b5fd", "stroke-width": 1.9, "stroke-linecap": "round", opacity: 0.85 }, g4);
+      const m4ExDot = LabKit.svgEl("circle", { r: 4, fill: "#c4b5fd", stroke: "#050508", "stroke-width": 1.3 }, g4);
+
+      function renderFrame(dt) {
+        if (Math.abs(curC - targetC) > 0.02 || Math.abs(curB - targetB) > 0.005) {
+          const k = 1 - Math.exp(-16 * dt);
+          curC = LabKit.lerp(curC, targetC, k);
+          curB = LabKit.lerp(curB, targetB, k);
+          if (Math.abs(curC - targetC) <= 0.02 && Math.abs(curB - targetB) <= 0.005) {
+            curC = targetC;
+            curB = targetB;
+          }
+          render();
+        }
+        if (isAnim) animT += dt;
+        if (!animGeo) return;
+
+        g1.style.display = animGeo.mode === "1" ? "" : "none";
+        g2.style.display = animGeo.mode === "2" ? "" : "none";
+        g3.style.display = animGeo.mode === "3" ? "" : "none";
+        g4.style.display = animGeo.mode === "4" ? "" : "none";
+
+        if (animGeo.mode === "1") {
+          const phase = (animT * 0.45) % 1;
+          const u = 0.5 - 0.5 * Math.cos(phase * Math.PI * 2);
+          const P0 = animGeo.B;
+          const P1 = animGeo.nearRight ? animGeo.C : animGeo.H;
+          const px = LabKit.lerp(P0.x, P1.x, u);
+          const py = LabKit.lerp(P0.y, P1.y, u);
+          LabKit.setAttrs(m1AltGlow, { cx: px.toFixed(1), cy: py.toFixed(1), opacity: (0.14 + 0.14 * Math.sin(animT * 4)).toFixed(2) });
+          LabKit.setAttrs(m1AltDot, { cx: px.toFixed(1), cy: py.toFixed(1) });
+          const pulse = 0.5 + 0.5 * Math.sin(animT * 3.1);
+          LabKit.setAttrs(m1AngleHalo, {
+            cx: animGeo.C.x.toFixed(1), cy: animGeo.C.y.toFixed(1),
+            r: (10 + pulse * 6).toFixed(1), opacity: (0.22 + (1 - pulse) * 0.35).toFixed(2)
+          });
+        } else if (animGeo.mode === "2") {
+          const { A, B, C, G } = animGeo;
+          const lenAB = Math.hypot(B.x - A.x, B.y - A.y);
+          const lenBC = Math.hypot(C.x - B.x, C.y - B.y);
+          const lenCA = Math.hypot(A.x - C.x, A.y - C.y);
+          const perim = Math.max(1, lenAB + lenBC + lenCA);
+          let dist = ((animT * 0.18) % 1) * perim;
+          let px = A.x, py = A.y;
+          if (dist <= lenAB) {
+            const u = dist / lenAB;
+            px = LabKit.lerp(A.x, B.x, u); py = LabKit.lerp(A.y, B.y, u);
+          } else if ((dist -= lenAB) <= lenBC) {
+            const u = dist / lenBC;
+            px = LabKit.lerp(B.x, C.x, u); py = LabKit.lerp(B.y, C.y, u);
+          } else {
+            dist -= lenBC;
+            const u = dist / lenCA;
+            px = LabKit.lerp(C.x, A.x, u); py = LabKit.lerp(C.y, A.y, u);
+          }
+          LabKit.setAttrs(m2PerimGlow, { cx: px.toFixed(1), cy: py.toFixed(1), opacity: (0.16 + 0.12 * Math.sin(animT * 4.5)).toFixed(2) });
+          LabKit.setAttrs(m2PerimDot, { cx: px.toFixed(1), cy: py.toFixed(1) });
+          const gp = 0.5 + 0.5 * Math.sin(animT * 2.8);
+          LabKit.setAttrs(m2CentroidHalo, { cx: G.x.toFixed(1), cy: G.y.toFixed(1), r: (18 + gp * 10).toFixed(1), opacity: (0.12 + (1 - gp) * 0.25).toFixed(2) });
+        } else if (animGeo.mode === "3") {
+          const { A, B, C, I, rPx } = animGeo;
+          const th = animT * 1.15;
+          const rx = I.x + rPx * Math.cos(th);
+          const ry = I.y + rPx * Math.sin(th);
+          LabKit.setAttrs(m3Spoke, { x1: I.x.toFixed(1), y1: I.y.toFixed(1), x2: rx.toFixed(1), y2: ry.toFixed(1) });
+          LabKit.setAttrs(m3RimDot, { cx: rx.toFixed(1), cy: ry.toFixed(1) });
+          const verts = [A, B, C];
+          for (let i = 0; i < 3; i++) {
+            const u = (animT * 0.42 + i / 3) % 1;
+            const px = LabKit.lerp(I.x, verts[i].x, u);
+            const py = LabKit.lerp(I.y, verts[i].y, u);
+            const op = Math.sin(u * Math.PI);
+            LabKit.setAttrs(m3VertDots[i], { cx: px.toFixed(1), cy: py.toFixed(1), opacity: (0.15 + 0.75 * op).toFixed(2) });
+          }
+        } else {
+          const { O, Ea, RPx, raPx } = animGeo;
+          const thO = animT * 0.75 - 0.6;
+          const ox = O.x + RPx * Math.cos(thO), oy = O.y + RPx * Math.sin(thO);
+          LabKit.setAttrs(m4CircSpoke, { x1: O.x.toFixed(1), y1: O.y.toFixed(1), x2: ox.toFixed(1), y2: oy.toFixed(1) });
+          LabKit.setAttrs(m4CircDot, { cx: ox.toFixed(1), cy: oy.toFixed(1) });
+
+          const thE = -animT * 0.95 + 0.8;
+          const ex = Ea.x + raPx * Math.cos(thE), ey = Ea.y + raPx * Math.sin(thE);
+          LabKit.setAttrs(m4ExSpoke, { x1: Ea.x.toFixed(1), y1: Ea.y.toFixed(1), x2: ex.toFixed(1), y2: ey.toFixed(1) });
+          LabKit.setAttrs(m4ExDot, { cx: ex.toFixed(1), cy: ey.toFixed(1) });
+        }
+      }
+
+      function syncAnimBtn() {
+        btnAnim.textContent = isAnim ? "Pausar" : "Animar";
+        btnAnim.classList.toggle("play-on", isAnim);
+        btnAnim.setAttribute("aria-pressed", String(isAnim));
+      }
+
+      btnAnim.addEventListener("click", () => {
+        isAnim = !isAnim;
+        syncAnimBtn();
+      });
+
+      function setStep(step) {
+        currentStep = ORDER.includes(step) ? step : "1";
+        modeBtns.forEach((b) => {
+          const on = b.dataset.mode === currentStep;
+          b.classList.toggle("active", on);
+          b.setAttribute("aria-pressed", String(on));
+        });
+        render();
+      }
+
+      modeBtns.forEach((b) => b.addEventListener("click", () => setStep(b.dataset.mode)));
+      LabKit.bindSlider(slC, (v) => { targetC = v; curC = v; render(); });
+      LabKit.bindSlider(slB, (v) => { targetB = v; curB = v; render(); });
+
+      LabKit.bindReset("#btn-reset", () => {
+        slC.value = "60"; slB.value = "7";
+        LabKit.syncRange(slC); LabKit.syncRange(slB);
+        targetC = 60; targetB = 7;
+        isAnim = true;
+        syncAnimBtn();
+        deckTabs.select("ctrl");
+        setStep("1");
+      });
+
+      document.addEventListener("keydown", (ev) => {
+        if (ORDER.includes(ev.key)) setStep(ev.key);
+        else if (ev.key === "ArrowRight") setStep(ORDER[(ORDER.indexOf(currentStep) + 1) % ORDER.length]);
+        else if (ev.key === "ArrowLeft") setStep(ORDER[(ORDER.indexOf(currentStep) - 1 + ORDER.length) % ORDER.length]);
+      });
+
+      const initParam = new URLSearchParams(window.location.search).get("step");
+      setStep(initParam || "1");
+      LabKit.createLoop(renderFrame).start();
+    })();
+  </script>
+</body>
+</html>

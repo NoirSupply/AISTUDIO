@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="es" data-arch="lab-amoled">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UNI • Geometría S15 — Lab: Poliedros Regulares, Conjugados y Euler</title>
+  <link rel="stylesheet" href="./vendor/katex/katex.min.css" />
+  <link rel="stylesheet" href="lab-core.css?v=8" />
+</head>
+<body>
+  <div class="wrap lab2d-wrap">
+    <div class="control-row">
+      <div class="btn-group" id="solid-group" role="group" aria-label="Sólidos platónicos">
+        <button type="button" data-solid="tetra" class="step-btn active" aria-pressed="true">Tetraedro (4)</button>
+        <button type="button" data-solid="cube" class="step-btn" aria-pressed="false">Hexaedro (6)</button>
+        <button type="button" data-solid="octa" class="step-btn" aria-pressed="false">Octaedro (8)</button>
+        <button type="button" data-solid="dodeca" class="step-btn" aria-pressed="false">Dodecaedro (12)</button>
+        <button type="button" data-solid="ico" class="step-btn" aria-pressed="false">Icosaedro (20)</button>
+      </div>
+      <div class="btn-group lab2d-reset-wrap">
+        <button type="button" id="btnDual" class="step-btn" aria-pressed="false">Conjugado inscrito</button>
+        <button type="button" id="btn-reset" class="step-btn">Reiniciar</button>
+      </div>
+    </div>
+
+    <div class="lab2d-layout">
+      <div class="lab2d-stage-col">
+        <section class="lab2d-canvas-card" aria-label="Visor geométrico 3D del poliedro">
+          <div class="lab2d-canvas-head">
+            <span class="lab2d-canvas-title">
+              <span id="solid-title" style="color:#60a5fa">Tetraedro regular</span>
+              <span id="solid-sub" style="color:#a1a1aa; font-weight:400">· n = 3, m = 3</span>
+            </span>
+            <span class="lab2d-legend">
+              <span class="lab2d-leg-item"><i class="lab2d-leg-dot" id="dot-outer" style="--c:#60a5fa"></i><span>Poliedro 3D</span></span>
+              <span class="lab2d-leg-item"><i class="lab2d-leg-dot" id="dot-dual" style="--c:#71717a"></i><span id="leg-dual">Conjugado (oculto)</span></span>
+              <span class="lab2d-leg-item"><span style="color:#93c5fd">↻ arrastra</span></span>
+            </span>
+          </div>
+          <div id="stage3d" class="lab2d-stage3d" role="img" aria-label="Poliedro regular 3D interactivo y su conjugado inscrito"></div>
+        </section>
+
+        <p class="lab2d-note" id="step-caption" aria-live="polite">
+          <strong id="cap-title">Tetraedro regular:</strong> <span id="cap-euler" class="tex"></span>; suma angular <span id="cap-ang" class="tex"></span>. <span id="cap-tail" class="tex"></span>.
+        </p>
+      </div>
+
+      <aside class="lab2d-deck" aria-label="Panel de topología de Euler y poliedro conjugado">
+        <div class="lab2d-deck-tabs" role="tablist">
+          <button type="button" class="lab2d-tab-btn active" role="tab" data-pane="ctrl" aria-selected="true">Controles</button>
+          <button type="button" class="lab2d-tab-btn" role="tab" data-pane="rules" aria-selected="false">Fórmulas</button>
+        </div>
+
+        <div class="lab2d-deck-pane" data-pane="ctrl" role="tabpanel">
+          <div class="lab2d-stats">
+            <div class="lab2d-stat">
+              <span class="lab2d-stat-label">Topología (<span class="tex" data-tex="C,\; V">C, V</span>)</span>
+              <span class="lab2d-stat-val" id="val-cv" style="color:#60a5fa">C=4 · V=4</span>
+              <span class="lab2d-stat-sub" id="stat-edges">Aristas A = 6</span>
+            </div>
+            <div class="lab2d-stat">
+              <span class="lab2d-stat-label">Euler (<span class="tex" data-tex="C+V=A+2">C + V = A + 2</span>)</span>
+              <span class="lab2d-stat-val" id="val-euler" style="color:#34d399">8 = 8</span>
+              <span class="lab2d-stat-sub" id="stat-ang">Σ = 720°</span>
+            </div>
+          </div>
+
+          <div class="lab2d-section">
+            <span class="lab2d-section-title">Poliedro conjugado inscrito</span>
+            <div class="lab2d-eq-list">
+              <div class="lab2d-eq-row">
+                <span class="lab2d-eq-left">
+                  <i class="lab2d-leg-dot" id="dual-dot" style="--c:#71717a"></i>
+                  <span class="lab2d-eq-math" id="val-dual-name">Tetraedro (4, 4, 6)</span>
+                </span>
+                <span class="lab2d-eq-tag" id="dual-tag">oculto</span>
+              </div>
+              <div class="lab2d-eq-row">
+                <span class="lab2d-eq-left">
+                  <i class="lab2d-leg-dot" style="--c:#34d399"></i>
+                  <span class="lab2d-eq-math" id="val-dual-edge">a'/a = 1/3</span>
+                </span>
+                <span class="lab2d-eq-tag" id="val-dual-vol">Vol'/Vol = 1/27</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="lab2d-section">
+            <span class="lab2d-section-title">Simetría y métrica</span>
+            <div class="lab2d-eq-list">
+              <div class="lab2d-eq-row">
+                <span class="lab2d-eq-left">
+                  <i class="lab2d-leg-dot" style="--c:#f59e0b"></i>
+                  <span class="lab2d-eq-math" id="val-sym">Sin centro · 3 ejes · 6 planos</span>
+                </span>
+                <span class="lab2d-eq-tag" id="val-schlafli">{3, 3}</span>
+              </div>
+              <div class="lab2d-eq-row">
+                <span class="lab2d-eq-left">
+                  <i class="lab2d-leg-dot" style="--c:#a78bfa"></i>
+                  <span class="lab2d-eq-math" id="eq-metric">h = a√6/3</span>
+                </span>
+                <span class="lab2d-eq-tag">métrica</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lab2d-deck-pane" data-pane="rules" role="tabpanel" hidden>
+          <div class="lab2d-rule-list">
+            <div class="lab2d-rule">
+              <span class="lab2d-rule-title">Teorema de Euler</span>
+              <span class="lab2d-rule-desc">En todo poliedro convexo con <span class="tex" data-tex="C">C</span> caras, <span class="tex" data-tex="V">V</span> vértices y <span class="tex" data-tex="A">A</span> aristas:</span>
+              <span class="lab2d-rule-math"><span class="tex" data-tex="C + V = A + 2">C + V = A + 2</span></span>
+            </div>
+            <div class="lab2d-rule">
+              <span class="lab2d-rule-title">Suma de ángulos en todas las caras</span>
+              <span class="lab2d-rule-math"><span class="tex" data-tex="S = 360^\circ\,(V - 2)">S = 360°(V − 2)</span></span>
+            </div>
+            <div class="lab2d-rule">
+              <span class="lab2d-rule-title">Sólidos platónicos y conteo de aristas</span>
+              <span class="lab2d-rule-desc">Si cada cara tiene <span class="tex" data-tex="n">n</span> lados y en cada vértice concurren <span class="tex" data-tex="m">m</span> aristas:</span>
+              <span class="lab2d-rule-math"><span class="tex" data-tex="n\,C = 2A = m\,V">n·C = 2A = m·V</span></span>
+            </div>
+            <div class="lab2d-rule">
+              <span class="lab2d-rule-title">Dualidad o poliedro conjugado</span>
+              <span class="lab2d-rule-desc">Al unir los centros de caras adyacentes se intercambian caras y vértices (<span class="tex" data-tex="C' = V,\; V' = C,\; A' = A">C' = V, V' = C, A' = A</span>).</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script src="./vendor/katex/katex.min.js"></script>
+  <script src="vendor/three-orbit.min.js"></script>
+  <script src="lab-core.js?v=9"></script>
+  <script>
+    (function () {
+      "use strict";
+      const ORDER = ["tetra", "cube", "octa", "dodeca", "ico"];
+      const DEFAULT_VIEW = {
+        tetra: { yaw: 0.56, pitch: 0.34, dist: 3.45 },
+        cube: { yaw: -0.62, pitch: 0.42, dist: 3.55 },
+        octa: { yaw: 0.48, pitch: 0.36, dist: 3.45 },
+        dodeca: { yaw: 0.40, pitch: 0.32, dist: 3.50 },
+        ico: { yaw: 0.38, pitch: 0.32, dist: 3.50 }
+      };
+
+      const META = {
+        tetra: {
+          title: "Tetraedro regular",
+          sub: "Cara: triángulo equilátero (n = 3, m = 3)",
+          C: 4, V: 4, A: 6, S: 720,
+          sym: "Centro simetría: No · 3 ejes · 6 planos",
+          dual_name: "Tetraedro", dual_cva: "(4, 4, 6)",
+          dual_edge: "a'/a = 1/3", dual_vol: "Vol'/Vol = 1/27",
+          dual_edge_tex: "\\tfrac{a'}{a} = \\tfrac{1}{3}", dual_vol_tex: "\\tfrac{\\text{Vol}'}{\\text{Vol}} = \\tfrac{1}{27}",
+          tex_euler: "C + V = 4 + 4 = 8 = A + 2",
+          tex_ang: "S = 360^\\circ(4 - 2) = 720^\\circ",
+          tex_dual: "\\text{Conjugado: Tetraedro }(4,4,6),\\;\\frac{a'}{a}=\\frac{1}{3},\\;\\frac{\\text{Vol}'}{\\text{Vol}}=\\frac{1}{27}",
+          extra: "h=\\frac{a\\sqrt{6}}{3},\\; A_T=a^2\\sqrt{3}",
+          schlafli: "{3, 3}",
+          colorCss: "#60a5fa",
+          colorHex: 0x3b82f6
+        },
+        cube: {
+          title: "Hexaedro regular",
+          sub: "Cara: cuadrado (n = 4, m = 3)",
+          C: 6, V: 8, A: 12, S: 2160,
+          sym: "Centro simetría: Sí · 9 ejes · 9 planos",
+          dual_name: "Octaedro", dual_cva: "(8, 6, 12)",
+          dual_edge: "a'/a = √2/2", dual_vol: "Vol'/Vol = 1/6",
+          dual_edge_tex: "\\tfrac{a'}{a} = \\tfrac{\\sqrt{2}}{2}", dual_vol_tex: "\\tfrac{\\text{Vol}'}{\\text{Vol}} = \\tfrac{1}{6}",
+          tex_euler: "C + V = 6 + 8 = 14 = A + 2",
+          tex_ang: "S = 360^\\circ(8 - 2) = 2160^\\circ",
+          tex_dual: "\\text{Conjugado: Octaedro }(8,6,12),\\;\\frac{a'}{a}=\\frac{\\sqrt{2}}{2},\\;\\frac{\\text{Vol}'}{\\text{Vol}}=\\frac{1}{6}",
+          extra: "d=a\\sqrt{3}\\text{ (4 diag.)},\\; A_T=6a^2",
+          schlafli: "{4, 3}",
+          colorCss: "#34d399",
+          colorHex: 0x10b981
+        },
+        octa: {
+          title: "Octaedro regular",
+          sub: "Cara: triángulo equilátero (n = 3, m = 4)",
+          C: 8, V: 6, A: 12, S: 1440,
+          sym: "Centro: Sí · 9 ejes · 9 planos",
+          dual_name: "Hexaedro", dual_cva: "(6, 8, 12)",
+          dual_edge: "a'/a = √2/3", dual_vol: "Vol'/Vol = 2/9",
+          dual_edge_tex: "\\tfrac{a'}{a} = \\tfrac{\\sqrt{2}}{3}", dual_vol_tex: "\\tfrac{\\text{Vol}'}{\\text{Vol}} = \\tfrac{2}{9}",
+          tex_euler: "C + V = 8 + 6 = 14 = A + 2",
+          tex_ang: "S = 360^\\circ(6 - 2) = 1440^\\circ",
+          tex_dual: "\\text{Conjugado: Hexaedro }(6,8,12),\\;\\frac{a'}{a}=\\frac{\\sqrt{2}}{3},\\;\\frac{\\text{Vol}'}{\\text{Vol}}=\\frac{2}{9}",
+          extra: "d=a\\sqrt{2}\\text{ (3 diag.)},\\; A_T=2a^2\\sqrt{3}",
+          schlafli: "{3, 4}",
+          colorCss: "#f59e0b",
+          colorHex: 0xf59e0b
+        },
+        dodeca: {
+          title: "Dodecaedro regular",
+          sub: "Cara: pentágono regular (n = 5, m = 3)",
+          C: 12, V: 20, A: 30, S: 6480,
+          sym: "Centro: Sí · 15 ejes · 15 planos",
+          dual_name: "Icosaedro", dual_cva: "(20, 12, 30)",
+          dual_edge: "a'/a = (5+3√5)/10", dual_vol: "Vol'/Vol = (7+3√5)/30",
+          dual_edge_tex: "\\tfrac{a'}{a} = \\tfrac{5+3\\sqrt{5}}{10}", dual_vol_tex: "\\tfrac{\\text{Vol}'}{\\text{Vol}} = \\tfrac{7+3\\sqrt{5}}{30}",
+          tex_euler: "C + V = 12 + 20 = 32 = A + 2",
+          tex_ang: "S = 360^\\circ(20 - 2) = 6480^\\circ",
+          tex_dual: "\\text{Conjugado: Icosaedro }(20,12,30),\\;\\frac{a'}{a}=\\frac{5+3\\sqrt{5}}{10},\\;\\frac{\\text{Vol}'}{\\text{Vol}}=\\frac{7+3\\sqrt{5}}{30}",
+          extra: "D=100,\\; A_T=15a^2\\sqrt{\\frac{5+2\\sqrt{5}}{5}}",
+          schlafli: "{5, 3}",
+          colorCss: "#a1a1aa",
+          colorHex: 0x71717a
+        },
+        ico: {
+          title: "Icosaedro regular",
+          sub: "Cara: triángulo equilátero (n = 3, m = 5)",
+          C: 20, V: 12, A: 30, S: 3600,
+          sym: "Centro: Sí · 15 ejes · 15 planos",
+          dual_name: "Dodecaedro", dual_cva: "(12, 20, 30)",
+          dual_edge: "a'/a = (1+√5)/6", dual_vol: "Vol'/Vol = (25+11√5)/90",
+          dual_edge_tex: "\\tfrac{a'}{a} = \\tfrac{1+\\sqrt{5}}{6}", dual_vol_tex: "\\tfrac{\\text{Vol}'}{\\text{Vol}} = \\tfrac{25+11\\sqrt{5}}{90}",
+          tex_euler: "C + V = 20 + 12 = 32 = A + 2",
+          tex_ang: "S = 360^\\circ(12 - 2) = 3600^\\circ",
+          tex_dual: "\\text{Conjugado: Dodecaedro }(12,20,30),\\;\\frac{a'}{a}=\\frac{1+\\sqrt{5}}{6},\\;\\frac{\\text{Vol}'}{\\text{Vol}}=\\frac{25+11\\sqrt{5}}{90}",
+          extra: "D=36,\\; A_T=5a^2\\sqrt{3}",
+          schlafli: "{3, 5}",
+          colorCss: "#a78bfa",
+          colorHex: 0xa855f7
+        }
+      };
+
+      const vSub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+      const vDot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+      const vCross = (a, b) => [
+        a[1] * b[2] - a[2] * b[1],
+        a[2] * b[0] - a[0] * b[2],
+        a[0] * b[1] - a[1] * b[0]
+      ];
+      const vLen = (a) => Math.hypot(a[0], a[1], a[2]);
+      const vNorm = (a) => {
+        const l = vLen(a) || 1;
+        return [a[0] / l, a[1] / l, a[2] / l];
+      };
+
+      function buildMesh(rawVerts, rawFaces, normalizeOuter) {
+        const verts = normalizeOuter ? rawVerts.map(vNorm) : rawVerts.map((v) => v.slice());
+        const faces = rawFaces.map((f) => {
+          const c = [0, 0, 0];
+          for (const idx of f) {
+            c[0] += verts[idx][0];
+            c[1] += verts[idx][1];
+            c[2] += verts[idx][2];
+          }
+          c[0] /= f.length; c[1] /= f.length; c[2] /= f.length;
+          const n = vCross(vSub(verts[f[1]], verts[f[0]]), vSub(verts[f[2]], verts[f[0]]));
+          return vDot(n, c) < 0 ? f.slice().reverse() : f.slice();
+        });
+
+        const edgeMap = new Map();
+        faces.forEach((f) => {
+          for (let i = 0; i < f.length; i++) {
+            const a = f[i];
+            const b = f[(i + 1) % f.length];
+            const key = a < b ? `${a}-${b}` : `${b}-${a}`;
+            if (!edgeMap.has(key)) {
+              edgeMap.set(key, { a: Math.min(a, b), b: Math.max(a, b) });
+            }
+          }
+        });
+        return { verts, faces, edges: Array.from(edgeMap.values()) };
+      }
+
+      function buildDualMesh(mesh, normalizeToUnit) {
+        const centroids = mesh.faces.map((f) => {
+          const c = [0, 0, 0];
+          for (const idx of f) {
+            c[0] += mesh.verts[idx][0];
+            c[1] += mesh.verts[idx][1];
+            c[2] += mesh.verts[idx][2];
+          }
+          c[0] /= f.length; c[1] /= f.length; c[2] /= f.length;
+          return c;
+        });
+
+        const dualFaces = mesh.verts.map((v, vi) => {
+          const inc = [];
+          mesh.faces.forEach((f, fi) => {
+            if (f.includes(vi)) inc.push(fi);
+          });
+          const axis = vNorm(v);
+          const ref = Math.abs(axis[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0];
+          const t1 = vNorm(vCross(ref, axis));
+          const t2 = vCross(axis, t1);
+          inc.sort((fa, fb) => {
+            const pa = centroids[fa];
+            const pb = centroids[fb];
+            return Math.atan2(vDot(pa, t2), vDot(pa, t1)) - Math.atan2(vDot(pb, t2), vDot(pb, t1));
+          });
+          return inc;
+        });
+
+        return buildMesh(centroids, dualFaces, Boolean(normalizeToUnit));
+      }
+
+      function createMeshes() {
+        const tetraOuter = buildMesh(
+          [
+            [0, 1, 0],
+            [Math.sqrt(8 / 9), -1 / 3, 0],
+            [-Math.sqrt(2 / 9), -1 / 3, Math.sqrt(6 / 9)],
+            [-Math.sqrt(2 / 9), -1 / 3, -Math.sqrt(6 / 9)]
+          ],
+          [[0, 1, 2], [0, 2, 3], [0, 3, 1], [1, 3, 2]],
+          true
+        );
+
+        const cubeOuter = buildMesh(
+          [
+            [-1, -1, -1], [1, -1, -1], [1, 1, -1], [-1, 1, -1],
+            [-1, -1, 1], [1, -1, 1], [1, 1, 1], [-1, 1, 1]
+          ],
+          [
+            [0, 3, 2, 1], [4, 5, 6, 7],
+            [0, 1, 5, 4], [2, 3, 7, 6],
+            [0, 4, 7, 3], [1, 2, 6, 5]
+          ],
+          true
+        );
+
+        const octaOuter = buildMesh(
+          [
+            [1, 0, 0], [-1, 0, 0], [0, 1, 0],
+            [0, -1, 0], [0, 0, 1], [0, 0, -1]
+          ],
+          [
+            [2, 4, 0], [2, 0, 5], [2, 5, 1], [2, 1, 4],
+            [3, 0, 4], [3, 5, 0], [3, 1, 5], [3, 4, 1]
+          ],
+          true
+        );
+
+        const phi = (1 + Math.sqrt(5)) / 2;
+        const icoVerts = [
+          [-1, phi, 0], [1, phi, 0], [-1, -phi, 0], [1, -phi, 0],
+          [0, -1, phi], [0, 1, phi], [0, -1, -phi], [0, 1, -phi],
+          [phi, 0, -1], [phi, 0, 1], [-phi, 0, -1], [-phi, 0, 1]
+        ].map(vNorm);
+        const icoEdgeLen = 2 / Math.hypot(1, phi);
+        const icoFaces = [];
+        for (let i = 0; i < 12; i++) {
+          for (let j = i + 1; j < 12; j++) {
+            if (Math.abs(vLen(vSub(icoVerts[i], icoVerts[j])) - icoEdgeLen) > 0.05) continue;
+            for (let k = j + 1; k < 12; k++) {
+              if (
+                Math.abs(vLen(vSub(icoVerts[i], icoVerts[k])) - icoEdgeLen) <= 0.05 &&
+                Math.abs(vLen(vSub(icoVerts[j], icoVerts[k])) - icoEdgeLen) <= 0.05
+              ) {
+                icoFaces.push([i, j, k]);
+              }
+            }
+          }
+        }
+        const icoOuter = buildMesh(icoVerts, icoFaces, true);
+        const dodecaOuter = buildDualMesh(icoOuter, true);
+
+        return {
+          tetra: { outer: tetraOuter, dual: buildDualMesh(tetraOuter, false), meta: META.tetra },
+          cube: { outer: cubeOuter, dual: buildDualMesh(cubeOuter, false), meta: META.cube },
+          octa: { outer: octaOuter, dual: buildDualMesh(octaOuter, false), meta: META.octa },
+          dodeca: { outer: dodecaOuter, dual: buildDualMesh(dodecaOuter, false), meta: META.dodeca },
+          ico: { outer: icoOuter, dual: buildDualMesh(icoOuter, false), meta: META.ico }
+        };
+      }
+
+      const SOLIDS = createMeshes();
+
+      let curSolid = "tetra";
+      let showDual = false;
+      let renderedMetaFor = null;
+
+      const deckTabs = LabKit.initDeckTabs();
+
+      const dom = {
+        stage: document.getElementById("stage3d"),
+        solidBtns: Array.from(document.querySelectorAll("#solid-group .step-btn[data-solid]")),
+        btnDual: document.getElementById("btnDual"),
+        solidTitle: document.getElementById("solid-title"),
+        solidSub: document.getElementById("solid-sub"),
+        dotOuter: document.getElementById("dot-outer"),
+        dotDual: document.getElementById("dot-dual"),
+        legDual: document.getElementById("leg-dual"),
+        capTitle: document.getElementById("cap-title"),
+        capEuler: document.getElementById("cap-euler"),
+        capAng: document.getElementById("cap-ang"),
+        capTail: document.getElementById("cap-tail"),
+        valCv: document.getElementById("val-cv"),
+        statEdges: document.getElementById("stat-edges"),
+        valEuler: document.getElementById("val-euler"),
+        statAng: document.getElementById("stat-ang"),
+        dualDot: document.getElementById("dual-dot"),
+        valDualName: document.getElementById("val-dual-name"),
+        dualTag: document.getElementById("dual-tag"),
+        valDualEdge: document.getElementById("val-dual-edge"),
+        valDualVol: document.getElementById("val-dual-vol"),
+        valSym: document.getElementById("val-sym"),
+        valSchlafli: document.getElementById("val-schlafli"),
+        eqMetric: document.getElementById("eq-metric")
+      };
+
+      const isSoftwareGl = (() => {
+        try {
+          const probe = document.createElement("canvas");
+          const gl = probe.getContext("webgl2") || probe.getContext("webgl");
+          if (!gl) return true;
+          const ext = gl.getExtension("WEBGL_debug_renderer_info");
+          const param = ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER;
+          const gpu = String(gl.getParameter(param) || "");
+          const lose = gl.getExtension("WEBGL_lose_context");
+          if (lose) lose.loseContext();
+          return /SwiftShader|llvmpipe|softpipe/i.test(gpu);
+        } catch (_) {
+          return false;
+        }
+      })();
+
+      let renderer = null;
+      let camera = null;
+      let scene = null;
+      let controls = null;
+      let contextLost = false;
+      let needsSoftwareDraw = true;
+      let stageW = 0;
+      let stageH = 0;
+      let camAnim = null;
+      const solidGroups = {};
+
+      function sphericalPos(view) {
+        const r = view.dist || 3.5;
+        const cp = Math.cos(view.pitch);
+        const sp = Math.sin(view.pitch);
+        const cy = Math.cos(view.yaw);
+        const sy = Math.sin(view.yaw);
+        return new THREE.Vector3(r * cp * sy, r * sp, r * cp * cy);
+      }
+
+      function initThreeStage() {
+        if (typeof window.THREE === "undefined" || typeof window.THREE.OrbitControls === "undefined") {
+          dom.stage.innerHTML = '<div class="lab2d-stage3d-fallback">No se pudo cargar el motor 3D offline.</div>';
+          return;
+        }
+
+        stageW = Math.max(dom.stage.clientWidth || 520, 260);
+        stageH = Math.max(dom.stage.clientHeight || 360, 220);
+        const computeFov = (aspect) => (aspect < 1.0 ? Math.min(48, 38 / Math.max(aspect, 0.78)) : 38);
+
+        scene = new THREE.Scene();
+        const bgCanvas = document.createElement("canvas");
+        bgCanvas.width = 256;
+        bgCanvas.height = 256;
+        const bgCtx = bgCanvas.getContext("2d");
+        const bgGrad = bgCtx.createRadialGradient(128, 118, 10, 128, 128, 148);
+        bgGrad.addColorStop(0, "#101014");
+        bgGrad.addColorStop(0.50, "#050507");
+        bgGrad.addColorStop(1, "#000000");
+        bgCtx.fillStyle = bgGrad;
+        bgCtx.fillRect(0, 0, 256, 256);
+        const bgTex = new THREE.CanvasTexture(bgCanvas);
+        bgTex.minFilter = THREE.LinearFilter;
+        bgTex.magFilter = THREE.LinearFilter;
+        bgTex.generateMipmaps = false;
+        if ("colorSpace" in bgTex && THREE.SRGBColorSpace) {
+          bgTex.colorSpace = THREE.SRGBColorSpace;
+        } else if ("encoding" in bgTex && THREE.sRGBEncoding) {
+          bgTex.encoding = THREE.sRGBEncoding;
+        }
+        scene.background = bgTex;
+        camera = new THREE.PerspectiveCamera(computeFov(stageW / stageH), stageW / stageH, 0.1, 40);
+
+        try {
+          renderer = new THREE.WebGLRenderer({
+            antialias: !isSoftwareGl,
+            alpha: false,
+            depth: true,
+            stencil: false,
+            preserveDrawingBuffer: false,
+            powerPreference: "high-performance"
+          });
+        } catch (_) {
+          dom.stage.innerHTML = '<div class="lab2d-stage3d-fallback">WebGL no está disponible en este navegador.</div>';
+          return;
+        }
+
+        const maxDpr = isSoftwareGl ? 1 : 2;
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxDpr));
+        renderer.setSize(stageW, stageH, false);
+        if ("outputColorSpace" in renderer && THREE.SRGBColorSpace) {
+          renderer.outputColorSpace = THREE.SRGBColorSpace;
+        } else if ("outputEncoding" in renderer && THREE.sRGBEncoding) {
+          renderer.outputEncoding = THREE.sRGBEncoding;
+        }
+        dom.stage.appendChild(renderer.domElement);
+
+        renderer.domElement.addEventListener("webglcontextlost", (ev) => {
+          ev.preventDefault();
+          contextLost = true;
+        });
+        renderer.domElement.addEventListener("webglcontextrestored", () => {
+          contextLost = false;
+          needsSoftwareDraw = true;
+        });
+
+        controls = new THREE.OrbitControls(camera, renderer.domElement);
+        controls.enablePan = false;
+        controls.enableDamping = !isSoftwareGl;
+        controls.dampingFactor = 0.08;
+        controls.minDistance = 2.1;
+        controls.maxDistance = 7.2;
+
+        scene.add(new THREE.HemisphereLight(0xf4f4f5, 0x09090b, 0.86));
+        const keyLight = new THREE.DirectionalLight(0xffffff, 0.78);
+        keyLight.position.set(4, 7, 6);
+        scene.add(keyLight);
+        const rimLight = new THREE.DirectionalLight(0xa1a1aa, 0.36);
+        rimLight.position.set(-5, -3, -4);
+        scene.add(rimLight);
+
+        const sharedCylGeo = new THREE.CylinderGeometry(1, 1, 1, 14);
+        const sharedSphGeo = new THREE.SphereGeometry(1, 18, 14);
+        const yAxis = new THREE.Vector3(0, 1, 0);
+
+        function buildPolyGroup(mesh, opts) {
+          const grp = new THREE.Group();
+          const vecs = mesh.verts.map((v) => new THREE.Vector3(v[0], v[1], v[2]));
+
+          const posArr = [];
+          mesh.faces.forEach((f) => {
+            for (let i = 1; i < f.length - 1; i++) {
+              const p0 = vecs[f[0]];
+              const p1 = vecs[f[i]];
+              const p2 = vecs[f[i + 1]];
+              posArr.push(p0.x, p0.y, p0.z, p1.x, p1.y, p1.z, p2.x, p2.y, p2.z);
+            }
+          });
+          const faceGeo = new THREE.BufferGeometry();
+          faceGeo.setAttribute("position", new THREE.Float32BufferAttribute(posArr, 3));
+          faceGeo.computeVertexNormals();
+          const faceMat = new THREE.MeshLambertMaterial({
+            color: opts.faceColor,
+            emissive: opts.faceEmissive || opts.faceColor,
+            emissiveIntensity: opts.faceEmissiveIntensity || 0.10,
+            transparent: true,
+            opacity: opts.faceOpacity,
+            side: THREE.DoubleSide,
+            depthWrite: false,
+            polygonOffset: true,
+            polygonOffsetFactor: opts.polyOffset || 1,
+            polygonOffsetUnits: opts.polyOffset || 1
+          });
+          const faceMesh = new THREE.Mesh(faceGeo, faceMat);
+          faceMesh.renderOrder = opts.renderOrder || 1;
+          grp.add(faceMesh);
+
+          const edgeMat = new THREE.MeshLambertMaterial({
+            color: opts.edgeColor,
+            emissive: opts.edgeColor,
+            emissiveIntensity: typeof opts.edgeEmissiveIntensity === "number" ? opts.edgeEmissiveIntensity : 0.25,
+            transparent: true,
+            opacity: opts.edgeOpacity !== undefined ? opts.edgeOpacity : 0.96
+          });
+          mesh.edges.forEach((e) => {
+            const p1 = vecs[e.a];
+            const p2 = vecs[e.b];
+            const diff = new THREE.Vector3().subVectors(p2, p1);
+            const len = diff.length();
+            if (len < 1e-4) return;
+            const rod = new THREE.Mesh(sharedCylGeo, edgeMat);
+            rod.position.addVectors(p1, p2).multiplyScalar(0.5);
+            rod.scale.set(opts.edgeRadius, len, opts.edgeRadius);
+            rod.quaternion.setFromUnitVectors(yAxis, diff.divideScalar(len));
+            grp.add(rod);
+          });
+
+          const vertMat = new THREE.MeshLambertMaterial({
+            color: opts.vertColor,
+            emissive: opts.vertColor,
+            emissiveIntensity: typeof opts.vertEmissiveIntensity === "number" ? opts.vertEmissiveIntensity : 0.28,
+            transparent: true,
+            opacity: opts.vertOpacity !== undefined ? opts.vertOpacity : 0.98
+          });
+          vecs.forEach((p) => {
+            const sph = new THREE.Mesh(sharedSphGeo, vertMat);
+            sph.position.copy(p);
+            sph.scale.setScalar(opts.vertRadius);
+            grp.add(sph);
+          });
+
+          return { group: grp, faceMat, edgeMat, vertMat };
+        }
+
+        ORDER.forEach((id) => {
+          const data = SOLIDS[id];
+          const dense = id === "dodeca" || id === "ico";
+          const root = new THREE.Group();
+          root.visible = false;
+
+          const outerBuilt = buildPolyGroup(data.outer, {
+            faceColor: data.meta.colorHex,
+            faceEmissiveIntensity: 0.12,
+            faceOpacity: 0.22,
+            edgeColor: 0xe4e4e7,
+            edgeEmissiveIntensity: 0.24,
+            edgeRadius: dense ? 0.012 : 0.017,
+            vertColor: 0xf4f4f5,
+            vertEmissiveIntensity: 0.26,
+            vertRadius: dense ? 0.024 : 0.036,
+            renderOrder: 2,
+            polyOffset: 2
+          });
+
+          const dualBuilt = buildPolyGroup(data.dual, {
+            faceColor: 0x10b981,
+            faceEmissive: 0x059669,
+            faceEmissiveIntensity: 0.22,
+            faceOpacity: 0.36,
+            edgeColor: 0x10b981,
+            edgeEmissiveIntensity: 0.38,
+            edgeRadius: dense ? 0.011 : 0.016,
+            vertColor: 0x34d399,
+            vertEmissiveIntensity: 0.38,
+            vertRadius: dense ? 0.022 : 0.032,
+            renderOrder: 1,
+            polyOffset: -1
+          });
+          dualBuilt.group.visible = false;
+
+          root.add(dualBuilt.group);
+          root.add(outerBuilt.group);
+          scene.add(root);
+          solidGroups[id] = { root, outer: outerBuilt, dual: dualBuilt };
+        });
+
+        camera.position.copy(sphericalPos(DEFAULT_VIEW[curSolid]));
+        controls.target.set(0, 0, 0);
+        controls.update();
+
+        if (typeof renderer.compile === "function") {
+          ORDER.forEach((id) => { solidGroups[id].root.visible = true; });
+          renderer.compile(scene, camera);
+          ORDER.forEach((id) => { solidGroups[id].root.visible = (id === curSolid); });
+        }
+
+        controls.addEventListener("start", () => {
+          camAnim = null;
+        });
+        if (isSoftwareGl) {
+          controls.addEventListener("change", () => { needsSoftwareDraw = true; });
+        }
+
+        renderer.domElement.addEventListener("dblclick", () => {
+          flyToView(DEFAULT_VIEW[curSolid]);
+        });
+
+        function onResize() {
+          if (!renderer || !camera) return;
+          const nw = Math.max(dom.stage.clientWidth || 320, 240);
+          const nh = Math.max(dom.stage.clientHeight || 300, 220);
+          if (nw === stageW && nh === stageH) return;
+          stageW = nw;
+          stageH = nh;
+          const aspect = stageW / stageH;
+          camera.aspect = aspect;
+          camera.fov = computeFov(aspect);
+          camera.updateProjectionMatrix();
+          renderer.setSize(stageW, stageH, false);
+          needsSoftwareDraw = true;
+        }
+        window.addEventListener("resize", onResize);
+        if (typeof ResizeObserver !== "undefined") {
+          new ResizeObserver(onResize).observe(dom.stage);
+        }
+      }
+
+      function flyToView(view) {
+        if (!camera || !controls) return;
+        camAnim = {
+          fromPos: camera.position.clone(),
+          toPos: sphericalPos(view),
+          startMs: performance.now(),
+          durMs: 360
+        };
+        needsSoftwareDraw = true;
+      }
+
+      function renderLoop(_dt, now) {
+        if (!renderer || !scene || !camera || contextLost) return;
+        if (isSoftwareGl && !camAnim && !needsSoftwareDraw) return;
+
+        if (camAnim) {
+          const ts = now || performance.now();
+          const t = Math.min(1, (ts - camAnim.startMs) / camAnim.durMs);
+          const ease = 1 - Math.pow(1 - t, 3);
+          camera.position.lerpVectors(camAnim.fromPos, camAnim.toPos, ease);
+          controls.target.set(0, 0, 0);
+          if (t >= 1) camAnim = null;
+        }
+
+        if (controls) controls.update();
+        renderer.render(scene, camera);
+        needsSoftwareDraw = false;
+      }
+
+      function updateThreeScene(resetCam) {
+        ORDER.forEach((id) => {
+          const item = solidGroups[id];
+          if (!item) return;
+          const active = id === curSolid;
+          item.root.visible = active;
+          if (active) {
+            item.dual.group.visible = showDual;
+            item.outer.faceMat.opacity = showDual ? 0.09 : 0.22;
+            item.outer.edgeMat.opacity = showDual ? 0.56 : 0.96;
+            item.outer.vertMat.opacity = showDual ? 0.72 : 0.98;
+          }
+        });
+        if (resetCam) {
+          flyToView(DEFAULT_VIEW[curSolid]);
+        } else {
+          needsSoftwareDraw = true;
+        }
+      }
+
+      function render(resetCam) {
+        const data = SOLIDS[curSolid];
+        const m = data.meta;
+        const solidChanged = renderedMetaFor !== curSolid;
+
+        dom.solidBtns.forEach((b) => {
+          const active = b.dataset.solid === curSolid;
+          b.classList.toggle("active", active);
+          b.setAttribute("aria-pressed", active ? "true" : "false");
+        });
+
+        dom.btnDual.classList.toggle("active", showDual);
+        dom.btnDual.setAttribute("aria-pressed", showDual ? "true" : "false");
+
+        if (solidChanged) {
+          renderedMetaFor = curSolid;
+          dom.solidTitle.textContent = m.title;
+          dom.solidTitle.style.color = m.colorCss;
+          dom.dotOuter.style.setProperty("--c", m.colorCss);
+          dom.solidSub.textContent = "· " + m.sub;
+
+          dom.valCv.textContent = `C=${m.C} · V=${m.V}`;
+          dom.statEdges.textContent = `Aristas A = ${m.A}`;
+          dom.valEuler.textContent = `${m.C + m.V} = ${m.A + 2}`;
+          dom.statAng.textContent = `Σ = ${m.S}°`;
+
+          dom.valSym.textContent = m.sym;
+          dom.valSchlafli.textContent = m.schlafli;
+          dom.valDualName.textContent = `${m.dual_name} ${m.dual_cva}`;
+          LabKit.renderTex(dom.valDualEdge, m.dual_edge_tex, m.dual_edge);
+          LabKit.renderTex(dom.valDualVol, m.dual_vol_tex, m.dual_vol);
+          LabKit.renderTex(dom.eqMetric, m.extra, m.extra);
+
+          dom.capTitle.textContent = m.title + ": ";
+          LabKit.renderTex(dom.capEuler, m.tex_euler, `C + V = ${m.C + m.V}`);
+          LabKit.renderTex(dom.capAng, m.tex_ang, `S = ${m.S}°`);
+        }
+
+        updateThreeScene(Boolean(resetCam));
+
+        dom.dotDual.style.setProperty("--c", showDual ? "#34d399" : "#71717a");
+        dom.dualDot.style.setProperty("--c", showDual ? "#34d399" : "#71717a");
+        dom.legDual.textContent = showDual ? "Conjugado inscrito" : "Conjugado (oculto)";
+        dom.legDual.style.color = showDual ? "#34d399" : "#71717a";
+        dom.dualTag.textContent = showDual ? "visible" : "oculto";
+        dom.dualTag.style.color = showDual ? "#34d399" : "#71717a";
+        dom.valDualName.style.color = showDual ? "#34d399" : "#f4f4f5";
+
+        LabKit.renderTex(dom.capTail, showDual ? m.tex_dual : m.extra, showDual ? m.dual_name : m.extra);
+      }
+
+      LabKit.bindReset("#btn-reset", () => {
+        curSolid = "tetra";
+        showDual = false;
+        deckTabs.select("ctrl");
+        render(true);
+      });
+
+      dom.solidBtns.forEach((b) => b.addEventListener("click", () => {
+        if (b.dataset.solid === curSolid) return;
+        curSolid = b.dataset.solid;
+        render(true);
+      }));
+
+      dom.btnDual.addEventListener("click", () => {
+        showDual = !showDual;
+        render(false);
+      });
+
+      document.addEventListener("keydown", (ev) => {
+        if (ev.altKey || ev.ctrlKey || ev.metaKey) return;
+        const tag = ev.target && ev.target.tagName;
+        if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+        const openMenu = document.querySelector(".lab-menu-pop:not([hidden])");
+        if (openMenu) return;
+
+        if (ev.key === "ArrowRight") {
+          curSolid = ORDER[(ORDER.indexOf(curSolid) + 1) % ORDER.length];
+          render(true);
+        } else if (ev.key === "ArrowLeft") {
+          curSolid = ORDER[(ORDER.indexOf(curSolid) - 1 + ORDER.length) % ORDER.length];
+          render(true);
+        } else if (ev.key === "c" || ev.key === "C") {
+          showDual = !showDual;
+          render(false);
+        }
+      });
+
+      initThreeStage();
+      render(false);
+      LabKit.createLoop(renderLoop).start();
+    })();
+  </script>
+</body>
+</html>

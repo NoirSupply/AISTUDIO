@@ -1,0 +1,1132 @@
+<!DOCTYPE html>
+<html lang="es" data-arch="lab-amoled">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UNI • Física S14 — Energía Potencial Eléctrica y Conservación</title>
+  <link rel="stylesheet" href="./vendor/katex/katex.min.css" />
+  <link rel="stylesheet" href="lab-core.css?v=8" />
+  <style>
+    .svg-lbl {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", system-ui, sans-serif;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      paint-order: stroke;
+      stroke: #050508;
+      stroke-width: 3px;
+      stroke-linejoin: round;
+      pointer-events: none;
+    }
+    .svg-num {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", system-ui, sans-serif;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.01em;
+      paint-order: stroke;
+      stroke: #050508;
+      stroke-width: 3px;
+      stroke-linejoin: round;
+      pointer-events: none;
+    }
+    .svg-tick {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", system-ui, sans-serif;
+      font-size: 11px;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      fill: #8b8b96;
+      pointer-events: none;
+    }
+    .svg-sign {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", system-ui, sans-serif;
+      font-weight: 700;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- Barra superior de controles + estado en vivo -->
+    <div class="control-row">
+      <div class="btn-group" id="mode-group" role="group" aria-label="Modos de energía potencial eléctrica">
+        <button type="button" class="step-btn active" data-mode="pair" aria-pressed="true">1. Par <span class="tex" data-tex="Q_1, q_2">Q₁, q₂</span></button>
+        <button type="button" class="step-btn" data-mode="system" aria-pressed="false">2. Sistema 3 cargas</button>
+        <button type="button" class="step-btn" data-mode="path" aria-pressed="false">3. Trayectoria y <span class="tex" data-tex="W">W</span></button>
+      </div>
+      <div class="btn-group">
+        <button type="button" class="step-btn" id="btn-play" aria-pressed="false">Soltar <span class="tex" data-tex="q_2">q₂</span></button>
+        <button type="button" class="step-btn" id="btn-reset">Reiniciar</button>
+      </div>
+      <div class="cockpit-meta" aria-live="polite">
+        <span class="meta-state" id="regime-txt">Repulsiva (U &gt; 0)</span>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span class="meta-read" id="step-note">U = +45,0 mJ · K = 0,0 mJ · E = +45,0 mJ</span>
+      </div>
+    </div>
+
+    <!-- Franja horizontal de sliders directos -->
+    <div class="sliders-wrap">
+      <div class="sliders">
+        <div class="slider-box" style="--c:#f59e0b">
+          <div class="slider-top">
+            <span style="color:#fbbf24; font-weight:600">Carga (<span class="tex" data-tex="Q_1">Q₁</span>)</span>
+            <span class="val tabnum" id="val-q1">+4,0 µC</span>
+          </div>
+          <input id="sl-q1" type="range" min="-5" max="5" step="0.5" value="4" aria-label="Carga Q1 en microcoulombs" />
+        </div>
+
+        <div class="slider-box" style="--c:#34d399">
+          <div class="slider-top">
+            <span style="color:#6ee7b7; font-weight:600">Carga (<span class="tex" data-tex="q_2">q₂</span>)</span>
+            <span class="val tabnum" id="val-q2">+2,0 µC</span>
+          </div>
+          <input id="sl-q2" type="range" min="-5" max="5" step="0.5" value="2" aria-label="Carga q2 en microcoulombs" />
+        </div>
+
+        <div class="slider-box" style="--c:#38bdf8">
+          <div class="slider-top">
+            <span id="lbl-sl3" style="color:#7dd3fc; font-weight:600">Distancia (<span class="tex" data-tex="r">r</span>)</span>
+            <span class="val tabnum" id="val-s3">1,60 m</span>
+          </div>
+          <input id="sl-s3" type="range" min="0.7" max="4.5" step="0.05" value="1.6" aria-label="Distancia, tercera carga o posición rB" />
+        </div>
+
+        <div class="slider-box" style="--c:#a78bfa">
+          <div class="slider-top">
+            <span id="lbl-sl4" style="color:#c4b5fd; font-weight:600">Impulso (<span class="tex" data-tex="v_0">v₀</span>)</span>
+            <span class="val tabnum" id="val-s4">0,0 m/s</span>
+          </div>
+          <input id="sl-s4" type="range" min="-3" max="3" step="0.1" value="0" aria-label="Velocidad inicial, separación d12 o ruta" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Espacio de trabajo abierto en 2 columnas simultáneas -->
+    <div class="workspace">
+      <div class="stage-col">
+        <section class="panel panel-reactor" aria-label="Escenario interactivo de energía potencial electrostática y conservación">
+          <div class="panel-head">
+            <span class="panel-title" id="stage-title">Interacción <span class="tex" data-tex="U_E = \dfrac{k Q_1 q_2}{r}">U_E = kQ₁q₂/r</span> · arrastra <span class="tex" data-tex="q_2">q₂</span></span>
+            <span class="legend">
+              <span class="lab2d-leg-item"><i class="lab2d-leg-line" style="background:#34d399"></i><span><span class="tex" data-tex="\vec{F}_E">F_E</span></span></span>
+              <span class="lab2d-leg-item"><i class="lab2d-leg-line dashed" style="--c:#f59e0b"></i><span><span class="tex" data-tex="r_{\text{mín}}">r_mín</span></span></span>
+              <span class="lab2d-leg-item"><i class="lab2d-leg-dot" style="--c:#a78bfa"></i><span>Trayectoria</span></span>
+            </span>
+          </div>
+
+          <svg id="svg-stage" class="is-draggable" viewBox="0 0 700 404" role="img" aria-label="Simulador de energía potencial eléctrica, sistema de tres cargas y trabajo independiente de la trayectoria">
+            <defs>
+              <pattern id="stage-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+                <circle cx="12" cy="12" r="0.8" fill="rgba(255,255,255,0.065)" />
+              </pattern>
+              <radialGradient id="stage-vignette" cx="50%" cy="50%" r="68%">
+                <stop offset="0%" stop-color="#11131b" />
+                <stop offset="68%" stop-color="#07080c" />
+                <stop offset="100%" stop-color="#040407" />
+              </radialGradient>
+              <radialGradient id="c-pos" cx="34%" cy="28%" r="70%">
+                <stop offset="0%" stop-color="#fef9c3" />
+                <stop offset="45%" stop-color="#f59e0b" />
+                <stop offset="100%" stop-color="#92400e" />
+              </radialGradient>
+              <radialGradient id="c-neg" cx="34%" cy="28%" r="70%">
+                <stop offset="0%" stop-color="#e0f2fe" />
+                <stop offset="45%" stop-color="#38bdf8" />
+                <stop offset="100%" stop-color="#1e3a8a" />
+              </radialGradient>
+              <radialGradient id="c-zero" cx="34%" cy="28%" r="70%">
+                <stop offset="0%" stop-color="#a1a1aa" />
+                <stop offset="55%" stop-color="#52525b" />
+                <stop offset="100%" stop-color="#27272a" />
+              </radialGradient>
+              <marker id="en-arr-F" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.2" markerHeight="6.2" orient="auto-start-reverse">
+                <path d="M0,1.4 L8.6,5 L0,8.6 z" fill="#34d399" />
+              </marker>
+              <marker id="en-arr-v" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.2" markerHeight="6.2" orient="auto-start-reverse">
+                <path d="M0,1.4 L8.6,5 L0,8.6 z" fill="#38bdf8" />
+              </marker>
+              <clipPath id="stage-clip">
+                <rect x="14" y="10" width="672" height="384" rx="10" />
+              </clipPath>
+            </defs>
+
+            <rect x="14" y="10" width="672" height="384" rx="10" fill="url(#stage-vignette)" stroke="rgba(255,255,255,0.08)" stroke-width="1" />
+            <rect x="14" y="10" width="672" height="384" rx="10" fill="url(#stage-grid)" />
+
+            <g clip-path="url(#stage-clip)">
+              <g id="layer-field"></g>
+
+              <!-- Círculo r_mín reutilizable (modo Par) -->
+              <circle id="rmin-circle" cx="195" cy="202" r="100" fill="none" stroke="#f59e0b" stroke-width="1.45" stroke-dasharray="5 4" opacity="0" />
+              <text id="rmin-lbl" x="270" y="130" font-size="11" fill="#fbbf24" class="svg-num" opacity="0">r mín = 1,60 m</text>
+
+              <!-- Rutas clicables (modo Trayectoria) -->
+              <g id="layer-paths"></g>
+
+              <!-- Aristas y cotas de interacción reutilizables -->
+              <g id="layer-edges">
+                <line id="edge-0" x1="195" y1="202" x2="340" y2="202" stroke="rgba(255,255,255,0.24)" stroke-width="1.35" stroke-dasharray="4 4" />
+                <text id="edge-lbl-0" x="268" y="192" font-size="11" fill="#d4d4d8" text-anchor="middle" class="svg-num">r = 1,60 m</text>
+
+                <line id="edge-1" x1="0" y1="0" x2="0" y2="0" stroke="rgba(255,255,255,0.24)" stroke-width="1.35" stroke-dasharray="4 3" visibility="hidden" />
+                <text id="edge-lbl-1" x="0" y="0" font-size="10.8" fill="#d4d4d8" text-anchor="middle" class="svg-num" visibility="hidden"></text>
+
+                <line id="edge-2" x1="0" y1="0" x2="0" y2="0" stroke="rgba(255,255,255,0.24)" stroke-width="1.35" stroke-dasharray="4 3" visibility="hidden" />
+                <text id="edge-lbl-2" x="0" y="0" font-size="10.8" fill="#d4d4d8" text-anchor="middle" class="svg-num" visibility="hidden"></text>
+              </g>
+
+              <!-- Pulsos animados de interacción / ruta (zero-reflow) -->
+              <g id="layer-pulses"></g>
+
+              <!-- Pines A y B (modo Trayectoria) -->
+              <g id="layer-ab" visibility="hidden">
+                <circle id="pin-A" cx="290" cy="202" r="5" fill="#07080c" stroke="#e4e4e7" stroke-width="2" />
+                <text id="lbl-pin-A" x="290" y="186" font-size="11.5" fill="#e4e4e7" text-anchor="middle" class="svg-lbl">A</text>
+                <circle id="pin-B" cx="460" cy="202" r="5" fill="#07080c" stroke="#34d399" stroke-width="2" />
+                <text id="lbl-pin-B" x="460" y="186" font-size="11.5" fill="#34d399" text-anchor="middle" class="svg-lbl">B</text>
+              </g>
+
+              <polyline id="en-trail" points="" fill="none" stroke="#a78bfa" stroke-width="2" stroke-opacity="0.62" stroke-linecap="round" stroke-linejoin="round" />
+
+              <!-- Vectores en la carga móvil -->
+              <line id="vec-F" x1="360" y1="202" x2="425" y2="202" stroke="#34d399" stroke-width="2.6" stroke-linecap="round" marker-end="url(#en-arr-F)" />
+              <text id="lbl-F" x="435" y="198" font-size="12" fill="#34d399" class="svg-lbl">F<tspan dy="3" font-size="8.5">E</tspan></text>
+
+              <line id="vec-v" x1="360" y1="202" x2="310" y2="202" stroke="#38bdf8" stroke-width="2.4" stroke-linecap="round" marker-end="url(#en-arr-v)" visibility="hidden" />
+              <text id="lbl-v" x="300" y="198" font-size="12" fill="#7dd3fc" class="svg-lbl" visibility="hidden">v</text>
+
+              <!-- Nodos reutilizables de las 3 cargas (zero-reflow) -->
+              <g id="node-0">
+                <circle id="n0-aura" cx="195" cy="202" r="27" fill="#f59e0b" fill-opacity="0.14" />
+                <circle id="n0-body" cx="195" cy="202" r="16" fill="url(#c-pos)" stroke="rgba(255,255,255,0.8)" stroke-width="1.6" />
+                <text id="n0-sign" x="195" y="207" font-size="14.5" fill="#050508" text-anchor="middle" class="svg-sign">+</text>
+                <text id="n0-lbl" x="195" y="233" font-size="11.5" fill="#fafafa" text-anchor="middle" class="svg-lbl">Q₁ (+4,0)</text>
+              </g>
+              <g id="node-1" visibility="hidden">
+                <circle id="n1-aura" cx="0" cy="0" r="25" fill="#f59e0b" fill-opacity="0.14" />
+                <circle id="n1-body" cx="0" cy="0" r="15" fill="url(#c-pos)" stroke="rgba(255,255,255,0.8)" stroke-width="1.6" />
+                <text id="n1-sign" x="0" y="5" font-size="14" fill="#050508" text-anchor="middle" class="svg-sign">+</text>
+                <text id="n1-lbl" x="0" y="31" font-size="11.5" fill="#fafafa" text-anchor="middle" class="svg-lbl">q₂</text>
+              </g>
+              <g id="node-mob" style="cursor:grab">
+                <circle id="nm-aura" cx="340" cy="202" r="22" fill="#34d399" fill-opacity="0.16" />
+                <circle id="nm-body" cx="340" cy="202" r="13" fill="url(#c-pos)" stroke="#ffffff" stroke-width="1.8" />
+                <text id="nm-sign" x="340" y="206.8" font-size="14" fill="#050508" text-anchor="middle" class="svg-sign">+</text>
+                <text id="nm-lbl" x="340" y="229" font-size="11.5" fill="#fafafa" text-anchor="middle" class="svg-lbl">q₂ (+2,0)</text>
+              </g>
+            </g>
+          </svg>
+        </section>
+
+        <div class="caption-bar" id="caption">
+          <strong>Par de cargas:</strong> suelta <span class="tex" data-tex="q_2">q₂</span> para observar la conversión entre <span class="tex" data-tex="U_E">U_E</span> y <span class="tex" data-tex="K">K</span> manteniendo constante <span class="tex" data-tex="E = K + U_E">E = K + U_E</span>.
+        </div>
+      </div>
+
+      <div class="charts-col">
+        <!-- Panel 1: Balance energético y trabajo -->
+        <section class="panel" aria-label="Balance de energía potencial, cinética, mecánica y trabajo">
+          <div class="panel-head">
+            <span class="panel-title">Balance energético y trabajo</span>
+          </div>
+          <div class="metrics-list">
+            <div class="metric-row">
+              <div class="metric-top">
+                <span class="metric-name" id="lbl-mU">Energía potencial (<span class="tex" data-tex="U_E = k Q_1 q_2/r">U_E = kQ₁q₂/r</span>)</span>
+                <span class="metric-val" id="m-U" style="color:#f59e0b">+45,0 mJ</span>
+              </div>
+              <div class="metric-track"><div class="metric-fill" id="bar-U" style="width:45%; background:#f59e0b"></div></div>
+            </div>
+            <div class="metric-row">
+              <div class="metric-top">
+                <span class="metric-name">Energía cinética (<span class="tex" data-tex="K = E - U_E">K = E − U_E</span>)</span>
+                <span class="metric-val" id="m-K" style="color:#38bdf8">0,0 mJ</span>
+              </div>
+              <div class="metric-track"><div class="metric-fill" id="bar-K" style="width:3%; background:#38bdf8"></div></div>
+            </div>
+            <div class="metric-row">
+              <div class="metric-top">
+                <span class="metric-name">Energía mecánica (<span class="tex" data-tex="E = K + U_E">E = K + U_E</span>)</span>
+                <span class="metric-val" id="m-Em" style="color:#a78bfa">+45,0 mJ</span>
+              </div>
+              <div class="metric-track"><div class="metric-fill" id="bar-Em" style="width:45%; background:#a78bfa"></div></div>
+            </div>
+            <div class="metric-row">
+              <div class="metric-top">
+                <span class="metric-name">Trabajo del campo (<span class="tex" data-tex="W(F_E) = -\Delta U_E">W(F_E) = −ΔU_E</span>)</span>
+                <span class="metric-val" id="m-W" style="color:#34d399">0,0 mJ</span>
+              </div>
+              <div class="metric-track"><div class="metric-fill" id="bar-W" style="width:3%; background:#34d399"></div></div>
+            </div>
+          </div>
+          <div class="status-banner" id="status-box">
+            <span class="tex" data-tex="W_{\text{ext}} = 0{,}0\text{ mJ} \;\cdot\; r_{\text{mín}} = 1{,}60\text{ m}">W_ext = 0,0 mJ · r_mín = 1,60 m</span>
+          </div>
+        </section>
+
+        <!-- Panel 2: Curva de energía potencial siempre visible -->
+        <section class="panel panel-profile" aria-label="Curva de energía potencial eléctrica y nivel de energía mecánica">
+          <div class="panel-head">
+            <span class="panel-title" id="prof-title">Curva de energía potencial <span class="tex" data-tex="U_E(r)">U_E(r)</span></span>
+            <span class="legend">
+              <span class="lab2d-leg-item"><i class="lab2d-leg-line dashed" style="--c:#a78bfa"></i><span><span class="tex" data-tex="E">E</span></span></span>
+              <span class="lab2d-leg-item"><i class="lab2d-leg-line" style="background:#38bdf8"></i><span><span class="tex" data-tex="K">K</span></span></span>
+              <span class="lab2d-leg-item"><i class="lab2d-leg-dot" style="--c:#34d399"></i><span>Actual</span></span>
+            </span>
+          </div>
+          <svg id="svg-profile" viewBox="0 0 540 198" role="img" aria-label="Gráfica de energía potencial eléctrica, nivel de energía mecánica E y barra cinética K">
+            <rect x="4" y="4" width="532" height="190" rx="8" fill="#050609" stroke="rgba(255,255,255,0.06)" stroke-width="1" />
+            <line x1="54" y1="20" x2="54" y2="170" stroke="rgba(255,255,255,0.26)" stroke-width="1.3" />
+            <line x1="54" y1="96" x2="516" y2="96" stroke="rgba(255,255,255,0.28)" stroke-width="1.15" stroke-dasharray="4 3" />
+            <line x1="54" y1="48" x2="516" y2="48" stroke="rgba(255,255,255,0.06)" stroke-width="1" stroke-dasharray="3 3" />
+            <line x1="54" y1="144" x2="516" y2="144" stroke="rgba(255,255,255,0.06)" stroke-width="1" stroke-dasharray="3 3" />
+
+            <text x="46" y="28" text-anchor="end" fill="#e4e4e7" font-size="11.5" class="svg-tick">U</text>
+            <text x="46" y="100" text-anchor="end" fill="#71717a" font-size="10.5" class="svg-tick">0</text>
+            <text id="prof-umax-lbl" x="46" y="52" text-anchor="end" fill="#a1a1aa" font-size="10" class="svg-tick">+U</text>
+            <text id="prof-umin-lbl" x="46" y="148" text-anchor="end" fill="#a1a1aa" font-size="10" class="svg-tick">−U</text>
+            <text id="prof-xaxis" x="514" y="189" text-anchor="end" fill="#a1a1aa" font-size="10.5" class="svg-tick">distancia r (m) →</text>
+
+            <line id="prof-rmin-line" x1="120" y1="20" x2="120" y2="170" stroke="#f59e0b" stroke-opacity="0.35" stroke-width="1.1" stroke-dasharray="3 3" visibility="hidden" />
+            <line id="prof-em-line" x1="54" y1="54" x2="516" y2="54" stroke="#a78bfa" stroke-width="1.5" stroke-dasharray="5 3" />
+            <text id="prof-em-lbl" x="512" y="48" font-size="10.5" fill="#c4b5fd" text-anchor="end" class="svg-num">E = +45,0 mJ</text>
+
+            <path id="prof-curve" d="" fill="none" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round" />
+            <line id="prof-k-bar" x1="180" y1="54" x2="180" y2="54" stroke="#38bdf8" stroke-width="4.2" stroke-linecap="round" />
+            <circle id="prof-dot-A" cx="180" cy="54" r="4.5" fill="#050609" stroke="#e4e4e7" stroke-width="2" />
+            <circle id="prof-dot-B" cx="180" cy="54" r="5.4" fill="#34d399" stroke="#050609" stroke-width="1.8" />
+            <text id="prof-lbl-B" x="192" y="48" font-size="11.5" fill="#6ee7b7" class="svg-num">U = +45,0 mJ</text>
+          </svg>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script src="./vendor/katex/katex.min.js"></script>
+  <script src="lab-core.js?v=8"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      const K_E = 9.0; // mJ·m / µC²
+      const MASS = 20.0;
+      const W = 700;
+      const H = 404;
+      const CY = 202;
+
+      const ROUTE_NAMES = ["Recta", "Curva", "Ciclo cerrado"];
+
+      const state = {
+        mode: "pair",
+        q1: 4.0,
+        q2: 2.0,
+        q3: -2.0,
+        d12: 2.6,
+        r: 1.6,
+        r0: 1.6,
+        v0: 0.0,
+        mx: 1.6,
+        my: 0.0,
+        vx: 0.0,
+        vy: 0.0,
+        route: 1,
+        rB: 3.4,
+        pathT: 0,
+        playing: false,
+        dragging: false,
+        Em: 0,
+        K: 0,
+        trail: [],
+        time: 0
+      };
+
+      const svgStage = document.getElementById("svg-stage");
+      const layerField = document.getElementById("layer-field");
+      const layerPaths = document.getElementById("layer-paths");
+      const layerPulses = document.getElementById("layer-pulses");
+      const layerAB = document.getElementById("layer-ab");
+      const elTrail = document.getElementById("en-trail");
+      const elVecF = document.getElementById("vec-F");
+      const elLblF = document.getElementById("lbl-F");
+      const elVecV = document.getElementById("vec-v");
+      const elLblV = document.getElementById("lbl-v");
+
+      const elRminCircle = document.getElementById("rmin-circle");
+      const elRminLbl = document.getElementById("rmin-lbl");
+      const elPinA = document.getElementById("pin-A");
+      const elLblPinA = document.getElementById("lbl-pin-A");
+      const elPinB = document.getElementById("pin-B");
+      const elLblPinB = document.getElementById("lbl-pin-B");
+
+      const edges = [0, 1, 2].map((i) => ({
+        line: document.getElementById(`edge-${i}`),
+        lbl: document.getElementById(`edge-lbl-${i}`)
+      }));
+
+      const node0 = {
+        g: document.getElementById("node-0"),
+        aura: document.getElementById("n0-aura"),
+        body: document.getElementById("n0-body"),
+        sign: document.getElementById("n0-sign"),
+        lbl: document.getElementById("n0-lbl")
+      };
+      const node1 = {
+        g: document.getElementById("node-1"),
+        aura: document.getElementById("n1-aura"),
+        body: document.getElementById("n1-body"),
+        sign: document.getElementById("n1-sign"),
+        lbl: document.getElementById("n1-lbl")
+      };
+      const nodeMob = {
+        g: document.getElementById("node-mob"),
+        aura: document.getElementById("nm-aura"),
+        body: document.getElementById("nm-body"),
+        sign: document.getElementById("nm-sign"),
+        lbl: document.getElementById("nm-lbl")
+      };
+
+      const elStageTitle = document.getElementById("stage-title");
+      const btnPlay = document.getElementById("btn-play");
+      const slQ1 = document.getElementById("sl-q1");
+      const slQ2 = document.getElementById("sl-q2");
+      const slS3 = document.getElementById("sl-s3");
+      const slS4 = document.getElementById("sl-s4");
+      const lblSl3 = document.getElementById("lbl-sl3");
+      const lblSl4 = document.getElementById("lbl-sl4");
+      const valQ1 = document.getElementById("val-q1");
+      const valQ2 = document.getElementById("val-q2");
+      const valS3 = document.getElementById("val-s3");
+      const valS4 = document.getElementById("val-s4");
+
+      const elRegimeTxt = document.getElementById("regime-txt");
+      const elStepNote = document.getElementById("step-note");
+      const elCaption = document.getElementById("caption");
+      const elStatusBox = document.getElementById("status-box");
+      const elLblMU = document.getElementById("lbl-mU");
+
+      const mU = document.getElementById("m-U");
+      const barU = document.getElementById("bar-U");
+      const mK = document.getElementById("m-K");
+      const barK = document.getElementById("bar-K");
+      const mEm = document.getElementById("m-Em");
+      const barEm = document.getElementById("bar-Em");
+      const mW = document.getElementById("m-W");
+      const barW = document.getElementById("bar-W");
+
+      const elProfTitle = document.getElementById("prof-title");
+      const elProfXAxis = document.getElementById("prof-xaxis");
+      const elProfUmax = document.getElementById("prof-umax-lbl");
+      const elProfUmin = document.getElementById("prof-umin-lbl");
+      const elProfRminLine = document.getElementById("prof-rmin-line");
+      const elProfEmLine = document.getElementById("prof-em-line");
+      const elProfEmLbl = document.getElementById("prof-em-lbl");
+      const elProfCurve = document.getElementById("prof-curve");
+      const elProfKBar = document.getElementById("prof-k-bar");
+      const elProfDotA = document.getElementById("prof-dot-A");
+      const elProfDotB = document.getElementById("prof-dot-B");
+      const elProfLblB = document.getElementById("prof-lbl-B");
+
+      const radialField = LabKit.createRadialField(layerField, { nRays: 12, pulsesPerRay: 4, spacingPx: 96, speedPx: 50 });
+
+      // Pool reutilizable de pulsos animados de interacción / ruta (zero-reflow 60 FPS)
+      const PULSE_COUNT = 12;
+      const pulses = [];
+      for (let i = 0; i < PULSE_COUNT; i++) {
+        const c = LabKit.svgEl("circle", { cx: -20, cy: -20, r: 2.6, fill: "#fbbf24", opacity: 0 }, layerPulses);
+        pulses.push(c);
+      }
+
+      let lastStatusTex = "";
+
+      function getOriginX() {
+        return state.mode === "system" ? 350 : 196;
+      }
+      function getPpm() {
+        if (state.mode === "system") return 84;
+        const maxR = Math.max(3.9, Math.hypot(state.mx, state.my) + 0.6, state.rB + 0.5);
+        return LabKit.clamp(420 / maxR, 64, 100);
+      }
+      function w2sx(x) { return getOriginX() + x * getPpm(); }
+      function w2sy(y) { return CY - y * getPpm(); }
+      function s2wx(sx) { return (sx - getOriginX()) / getPpm(); }
+      function s2wy(sy) { return (CY - sy) / getPpm(); }
+
+      function clientToSvg(ev) {
+        const ctm = svgStage.getScreenCTM();
+        if (ctm && typeof svgStage.createSVGPoint === "function") {
+          const pt = svgStage.createSVGPoint();
+          pt.x = ev.clientX;
+          pt.y = ev.clientY;
+          const m = pt.matrixTransform(ctm.inverse());
+          return { x: m.x, y: m.y };
+        }
+        const rect = svgStage.getBoundingClientRect();
+        return {
+          x: ((ev.clientX - rect.left) / Math.max(1, rect.width)) * W,
+          y: ((ev.clientY - rect.top) / Math.max(1, rect.height)) * H
+        };
+      }
+
+      function pairU(qa, qb, dist) {
+        return (K_E * qa * qb) / Math.max(0.35, dist);
+      }
+
+      function getPathPoint(route, t) {
+        const xA = 1.2, yA = 0;
+        const xB = state.rB, yB = 0;
+        if (route === 1) {
+          return { x: LabKit.lerp(xA, xB, t), y: 0 };
+        }
+        if (route === 2) {
+          const xm = (xA + xB) * 0.5;
+          const h = 1.6;
+          const u = 1 - t;
+          return {
+            x: u * u * xA + 2 * u * t * xm + t * t * xB,
+            y: 2 * u * t * h
+          };
+        }
+        const ang = t * Math.PI * 2;
+        const cx = (xA + xB) * 0.5;
+        const rx = (xB - xA) * 0.5;
+        const ry = 1.18;
+        return { x: cx - rx * Math.cos(ang), y: ry * Math.sin(ang) };
+      }
+
+      function evalSystem(mx, my) {
+        if (state.mode === "pair" || state.mode === "path") {
+          const r = Math.max(0.45, Math.hypot(mx, my));
+          const U = pairU(state.q1, state.q2, r);
+          const fMag = (K_E * state.q1 * state.q2) / (r * r);
+          return { U, fx: (fMag * mx) / r, fy: (fMag * my) / r, r };
+        }
+        const x1 = -state.d12 * 0.5, y1 = -0.88;
+        const x2 = state.d12 * 0.5, y2 = -0.88;
+        const r12 = state.d12;
+        const dx1 = mx - x1, dy1 = my - y1;
+        const dx2 = mx - x2, dy2 = my - y2;
+        const r13 = Math.max(0.48, Math.hypot(dx1, dy1));
+        const r23 = Math.max(0.48, Math.hypot(dx2, dy2));
+        const u12 = pairU(state.q1, state.q2, r12);
+        const u13 = pairU(state.q1, state.q3, r13);
+        const u23 = pairU(state.q2, state.q3, r23);
+        const f1 = (K_E * state.q1 * state.q3) / (r13 * r13);
+        const f2 = (K_E * state.q2 * state.q3) / (r23 * r23);
+        return {
+          U: u12 + u13 + u23,
+          u12, u13, u23,
+          fx: (f1 * dx1) / r13 + (f2 * dx2) / r23,
+          fy: (f1 * dy1) / r13 + (f2 * dy2) / r23,
+          r13, r23, x1, y1, x2, y2
+        };
+      }
+
+      function resetKinematicsFromCurrent() {
+        const ev = evalSystem(state.mx, state.my);
+        state.K = state.mode === "pair" ? 0.5 * MASS * state.v0 * state.v0 : 0;
+        state.Em = ev.U + state.K;
+        state.vx = state.mode === "pair" ? state.v0 : 0;
+        state.vy = 0;
+        state.r0 = Math.hypot(state.mx, state.my);
+      }
+
+      function setChargeNode(node, sx, sy, qVal, label, isMobile) {
+        const zero = Math.abs(qVal) < 0.05;
+        const fillGrad = zero ? "url(#c-zero)" : qVal > 0 ? "url(#c-pos)" : "url(#c-neg)";
+        const auraCol = isMobile
+          ? (zero ? "#71717a" : "#34d399")
+          : (zero ? "#71717a" : qVal > 0 ? "#f59e0b" : "#38bdf8");
+        LabKit.setAttrs(node.aura, { cx: sx.toFixed(1), cy: sy.toFixed(1), fill: auraCol, "fill-opacity": zero ? "0.06" : isMobile ? "0.16" : "0.14" });
+        LabKit.setAttrs(node.body, { cx: sx.toFixed(1), cy: sy.toFixed(1), fill: fillGrad });
+        LabKit.setAttrs(node.sign, { x: sx.toFixed(1), y: (sy + 4.8).toFixed(1) });
+        node.sign.textContent = zero ? "0" : qVal > 0 ? "+" : "−";
+        LabKit.setAttrs(node.lbl, { x: sx.toFixed(1), y: (sy + (isMobile ? 28 : 32)).toFixed(1) });
+        node.lbl.textContent = label;
+      }
+
+      function rebuildPathsLayer() {
+        layerPaths.innerHTML = "";
+        if (state.mode !== "path") return;
+        [1, 2, 3].forEach((rid) => {
+          const pts = [];
+          for (let i = 0; i <= 54; i++) {
+            const pt = getPathPoint(rid, i / 54);
+            pts.push(`${i === 0 ? "M" : "L"}${w2sx(pt.x).toFixed(1)} ${w2sy(pt.y).toFixed(1)}`);
+          }
+          const active = state.route === rid;
+          const pEl = LabKit.svgEl("path", {
+            d: pts.join(" "),
+            fill: "none",
+            stroke: active ? "#a78bfa" : "#71717a",
+            "stroke-width": active ? "2.8" : "1.5",
+            "stroke-dasharray": rid === 3 ? "5 4" : "none",
+            opacity: active ? "0.95" : "0.4",
+            "data-path": String(rid),
+            style: "cursor:pointer"
+          }, layerPaths);
+          pEl.addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            state.route = rid;
+            slS4.value = String(rid);
+            LabKit.syncRange(slS4);
+            state.pathT = 0;
+            const p0 = getPathPoint(rid, 0);
+            state.mx = p0.x;
+            state.my = p0.y;
+            rebuildPathsLayer();
+            renderScene();
+          });
+        });
+      }
+
+      function updateInteractionPulses(sys) {
+        if (state.mode === "pair") {
+          const ox = getOriginX();
+          const msx = w2sx(state.mx);
+          const msy = w2sy(state.my);
+          const prod = state.q1 * state.q2;
+          if (Math.abs(prod) < 0.05) {
+            for (let i = 0; i < pulses.length; i++) pulses[i].setAttribute("opacity", "0");
+            return;
+          }
+          const rep = prod > 0;
+          const col = rep ? "#fbbf24" : "#38bdf8";
+          for (let i = 0; i < pulses.length; i++) {
+            if (i >= 4) {
+              pulses[i].setAttribute("opacity", "0");
+              continue;
+            }
+            const raw = (state.time * 0.45 + i * 0.25) % 1;
+            const t = rep ? raw : 1 - raw;
+            const px = LabKit.lerp(ox, msx, t);
+            const py = LabKit.lerp(CY, msy, t);
+            const fade = Math.sin(t * Math.PI);
+            LabKit.setAttrs(pulses[i], { cx: px.toFixed(1), cy: py.toFixed(1), r: "2.5", fill: col, opacity: (fade * 0.85).toFixed(2) });
+          }
+        } else if (state.mode === "system") {
+          const s1x = w2sx(sys.x1), s1y = w2sy(sys.y1);
+          const s2x = w2sx(sys.x2), s2y = w2sy(sys.y2);
+          const msx = w2sx(state.mx), msy = w2sy(state.my);
+          const segs = [
+            { ax: s1x, ay: s1y, bx: s2x, by: s2y, u: sys.u12 },
+            { ax: s1x, ay: s1y, bx: msx, by: msy, u: sys.u13 },
+            { ax: s2x, ay: s2y, bx: msx, by: msy, u: sys.u23 }
+          ];
+          for (let s = 0; s < 3; s++) {
+            const seg = segs[s];
+            const active = Math.abs(seg.u) >= 0.05;
+            const rep = seg.u > 0;
+            const col = rep ? "#fbbf24" : "#38bdf8";
+            for (let k = 0; k < 4; k++) {
+              const idx = s * 4 + k;
+              if (!active) {
+                pulses[idx].setAttribute("opacity", "0");
+                continue;
+              }
+              const raw = (state.time * 0.4 + k * 0.25 + s * 0.11) % 1;
+              const t = rep ? raw : 1 - raw;
+              const px = LabKit.lerp(seg.ax, seg.bx, t);
+              const py = LabKit.lerp(seg.ay, seg.by, t);
+              const fade = Math.sin(t * Math.PI);
+              LabKit.setAttrs(pulses[idx], { cx: px.toFixed(1), cy: py.toFixed(1), r: "2.3", fill: col, opacity: (fade * 0.78).toFixed(2) });
+            }
+          }
+        } else {
+          // Modo path: pulsos fluyendo por la ruta activa
+          for (let i = 0; i < pulses.length; i++) {
+            if (i >= 6) {
+              pulses[i].setAttribute("opacity", "0");
+              continue;
+            }
+            const t = (state.time * 0.28 + i / 6) % 1;
+            const pt = getPathPoint(state.route, t);
+            const fade = Math.sin(t * Math.PI);
+            LabKit.setAttrs(pulses[i], {
+              cx: w2sx(pt.x).toFixed(1),
+              cy: w2sy(pt.y).toFixed(1),
+              r: "2.6",
+              fill: "#c4b5fd",
+              opacity: (0.2 + fade * 0.75).toFixed(2)
+            });
+          }
+        }
+      }
+
+      function renderScene() {
+        const sys = evalSystem(state.mx, state.my);
+        const ox = getOriginX();
+        const msx = w2sx(state.mx);
+        const msy = w2sy(state.my);
+
+        if (state.mode === "pair" || state.mode === "path") {
+          node1.g.setAttribute("visibility", "hidden");
+          edges[1].line.setAttribute("visibility", "hidden");
+          edges[1].lbl.setAttribute("visibility", "hidden");
+          edges[2].line.setAttribute("visibility", "hidden");
+          edges[2].lbl.setAttribute("visibility", "hidden");
+
+          // Círculo r_mín en modo pair si repulsivo y Em > 0
+          if (state.mode === "pair" && state.q1 * state.q2 > 0 && state.Em > 0.1) {
+            const rMin = (K_E * state.q1 * state.q2) / state.Em;
+            const rPx = rMin * getPpm();
+            if (rPx < 360) {
+              LabKit.setAttrs(elRminCircle, { cx: ox, cy: CY, r: rPx.toFixed(1), opacity: "0.62" });
+              LabKit.setAttrs(elRminLbl, {
+                x: (ox + rPx * 0.72).toFixed(1),
+                y: (CY - rPx * 0.72 - 7).toFixed(1),
+                opacity: "0.95"
+              });
+              elRminLbl.textContent = `r mín = ${LabKit.fmt(rMin, 2)} m`;
+            } else {
+              elRminCircle.setAttribute("opacity", "0");
+              elRminLbl.setAttribute("opacity", "0");
+            }
+          } else {
+            elRminCircle.setAttribute("opacity", "0");
+            elRminLbl.setAttribute("opacity", "0");
+          }
+
+          if (state.mode === "path") {
+            edges[0].line.setAttribute("visibility", "hidden");
+            edges[0].lbl.setAttribute("visibility", "hidden");
+            layerAB.setAttribute("visibility", "visible");
+            const ax = w2sx(1.2), bx = w2sx(state.rB);
+            LabKit.setAttrs(elPinA, { cx: ax.toFixed(1), cy: CY });
+            LabKit.setAttrs(elLblPinA, { x: ax.toFixed(1), y: CY - 15 });
+            LabKit.setAttrs(elPinB, { cx: bx.toFixed(1), cy: CY });
+            LabKit.setAttrs(elLblPinB, { x: bx.toFixed(1), y: CY - 15 });
+          } else {
+            layerAB.setAttribute("visibility", "hidden");
+            edges[0].line.setAttribute("visibility", "visible");
+            edges[0].lbl.setAttribute("visibility", "visible");
+            LabKit.setAttrs(edges[0].line, { x1: ox, y1: CY, x2: msx.toFixed(1), y2: msy.toFixed(1) });
+            LabKit.setAttrs(edges[0].lbl, { x: ((ox + msx) * 0.5).toFixed(1), y: ((CY + msy) * 0.5 - 10).toFixed(1) });
+            edges[0].lbl.textContent = `r = ${LabKit.fmt(sys.r, 2)} m`;
+          }
+
+          setChargeNode(node0, ox, CY, state.q1, `Q₁ (${LabKit.fmtSigned(state.q1, 1)})`, false);
+          setChargeNode(nodeMob, msx, msy, state.q2, `q₂ (${LabKit.fmtSigned(state.q2, 1)})`, true);
+        } else {
+          radialField.hide();
+          elRminCircle.setAttribute("opacity", "0");
+          elRminLbl.setAttribute("opacity", "0");
+          layerAB.setAttribute("visibility", "hidden");
+          node1.g.setAttribute("visibility", "visible");
+
+          const s1x = w2sx(sys.x1), s1y = w2sy(sys.y1);
+          const s2x = w2sx(sys.x2), s2y = w2sy(sys.y2);
+
+          const setEdge = (idx, ax, ay, bx, by, label) => {
+            edges[idx].line.setAttribute("visibility", "visible");
+            edges[idx].lbl.setAttribute("visibility", "visible");
+            LabKit.setAttrs(edges[idx].line, { x1: ax.toFixed(1), y1: ay.toFixed(1), x2: bx.toFixed(1), y2: by.toFixed(1) });
+            LabKit.setAttrs(edges[idx].lbl, { x: ((ax + bx) * 0.5).toFixed(1), y: ((ay + by) * 0.5 - 8).toFixed(1) });
+            edges[idx].lbl.textContent = label;
+          };
+          setEdge(0, s1x, s1y, s2x, s2y, `U₁₂ = ${LabKit.fmtSigned(sys.u12, 1)} mJ`);
+          setEdge(1, s1x, s1y, msx, msy, `U₁₃ = ${LabKit.fmtSigned(sys.u13, 1)} mJ`);
+          setEdge(2, s2x, s2y, msx, msy, `U₂₃ = ${LabKit.fmtSigned(sys.u23, 1)} mJ`);
+
+          setChargeNode(node0, s1x, s1y, state.q1, `Q₁ (${LabKit.fmtSigned(state.q1, 1)})`, false);
+          setChargeNode(node1, s2x, s2y, state.q2, `q₂ (${LabKit.fmtSigned(state.q2, 1)})`, false);
+          setChargeNode(nodeMob, msx, msy, state.q3, `q₃ (${LabKit.fmtSigned(state.q3, 1)})`, true);
+        }
+
+        // Vectores F_E y v
+        const fMag = Math.hypot(sys.fx, sys.fy);
+        if (fMag > 0.1) {
+          elVecF.setAttribute("visibility", "visible");
+          elLblF.setAttribute("visibility", "visible");
+          const len = LabKit.clamp(26 + Math.log1p(fMag) * 18, 26, 90);
+          const ux = sys.fx / fMag, uy = -sys.fy / fMag;
+          LabKit.setAttrs(elVecF, { x1: msx.toFixed(1), y1: msy.toFixed(1), x2: (msx + ux * len).toFixed(1), y2: (msy + uy * len).toFixed(1) });
+          LabKit.setAttrs(elLblF, { x: (msx + ux * (len + 13)).toFixed(1), y: (msy + uy * (len + 13) - 4).toFixed(1) });
+        } else {
+          elVecF.setAttribute("visibility", "hidden");
+          elLblF.setAttribute("visibility", "hidden");
+        }
+
+        const vMag = Math.hypot(state.vx, state.vy);
+        if (state.playing && vMag > 0.08 && state.mode !== "path") {
+          elVecV.setAttribute("visibility", "visible");
+          elLblV.setAttribute("visibility", "visible");
+          const len = LabKit.clamp(24 + vMag * 19, 24, 78);
+          const ux = state.vx / vMag, uy = -state.vy / vMag;
+          LabKit.setAttrs(elVecV, { x1: msx.toFixed(1), y1: msy.toFixed(1), x2: (msx + ux * len).toFixed(1), y2: (msy + uy * len).toFixed(1) });
+          LabKit.setAttrs(elLblV, { x: (msx + ux * (len + 12)).toFixed(1), y: (msy + uy * (len + 12) + 12).toFixed(1) });
+        } else {
+          elVecV.setAttribute("visibility", "hidden");
+          elLblV.setAttribute("visibility", "hidden");
+        }
+
+        elTrail.setAttribute("points", state.trail.map((p) => `${w2sx(p.x).toFixed(1)},${w2sy(p.y).toFixed(1)}`).join(" "));
+
+        // Sliders readouts
+        valQ1.textContent = `${LabKit.fmtSigned(state.q1, 1)} µC`;
+        valQ2.textContent = `${LabKit.fmtSigned(state.q2, 1)} µC`;
+
+        let wFe = 0;
+        let uStart = 0;
+        if (state.mode === "path") {
+          uStart = pairU(state.q1, state.q2, 1.2);
+          const uEnd = state.route === 3 ? uStart : pairU(state.q1, state.q2, state.rB);
+          wFe = uStart - (state.playing || state.pathT > 0 ? sys.U : uEnd);
+          valS3.textContent = `${LabKit.fmt(state.rB, 2)} m`;
+          valS4.textContent = ROUTE_NAMES[state.route - 1];
+        } else if (state.mode === "system") {
+          uStart = evalSystem(0, 1.25).U;
+          wFe = uStart - sys.U;
+          valS3.textContent = `${LabKit.fmtSigned(state.q3, 1)} µC`;
+          valS4.textContent = `${LabKit.fmt(state.d12, 2)} m`;
+        } else {
+          uStart = pairU(state.q1, state.q2, state.r0);
+          wFe = uStart - sys.U;
+          valS3.textContent = `${LabKit.fmt(sys.r, 2)} m`;
+          valS4.textContent = `${LabKit.fmtSigned(state.v0, 1)} m/s`;
+        }
+
+        const K = state.mode === "path" ? 0 : Math.max(0, state.Em - sys.U);
+        const Em = state.mode === "path" ? sys.U : state.Em;
+
+        // Cabecera en vivo (.cockpit-meta)
+        const regTxt = sys.U > 0.05 ? "Repulsiva (U > 0)" : sys.U < -0.05 ? "Atractiva / ligada (U < 0)" : "Energía nula (U = 0)";
+        elRegimeTxt.textContent = state.mode === "path" ? `Ruta: ${ROUTE_NAMES[state.route - 1]}` : regTxt;
+        elStepNote.textContent = `U = ${LabKit.fmtSigned(sys.U, 1)} mJ · K = ${LabKit.fmt(K, 1)} mJ · E = ${LabKit.fmtSigned(Em, 1)} mJ`;
+
+        // Panel derecho: 4 barras animadas
+        const scaleE = Math.max(85, Math.abs(Em) * 1.15, Math.abs(sys.U) * 1.15);
+        const uCol = sys.U > 0.05 ? "#f59e0b" : sys.U < -0.05 ? "#38bdf8" : "#a1a1aa";
+        mU.textContent = `${LabKit.fmtSigned(sys.U, 1)} mJ`;
+        mU.style.color = uCol;
+        barU.style.background = uCol;
+        barU.style.width = `${LabKit.clamp((Math.abs(sys.U) / scaleE) * 100, 3, 100).toFixed(1)}%`;
+
+        mK.textContent = `${LabKit.fmt(K, 1)} mJ`;
+        barK.style.width = `${LabKit.clamp((K / scaleE) * 100, 3, 100).toFixed(1)}%`;
+
+        mEm.textContent = `${LabKit.fmtSigned(Em, 1)} mJ`;
+        barEm.style.width = `${LabKit.clamp((Math.abs(Em) / scaleE) * 100, 3, 100).toFixed(1)}%`;
+
+        const wCol = wFe > 0.05 ? "#34d399" : wFe < -0.05 ? "#f59e0b" : "#a1a1aa";
+        mW.textContent = `${LabKit.fmtSigned(wFe, 1)} mJ`;
+        mW.style.color = wCol;
+        barW.style.background = wCol;
+        barW.style.width = `${LabKit.clamp((Math.abs(wFe) / scaleE) * 100, 3, 100).toFixed(1)}%`;
+
+        // Status banner KaTeX
+        const fmtSignedTex = (v, d) => (v >= 0 ? "+" : "-") + LabKit.fmtTex(Math.abs(v), d);
+        let stTex = "";
+        if (state.mode === "pair" && state.q1 * state.q2 > 0 && Em > 0.1) {
+          const rMinVal = (K_E * state.q1 * state.q2) / Em;
+          stTex = `W_{\\text{ext}} = ${fmtSignedTex(-wFe, 1)}\\text{ mJ} \\;\\cdot\\; r_{\\text{mín}} = ${LabKit.fmtTex(rMinVal, 2)}\\text{ m}`;
+        } else if (state.mode === "system") {
+          stTex = `U_{12}=${fmtSignedTex(sys.u12, 1)} \\;\\cdot\\; U_{13}=${fmtSignedTex(sys.u13, 1)} \\;\\cdot\\; U_{23}=${fmtSignedTex(sys.u23, 1)}\\text{ mJ}`;
+        } else if (state.mode === "path" && state.route === 3 && Math.abs(wFe) < 0.15) {
+          stTex = `W_{\\text{ciclo}}(F_E) = 0{,}0\\text{ mJ} \\;\\cdot\\; \\text{fuerza conservativa}`;
+        } else {
+          stTex = `W_{\\text{ext}} = +\\Delta U_E = ${fmtSignedTex(-wFe, 1)}\\text{ mJ}`;
+        }
+        if (stTex !== lastStatusTex) {
+          lastStatusTex = stTex;
+          LabKit.renderTex(elStatusBox, stTex, `W ext = ${LabKit.fmtSigned(-wFe, 1)} mJ`);
+        }
+
+        updateProfile(sys, Em, K);
+      }
+
+      function updateProfile(sys, Em, K) {
+        const uMax = Math.max(45, Math.abs(state.q1 * state.q2) * 14, Math.abs(Em) * 1.25);
+        const zeroY = 96;
+        const x0 = 54, x1 = 516;
+        const spanX = x1 - x0;
+        const spanY = 68;
+        const mapY = (u) => zeroY - (LabKit.clamp(u, -uMax, uMax) / uMax) * spanY;
+        const pts = [];
+
+        elProfUmax.textContent = `+${LabKit.fmt(uMax * 0.72, 0)}`;
+        elProfUmin.textContent = `−${LabKit.fmt(uMax * 0.72, 0)}`;
+
+        let bx = x0, by = zeroY;
+        if (state.mode === "system") {
+          elProfRminLine.setAttribute("visibility", "hidden");
+          for (let i = 0; i <= 84; i++) {
+            const x = -2.6 + (i / 84) * 5.2;
+            const ev = evalSystem(x, state.my);
+            const px = x0 + (i / 84) * spanX;
+            pts.push(`${i === 0 ? "M" : "L"}${px.toFixed(1)} ${mapY(ev.U).toFixed(1)}`);
+          }
+          bx = x0 + LabKit.clamp((state.mx + 2.6) / 5.2, 0, 1) * spanX;
+          by = mapY(sys.U);
+          LabKit.setAttrs(elProfDotA, { cx: bx.toFixed(1), cy: by.toFixed(1) });
+          LabKit.setAttrs(elProfDotB, { cx: bx.toFixed(1), cy: by.toFixed(1) });
+          LabKit.setAttrs(elProfKBar, { x1: bx.toFixed(1), y1: by.toFixed(1), x2: bx.toFixed(1), y2: mapY(Em).toFixed(1) });
+        } else {
+          const rMinX = 0.55, rMaxX = 4.6;
+          for (let i = 0; i <= 84; i++) {
+            const r = rMinX + (i / 84) * (rMaxX - rMinX);
+            const u = pairU(state.q1, state.q2, r);
+            const px = x0 + (i / 84) * spanX;
+            pts.push(`${i === 0 ? "M" : "L"}${px.toFixed(1)} ${mapY(u).toFixed(1)}`);
+          }
+          const mapX = (r) => x0 + LabKit.clamp((r - rMinX) / (rMaxX - rMinX), 0, 1) * spanX;
+          const ax = mapX(state.mode === "path" ? 1.2 : state.r0);
+          const ay = mapY(pairU(state.q1, state.q2, state.mode === "path" ? 1.2 : state.r0));
+          bx = mapX(sys.r);
+          by = mapY(sys.U);
+          LabKit.setAttrs(elProfDotA, { cx: ax.toFixed(1), cy: ay.toFixed(1) });
+          LabKit.setAttrs(elProfDotB, { cx: bx.toFixed(1), cy: by.toFixed(1) });
+          LabKit.setAttrs(elProfKBar, { x1: bx.toFixed(1), y1: by.toFixed(1), x2: bx.toFixed(1), y2: mapY(Em).toFixed(1) });
+
+          if (state.mode === "pair" && state.q1 * state.q2 > 0 && Em > 0.1) {
+            const rMinVal = (K_E * state.q1 * state.q2) / Em;
+            if (rMinVal >= rMinX && rMinVal <= rMaxX) {
+              const rx = mapX(rMinVal);
+              elProfRminLine.setAttribute("visibility", "visible");
+              LabKit.setAttrs(elProfRminLine, { x1: rx.toFixed(1), x2: rx.toFixed(1) });
+            } else {
+              elProfRminLine.setAttribute("visibility", "hidden");
+            }
+          } else {
+            elProfRminLine.setAttribute("visibility", "hidden");
+          }
+        }
+
+        elProfCurve.setAttribute("d", pts.join(" "));
+        elProfCurve.setAttribute("stroke", sys.U >= 0 ? "#f59e0b" : "#38bdf8");
+
+        const emY = mapY(Em);
+        LabKit.setAttrs(elProfEmLine, { y1: emY.toFixed(1), y2: emY.toFixed(1) });
+        elProfEmLbl.setAttribute("y", LabKit.clamp(emY - 6, 28, 166).toFixed(1));
+        elProfEmLbl.textContent = `E = ${LabKit.fmtSigned(Em, 1)} mJ`;
+
+        const flipLbl = bx > 395;
+        elProfLblB.setAttribute("text-anchor", flipLbl ? "end" : "start");
+        LabKit.setAttrs(elProfLblB, {
+          x: (flipLbl ? bx - 10 : bx + 10).toFixed(1),
+          y: LabKit.clamp(by + 16, 30, 168).toFixed(1)
+        });
+        elProfLblB.textContent = `U = ${LabKit.fmtSigned(sys.U, 1)} mJ`;
+      }
+
+      function step(dt) {
+        state.time += dt;
+        if (state.mode === "pair" || state.mode === "path") {
+          radialField.update(getOriginX(), CY, W, H, state.q1, state.time, { rayOpacity: 0.22 });
+        }
+
+        if (state.playing && !state.dragging) {
+          if (state.mode === "path") {
+            state.pathT += dt * 0.42;
+            if (state.pathT >= 1) {
+              state.pathT = 1;
+              state.playing = false;
+              updatePlayButton();
+            }
+            const pt = getPathPoint(state.route, state.pathT);
+            state.mx = pt.x;
+            state.my = pt.y;
+            state.trail.push({ x: pt.x, y: pt.y });
+            if (state.trail.length > 95) state.trail.shift();
+            renderScene();
+          } else {
+            const sub = 4;
+            const h = dt / sub;
+            for (let s = 0; s < sub; s++) {
+              const ev = evalSystem(state.mx, state.my);
+              state.vx += (ev.fx / MASS) * h * 6;
+              state.vy += (ev.fy / MASS) * h * 6;
+              state.mx += state.vx * h;
+              state.my += state.vy * h;
+            }
+            const r = Math.hypot(state.mx, state.my);
+            if ((state.mode === "pair" && (r < 0.55 || r > 5.2)) ||
+                (state.mode === "system" && (Math.abs(state.mx) > 3.7 || Math.abs(state.my) > 2.2))) {
+              state.playing = false;
+              updatePlayButton();
+            } else {
+              if (state.mode === "pair") {
+                slS3.value = LabKit.clamp(r, 0.7, 4.5).toFixed(2);
+                LabKit.syncRange(slS3);
+              }
+              state.trail.push({ x: state.mx, y: state.my });
+              if (state.trail.length > 95) state.trail.shift();
+            }
+            renderScene();
+          }
+        }
+
+        updateInteractionPulses(evalSystem(state.mx, state.my));
+      }
+
+      function updatePlayButton() {
+        btnPlay.classList.toggle("active", state.playing);
+        btnPlay.setAttribute("aria-pressed", state.playing ? "true" : "false");
+        if (state.mode === "path") {
+          btnPlay.textContent = state.playing ? "Recorriendo..." : "Recorrer ruta";
+        } else if (state.mode === "system") {
+          btnPlay.innerHTML = state.playing
+            ? `Pausar <span class="tex" data-tex="q_3">q₃</span>`
+            : `Soltar <span class="tex" data-tex="q_3">q₃</span>`;
+          LabKit.renderStaticTex(btnPlay);
+        } else {
+          btnPlay.innerHTML = state.playing
+            ? `Pausar <span class="tex" data-tex="q_2">q₂</span>`
+            : `Soltar <span class="tex" data-tex="q_2">q₂</span>`;
+          LabKit.renderStaticTex(btnPlay);
+        }
+      }
+
+      let activePtr = null;
+      function dragToEvent(ev) {
+        if (state.mode === "path") return;
+        const pt = clientToSvg(ev);
+        const sx = LabKit.clamp(pt.x, 40, W - 40);
+        const sy = LabKit.clamp(pt.y, 38, H - 38);
+        let wx = s2wx(sx);
+        let wy = s2wy(sy);
+        if (state.mode === "pair") {
+          wx = LabKit.clamp(wx, 0.7, 4.5);
+          wy = 0;
+          state.r = wx;
+          slS3.value = wx.toFixed(2);
+          LabKit.syncRange(slS3);
+        }
+        state.mx = wx;
+        state.my = wy;
+        resetKinematicsFromCurrent();
+        state.trail = [{ x: wx, y: wy }];
+        renderScene();
+      }
+
+      svgStage.addEventListener("pointerdown", (ev) => {
+        if (ev.target && ev.target.dataset && ev.target.dataset.path) return;
+        if (state.mode === "path" || activePtr !== null) return;
+        activePtr = ev.pointerId;
+        state.dragging = true;
+        state.playing = false;
+        updatePlayButton();
+        svgStage.classList.add("dragging");
+        try { svgStage.setPointerCapture(activePtr); } catch (_) {}
+        dragToEvent(ev);
+      });
+      svgStage.addEventListener("pointermove", (ev) => {
+        if (activePtr !== ev.pointerId) return;
+        dragToEvent(ev);
+      });
+      const endDrag = (ev) => {
+        if (activePtr !== ev.pointerId) return;
+        try { svgStage.releasePointerCapture(activePtr); } catch (_) {}
+        activePtr = null;
+        state.dragging = false;
+        svgStage.classList.remove("dragging");
+      };
+      svgStage.addEventListener("pointerup", endDrag);
+      svgStage.addEventListener("pointercancel", endDrag);
+
+      function applyMode(m) {
+        state.mode = m;
+        state.playing = false;
+        state.trail = [];
+        lastStatusTex = "";
+        if (m === "pair") {
+          lblSl3.innerHTML = `Distancia (<span class="tex" data-tex="r">r</span>)`;
+          lblSl4.innerHTML = `Impulso (<span class="tex" data-tex="v_0">v₀</span>)`;
+          slS3.min = "0.7"; slS3.max = "4.5"; slS3.step = "0.05"; slS3.value = "1.6";
+          slS4.min = "-3"; slS4.max = "3"; slS4.step = "0.1"; slS4.value = "0";
+          state.mx = 1.6; state.my = 0; state.v0 = 0;
+          elStageTitle.innerHTML = `Interacción <span class="tex" data-tex="U_E = \\dfrac{k Q_1 q_2}{r}">U_E = kQ₁q₂/r</span> · arrastra <span class="tex" data-tex="q_2">q₂</span>`;
+          elLblMU.innerHTML = `Energía potencial (<span class="tex" data-tex="U_E = k Q_1 q_2/r">U_E = kQ₁q₂/r</span>)`;
+          elProfTitle.innerHTML = `Curva de energía potencial <span class="tex" data-tex="U_E(r)">U_E(r)</span>`;
+          elProfXAxis.textContent = "distancia r (m) →";
+          elCaption.innerHTML = `<strong>Par de cargas:</strong> suelta <span class="tex" data-tex="q_2">q₂</span> para ver la conversión entre <span class="tex" data-tex="U_E">U_E</span> y <span class="tex" data-tex="K">K</span> manteniendo constante <span class="tex" data-tex="E = K + U_E">E = K + U_E</span>.`;
+        } else if (m === "system") {
+          lblSl3.innerHTML = `Carga (<span class="tex" data-tex="q_3">q₃</span>)`;
+          lblSl4.innerHTML = `Base (<span class="tex" data-tex="d_{12}">d₁₂</span>)`;
+          slS3.min = "-5"; slS3.max = "5"; slS3.step = "0.5"; slS3.value = String(state.q3);
+          slS4.min = "1.4"; slS4.max = "4.0"; slS4.step = "0.1"; slS4.value = String(state.d12);
+          state.mx = 0; state.my = 1.25;
+          elStageTitle.innerHTML = `Sistema de 3 cargas (<span class="tex" data-tex="U_{\\text{sis}} = U_{12}+U_{13}+U_{23}">U_sis = U₁₂ + U₁₃ + U₂₃</span>) · arrastra <span class="tex" data-tex="q_3">q₃</span>`;
+          elLblMU.innerHTML = `Energía del sistema (<span class="tex" data-tex="U_{\\text{sis}}">U_sis</span>)`;
+          elProfTitle.innerHTML = `Perfil horizontal <span class="tex" data-tex="U_{\\text{sis}}(x_3)">U_sis(x₃)</span>`;
+          elProfXAxis.textContent = "posición x₃ (m) →";
+          elCaption.innerHTML = `<strong>Superposición escalar:</strong> arrastra <span class="tex" data-tex="q_3">q₃</span> para comprobar que la energía total suma los tres pares <span class="tex" data-tex="U_{12} + U_{13} + U_{23}">U₁₂ + U₁₃ + U₂₃</span> sin direcciones.`;
+        } else {
+          lblSl3.innerHTML = `Posición (<span class="tex" data-tex="r_B">r_B</span>)`;
+          lblSl4.innerHTML = `Ruta (<span class="tex" data-tex="1\\text{–}3">1–3</span>)`;
+          slS3.min = "1.8"; slS3.max = "4.4"; slS3.step = "0.1"; slS3.value = String(state.rB);
+          slS4.min = "1"; slS4.max = "3"; slS4.step = "1"; slS4.value = String(state.route);
+          state.pathT = 0;
+          const p0 = getPathPoint(state.route, 0);
+          state.mx = p0.x; state.my = p0.y;
+          elStageTitle.innerHTML = `Independencia de la trayectoria · haz clic en una ruta`;
+          elLblMU.innerHTML = `Energía potencial (<span class="tex" data-tex="U_E">U_E</span>)`;
+          elProfTitle.innerHTML = `Energía potencial entre <span class="tex" data-tex="A">A</span> y <span class="tex" data-tex="B">B</span>`;
+          elProfXAxis.textContent = "distancia r (m) →";
+          elCaption.innerHTML = `<strong>Campo conservativo:</strong> por ruta recta o curva entre <span class="tex" data-tex="A">A</span> y <span class="tex" data-tex="B">B</span> el trabajo es <span class="tex" data-tex="W(F_E) = U_A - U_B">W = U_A − U_B</span>; en ciclo cerrado es cero.`;
+        }
+        [slQ1, slQ2, slS3, slS4].forEach(LabKit.syncRange);
+        [lblSl3, lblSl4, elStageTitle, elLblMU, elProfTitle, elCaption].forEach(LabKit.renderStaticTex);
+        resetKinematicsFromCurrent();
+        rebuildPathsLayer();
+        updatePlayButton();
+        renderScene();
+      }
+
+      LabKit.bindModes("#mode-group", applyMode);
+
+      btnPlay.addEventListener("click", () => {
+        if (state.mode === "path") {
+          state.pathT = 0;
+          state.trail = [];
+          state.playing = true;
+        } else {
+          state.playing = !state.playing;
+          if (state.playing) resetKinematicsFromCurrent();
+        }
+        updatePlayButton();
+      });
+
+      LabKit.bindSlider(slQ1, (v) => { state.q1 = v; resetKinematicsFromCurrent(); renderScene(); });
+      LabKit.bindSlider(slQ2, (v) => { state.q2 = v; resetKinematicsFromCurrent(); renderScene(); });
+      LabKit.bindSlider(slS3, (v) => {
+        if (state.mode === "pair") { state.mx = v; state.my = 0; }
+        else if (state.mode === "system") { state.q3 = v; }
+        else { state.rB = v; state.pathT = 0; const p0 = getPathPoint(state.route, 0); state.mx = p0.x; state.my = p0.y; rebuildPathsLayer(); }
+        resetKinematicsFromCurrent();
+        renderScene();
+      });
+      LabKit.bindSlider(slS4, (v) => {
+        if (state.mode === "pair") { state.v0 = v; }
+        else if (state.mode === "system") { state.d12 = v; }
+        else { state.route = Math.round(v); state.pathT = 0; const p0 = getPathPoint(state.route, 0); state.mx = p0.x; state.my = p0.y; rebuildPathsLayer(); }
+        resetKinematicsFromCurrent();
+        renderScene();
+      });
+
+      LabKit.bindReset("#btn-reset", () => {
+        state.q1 = 4.0;
+        state.q2 = 2.0;
+        state.q3 = -2.0;
+        state.d12 = 2.6;
+        state.rB = 3.4;
+        state.route = 1;
+        state.v0 = 0;
+        slQ1.value = "4";
+        slQ2.value = "2";
+        [slQ1, slQ2].forEach(LabKit.syncRange);
+        const b0 = document.querySelector('#mode-group [data-mode="pair"]');
+        if (b0) b0.click();
+        else applyMode("pair");
+      });
+
+      const hash = (location.hash || "").replace("#", "");
+      const initMode = hash === "system" || hash === "path" ? hash : "pair";
+      const initBtn = document.querySelector(`#mode-group [data-mode="${initMode}"]`);
+      if (initBtn && initMode !== "pair") initBtn.click();
+      else applyMode("pair");
+
+      const loop = LabKit.createLoop(step);
+      loop.start();
+    })();
+  </script>
+</body>
+</html>
