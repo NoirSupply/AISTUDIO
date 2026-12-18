@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>UNI • Geometría S16 — Octaedro Regular: Distancia entre Caras</title>
   <link rel="stylesheet" href="./vendor/katex/katex.min.css" />
-  <link rel="stylesheet" href="lab-core.css?v=10" />
-  <link rel="stylesheet" href="uni3d-core.css?v=5" />
+  <link rel="stylesheet" href="lab-core.css?v=15" />
+  <link rel="stylesheet" href="uni3d-core.css?v=6" />
 </head>
 <body>
   <div class="wrap lab2d-wrap">
@@ -16,8 +16,8 @@
 
   <script src="./vendor/katex/katex.min.js"></script>
   <script src="vendor/three-orbit.min.js"></script>
-  <script src="lab-core.js?v=10"></script>
-  <script src="uni3d-core.js?v=7"></script>
+  <script src="lab-core.js?v=15"></script>
+  <script src="uni3d-core.js?v=8"></script>
   <script>
     (function () {
       const cfg = {
@@ -28,15 +28,15 @@
         fov: 40,
         hud_lines: [
           { text: "Octaedro regular E–ABCD–F de arista ℓ", tex: "\\text{Octaedro } E\\text{–}ABCD\\text{–}F,\\; \\text{arista } \\ell", color: "#e4e4e7" },
-          { text: "Caras opuestas paralelas: EAB ∥ FCD", tex: "\\triangle EAB \\parallel \\triangle FCD", color: "#38bdf8" },
-          { text: "Rombo EMFN: lado ℓ√3/2, diag. ℓ y ℓ√2", tex: "EM = \\tfrac{\\ell\\sqrt{3}}{2},\\; MN = \\ell,\\; EF = \\ell\\sqrt{2}", color: "#fde047" },
-          { text: "Distancia entre caras: d = ℓ√6 / 3", tex: "d = \\frac{\\ell\\sqrt{6}}{3}", color: "#34d399" }
+          { text: "Caras opuestas paralelas: EAB ∥ FCD", tex: "\\triangle EAB \\parallel \\triangle FCD", color: "#67c8f8" },
+          { text: "Rombo EMFN: lado ℓ√3/2, diag. ℓ y ℓ√2", tex: "EM = \\tfrac{\\ell\\sqrt{3}}{2},\\; MN = \\ell,\\; EF = \\ell\\sqrt{2}", color: "#d4d4d8" },
+          { text: "Distancia entre caras: d = ℓ√6 / 3", tex: "d = \\frac{\\ell\\sqrt{6}}{3}", color: "#e8ba74" }
         ],
         legend: [
-          { color: "#3b82f6", label: "Cara EAB" },
-          { color: "#10b981", label: "Cara FCD" },
-          { color: "#f59e0b", label: "Rombo EMFN" },
-          { color: "#f43f5e", label: "Distancia d" }
+          { color: "#67c8f8", label: "Cara EAB" },
+          { color: "#a1a1aa", label: "Cara FCD" },
+          { color: "#f4f4f5", label: "Rombo EMFN" },
+          { color: "#e59843", label: "Distancia d" }
         ],
         cameras: {
           isometric: { label: "Vista 3D", pos: [6.5, 5.1, 3.4], target: [0.0, 0.0, 0.0] },
@@ -46,7 +46,7 @@
         steps: [
           {
             label: "1. Caras //",
-            desc: "Las caras opuestas EAB (azul) y FCD (verde) son paralelas. M y N son puntos medios de AB y CD.",
+            desc: "Las caras opuestas EAB (celeste) y FCD (plata) son paralelas. M y N son puntos medios de AB y CD.",
             tex: "\\triangle EAB \\parallel \\triangle FCD"
           },
           {
@@ -61,45 +61,45 @@
           }
         ],
         vertices: {
-          A: { pos: [-2.0, 2.0, 0.0], color: "#cbd5e1", offset: [-18, 8], step: 0 },
-          B: { pos: [2.0, 2.0, 0.0], color: "#cbd5e1", offset: [18, 8], step: 0 },
-          C: { pos: [2.0, -2.0, 0.0], color: "#cbd5e1", offset: [18, -8], step: 0 },
-          D: { pos: [-2.0, -2.0, 0.0], color: "#cbd5e1", offset: [-18, -8], step: 0 },
-          E: { pos: [0.0, 0.0, 2.828427], color: "#38bdf8", border: "#38bdf8", offset: [0, -22], step: 0 },
-          F: { pos: [0.0, 0.0, -2.828427], color: "#34d399", border: "#34d399", offset: [0, 22], step: 0 },
-          M: { pos: [0.0, 2.0, 0.0], color: "#facc15", border: "#facc15", offset: [18, 6], step: 0 },
-          N: { pos: [0.0, -2.0, 0.0], color: "#facc15", border: "#facc15", offset: [-18, -6], step: 0 },
-          H: { pos: [0.0, -0.666667, -1.885618], color: "#fb923c", border: "#fb923c", offset: [-20, 14], step: 2 }
+          A: { pos: [-2.0, 2.0, 0.0], color: "#a1a1aa", offset: [-18, 8], step: 0 },
+          B: { pos: [2.0, 2.0, 0.0], color: "#a1a1aa", offset: [18, 8], step: 0 },
+          C: { pos: [2.0, -2.0, 0.0], color: "#a1a1aa", offset: [18, -8], step: 0 },
+          D: { pos: [-2.0, -2.0, 0.0], color: "#a1a1aa", offset: [-18, -8], step: 0 },
+          E: { pos: [0.0, 0.0, 2.828427], color: "#67c8f8", border: "#67c8f8", offset: [0, -22], step: 0 },
+          F: { pos: [0.0, 0.0, -2.828427], color: "#d4d4d8", border: "#a1a1aa", offset: [0, 22], step: 0 },
+          M: { pos: [0.0, 2.0, 0.0], color: "#f4f4f5", border: "#d4d4d8", offset: [18, 6], step: 0 },
+          N: { pos: [0.0, -2.0, 0.0], color: "#f4f4f5", border: "#d4d4d8", offset: [-18, -6], step: 0 },
+          H: { pos: [0.0, -0.666667, -1.885618], color: "#e59843", border: "#e59843", offset: [-20, 14], step: 2 }
         },
         polygons: [
-          { points: ["E", "A", "B"], color: "#2563eb", opacity: 0.28, step: 0 },
-          { points: ["F", "C", "D"], color: "#059669", opacity: 0.28, step: 0 },
-          { points: ["E", "M", "F", "N"], color: "#d97706", opacity: 0.22, step: 1 }
+          { points: ["E", "A", "B"], color: "#2c7da6", opacity: 0.26, step: 0 },
+          { points: ["F", "C", "D"], color: "#71717a", opacity: 0.24, step: 0 },
+          { points: ["E", "M", "F", "N"], color: "#d4d4d8", opacity: 0.14, step: 1 }
         ],
         segments: [
           { from: "A", to: "B", color: "#52525b", radius: 0.025, step: 0 },
           { from: "B", to: "C", color: "#52525b", radius: 0.025, step: 0 },
           { from: "C", to: "D", color: "#52525b", radius: 0.025, step: 0 },
           { from: "D", to: "A", color: "#52525b", radius: 0.025, step: 0 },
-          { from: "E", to: "A", color: "#3b82f6", radius: 0.032, step: 0 },
-          { from: "E", to: "B", color: "#3b82f6", radius: 0.032, step: 0 },
+          { from: "E", to: "A", color: "#67c8f8", radius: 0.032, step: 0 },
+          { from: "E", to: "B", color: "#67c8f8", radius: 0.032, step: 0 },
           { from: "E", to: "C", color: "#52525b", radius: 0.023, step: 0 },
           { from: "E", to: "D", color: "#52525b", radius: 0.023, step: 0 },
           { from: "F", to: "A", color: "#52525b", radius: 0.023, step: 0 },
           { from: "F", to: "B", color: "#52525b", radius: 0.023, step: 0 },
-          { from: "F", to: "C", color: "#10b981", radius: 0.032, step: 0 },
-          { from: "F", to: "D", color: "#10b981", radius: 0.032, step: 0 },
-          { from: "E", to: "M", color: "#3b82f6", radius: 0.038, emissive: 0.3, label: "ℓ√3/2", label_offset: [22, -8], step: 1 },
-          { from: "F", to: "N", color: "#10b981", radius: 0.038, emissive: 0.3, label: "ℓ√3/2", label_offset: [-24, 12], step: 1 },
-          { from: "E", to: "N", color: "#f59e0b", radius: 0.03, step: 1 },
-          { from: "F", to: "M", color: "#f59e0b", radius: 0.03, step: 1 },
+          { from: "F", to: "C", color: "#a1a1aa", radius: 0.032, step: 0 },
+          { from: "F", to: "D", color: "#a1a1aa", radius: 0.032, step: 0 },
+          { from: "E", to: "M", color: "#67c8f8", radius: 0.038, emissive: 0.28, label: "ℓ√3/2", label_color: "#89cdf2", label_offset: [22, -8], step: 1 },
+          { from: "F", to: "N", color: "#d4d4d8", radius: 0.038, emissive: 0.26, label: "ℓ√3/2", label_color: "#f4f4f5", label_offset: [-24, 12], step: 1 },
+          { from: "E", to: "N", color: "#a1a1aa", radius: 0.03, step: 1 },
+          { from: "F", to: "M", color: "#a1a1aa", radius: 0.03, step: 1 },
           { from: "E", to: "F", color: "#e4e4e7", radius: 0.024, dashed: true, label: "ℓ√2", label_pos: 0.36, label_offset: [18, 0], step: 1 },
           { from: "M", to: "N", color: "#e4e4e7", radius: 0.024, dashed: true, label: "ℓ", label_pos: 0.34, label_offset: [0, -16], step: 1 },
-          { from: "M", to: "H", color: "#f43f5e", radius: 0.044, emissive: 0.34, label: "d = ℓ√6/3", label_offset: [28, 6], step: 2 }
+          { from: "M", to: "H", color: "#e59843", radius: 0.044, emissive: 0.32, label: "d = ℓ√6/3", label_color: "#e8ba74", label_offset: [28, 6], step: 2 }
         ],
         right_angles: [
-          { vertex: "H", dir1: "M", dir2: "N", size: 0.34, color: "#f43f5e", step: 2 },
-          { vertex: "M", dir1: "H", dir2: "E", size: 0.34, color: "#f43f5e", step: 2 }
+          { vertex: "H", dir1: "M", dir2: "N", size: 0.34, color: "#e59843", step: 2 },
+          { vertex: "M", dir1: "H", dir2: "E", size: 0.34, color: "#e59843", step: 2 }
         ],
         angles: [
           {
@@ -107,11 +107,11 @@
             dir1: "M",
             dir2: "N",
             radius: 0.72,
-            color: "#facc15",
+            color: "#d4d4d8",
             label: "θ",
             label_dist: 0.56,
-            label_color: "#fde047",
-            label_border: "#facc15",
+            label_color: "#fafafa",
+            label_border: "#a1a1aa",
             label_offset: [0, 8],
             step: 1
           }

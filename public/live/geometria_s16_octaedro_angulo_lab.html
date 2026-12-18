@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>UNI • Geometría S16 — Octaedro Regular: Ángulo entre Alabeadas</title>
   <link rel="stylesheet" href="./vendor/katex/katex.min.css" />
-  <link rel="stylesheet" href="lab-core.css?v=10" />
-  <link rel="stylesheet" href="uni3d-core.css?v=5" />
+  <link rel="stylesheet" href="lab-core.css?v=15" />
+  <link rel="stylesheet" href="uni3d-core.css?v=6" />
 </head>
 <body>
   <div class="wrap lab2d-wrap">
@@ -16,8 +16,8 @@
 
   <script src="./vendor/katex/katex.min.js"></script>
   <script src="vendor/three-orbit.min.js"></script>
-  <script src="lab-core.js?v=10"></script>
-  <script src="uni3d-core.js?v=7"></script>
+  <script src="lab-core.js?v=15"></script>
+  <script src="uni3d-core.js?v=8"></script>
   <script>
     (function () {
       const cfg = {
@@ -28,15 +28,14 @@
         fov: 40,
         hud_lines: [
           { text: "Octaedro regular E–ABCD–F de arista ℓ", tex: "\\text{Octaedro } E\\text{–}ABCD\\text{–}F,\\; \\text{arista } \\ell", color: "#e4e4e7" },
-          { text: "Paralelogramo AMQN ⇒ MQ ∥ AN", tex: "AMQN \\text{ paralelogramo} \\Rightarrow MQ \\parallel AN", color: "#fbbf24" },
-          { text: "△DMQ: DM = MQ = ℓ√3/2, DQ = ℓ/2", tex: "DM = MQ = \\tfrac{\\ell\\sqrt{3}}{2},\\; DQ = \\tfrac{\\ell}{2}", color: "#60a5fa" },
-          { text: "Ley de cosenos ⇒ cos θ = 5/6 (θ ≈ 33,56°)", tex: "\\cos\\theta = \\tfrac{5}{6} \\Rightarrow \\theta \\approx 33{,}56^\\circ", color: "#34d399" }
+          { text: "Paralelogramo AMQN ⇒ MQ ∥ AN", tex: "AMQN \\text{ paralelogramo} \\Rightarrow MQ \\parallel AN", color: "#e8ba74" },
+          { text: "△DMQ: DM = MQ = ℓ√3/2, DQ = ℓ/2", tex: "DM = MQ = \\tfrac{\\ell\\sqrt{3}}{2},\\; DQ = \\tfrac{\\ell}{2}", color: "#67c8f8" },
+          { text: "Ley de cosenos ⇒ cos θ = 5/6 (θ ≈ 33,56°)", tex: "\\cos\\theta = \\tfrac{5}{6} \\Rightarrow \\theta \\approx 33{,}56^\\circ", color: "#f4f4f5" }
         ],
         legend: [
-          { color: "#3b82f6", label: "Mediana DM" },
-          { color: "#f43f5e", label: "Mediana AN" },
-          { color: "#f59e0b", label: "AMQN (MQ ∥ AN)" },
-          { color: "#10b981", label: "Base DQ y θ" }
+          { color: "#67c8f8", label: "Mediana DM" },
+          { color: "#e59843", label: "AN y AMQN (MQ ∥ AN)" },
+          { color: "#f4f4f5", label: "Base DQ y θ" }
         ],
         cameras: {
           isometric: { label: "Vista 3D", pos: [-6.4, -4.8, 3.4], target: [-0.5, -0.5, 0.0] },
@@ -46,7 +45,7 @@
         steps: [
           {
             label: "1. Alabeadas",
-            desc: "M es punto medio de AE y N es punto medio de FD. DM (azul) y AN (rosa) son rectas alabeadas en caras opuestas que no se intersecan.",
+            desc: "M es punto medio de AE y N es punto medio de FD. DM (celeste) y AN (ámbar) son rectas alabeadas en caras opuestas que no se intersecan.",
             tex: "DM = AN = \\frac{\\ell\\sqrt{3}}{2}"
           },
           {
@@ -69,17 +68,17 @@
           A: { pos: [-2.0, 2.0, 0.0], color: "#a1a1aa", offset: [-18, 10], step: 0 },
           B: { pos: [2.0, 2.0, 0.0], color: "#71717a", offset: [16, 10], step: 0 },
           C: { pos: [2.0, -2.0, 0.0], color: "#a1a1aa", offset: [18, -6], step: 0 },
-          D: { pos: [-2.0, -2.0, 0.0], color: "#10b981", border: "#10b981", offset: [-20, -6], step: 0 },
+          D: { pos: [-2.0, -2.0, 0.0], color: "#f4f4f5", border: "#f4f4f5", offset: [-20, -6], step: 0 },
           E: { pos: [0.0, 0.0, 2.828427], color: "#e4e4e7", offset: [0, -22], step: 0 },
           F: { pos: [0.0, 0.0, -2.828427], color: "#e4e4e7", offset: [0, 22], step: 0 },
-          M: { pos: [-1.0, 1.0, 1.414214], color: "#3b82f6", border: "#3b82f6", offset: [-20, -10], step: 0 },
-          N: { pos: [-1.0, -1.0, -1.414214], color: "#f43f5e", border: "#f43f5e", offset: [-20, 12], step: 0 },
-          Q: { pos: [0.0, -2.0, 0.0], color: "#f59e0b", border: "#f59e0b", offset: [16, 16], step: 1 }
+          M: { pos: [-1.0, 1.0, 1.414214], color: "#67c8f8", border: "#67c8f8", offset: [-20, -10], step: 0 },
+          N: { pos: [-1.0, -1.0, -1.414214], color: "#e59843", border: "#e59843", offset: [-20, 12], step: 0 },
+          Q: { pos: [0.0, -2.0, 0.0], color: "#e8ba74", border: "#e59843", offset: [16, 16], step: 1 }
         },
         polygons: [
-          { points: ["A", "E", "C", "F"], color: "#27272a", opacity: 0.22, step: 1 },
-          { points: ["A", "M", "Q", "N"], color: "#d97706", opacity: 0.22, step: 2 },
-          { points: ["D", "M", "Q"], color: "#2563eb", opacity: 0.26, step: 3 }
+          { points: ["A", "E", "C", "F"], color: "#18191e", opacity: 0.24, step: 1 },
+          { points: ["A", "M", "Q", "N"], color: "#b8732a", opacity: 0.20, step: 2 },
+          { points: ["D", "M", "Q"], color: "#2c7da6", opacity: 0.24, step: 3 }
         ],
         segments: [
           { from: "A", to: "B", color: "#52525b", radius: 0.023, step: 0 },
@@ -94,13 +93,13 @@
           { from: "F", to: "B", color: "#52525b", radius: 0.021, step: 0 },
           { from: "F", to: "C", color: "#52525b", radius: 0.023, step: 0 },
           { from: "F", to: "D", color: "#52525b", radius: 0.023, step: 0 },
-          { from: "D", to: "M", color: "#3b82f6", radius: 0.042, emissive: 0.30, label: "ℓ√3/2", label_color: "#60a5fa", label_pos: 0.52, label_offset: [-24, -8], step: 0 },
-          { from: "A", to: "N", color: "#f43f5e", radius: 0.042, emissive: 0.30, step: 0 },
+          { from: "D", to: "M", color: "#67c8f8", radius: 0.042, emissive: 0.28, label: "ℓ√3/2", label_color: "#89cdf2", label_pos: 0.52, label_offset: [-24, -8], step: 0 },
+          { from: "A", to: "N", color: "#e59843", radius: 0.042, emissive: 0.28, step: 0 },
           { from: "F", to: "C", color: "#71717a", radius: 0.025, dashed: true, step: 1 },
-          { from: "A", to: "M", color: "#f59e0b", radius: 0.036, emissive: 0.28, label: "ℓ/2", label_color: "#fbbf24", label_offset: [-18, -6], step: 1 },
-          { from: "N", to: "Q", color: "#f59e0b", radius: 0.036, emissive: 0.28, label: "ℓ/2", label_color: "#fbbf24", label_offset: [16, 10], step: 1 },
-          { from: "M", to: "Q", color: "#f59e0b", radius: 0.044, emissive: 0.32, label: "MQ = ℓ√3/2", label_color: "#fbbf24", label_pos: 0.46, label_offset: [30, -8], step: 2 },
-          { from: "D", to: "Q", color: "#10b981", radius: 0.042, emissive: 0.30, label: "ℓ/2", label_color: "#34d399", label_offset: [0, 18], step: 3 }
+          { from: "A", to: "M", color: "#e8ba74", radius: 0.036, emissive: 0.24, label: "ℓ/2", label_color: "#e8ba74", label_offset: [-18, -6], step: 1 },
+          { from: "N", to: "Q", color: "#e8ba74", radius: 0.036, emissive: 0.24, label: "ℓ/2", label_color: "#e8ba74", label_offset: [16, 10], step: 1 },
+          { from: "M", to: "Q", color: "#e59843", radius: 0.044, emissive: 0.30, label: "MQ = ℓ√3/2", label_color: "#e8ba74", label_pos: 0.46, label_offset: [30, -8], step: 2 },
+          { from: "D", to: "Q", color: "#f4f4f5", radius: 0.042, emissive: 0.26, label: "ℓ/2", label_color: "#fafafa", label_offset: [0, 18], step: 3 }
         ],
         angles: [
           {
@@ -108,11 +107,11 @@
             dir1: "D",
             dir2: "Q",
             radius: 0.78,
-            color: "#10b981",
+            color: "#f4f4f5",
             label: "θ",
             label_dist: 0.62,
-            label_color: "#34d399",
-            label_border: "#10b981",
+            label_color: "#fafafa",
+            label_border: "#d4d4d8",
             label_offset: [-2, 12],
             step: 3
           }

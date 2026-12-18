@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>UNI • Aritmética S16 — Algoritmo de Euclides, MCD/MCM y FCSF</title>
   <link rel="stylesheet" href="./vendor/katex/katex.min.css" />
-  <link rel="stylesheet" href="lab-core.css?v=10" />
+  <link rel="stylesheet" href="lab-core.css?v=15" />
 </head>
 <body>
   <div class="wrap lab2d-wrap">
@@ -26,24 +26,23 @@
           <div class="lab2d-canvas-head">
             <span class="lab2d-canvas-title">Teselado geométrico de Euclides (<span class="tex" data-tex="|A| \times B">|A| × B</span>)</span>
             <span class="lab2d-legend">
-              <span class="lab2d-leg-item"><i class="lab2d-leg-dot" style="--c:#60a5fa"></i><span>Paso 1</span></span>
-              <span class="lab2d-leg-item"><i class="lab2d-leg-dot" style="--c:#f59e0b"></i><span>Paso 2</span></span>
-              <span class="lab2d-leg-item"><i class="lab2d-leg-dot" style="--c:#34d399"></i><span>Cuadrado MCD</span></span>
+              <span class="lab2d-leg-item"><i class="lab2d-leg-dot" style="--c:#67c8f8"></i><span>Paso 1</span></span>
+              <span class="lab2d-leg-item"><i class="lab2d-leg-dot" style="--c:#e59843"></i><span>Paso 2</span></span>
+              <span class="lab2d-leg-item"><i class="lab2d-leg-dot" style="--c:#f4f4f5"></i><span>Cuadrado MCD</span></span>
             </span>
           </div>
           <div class="lab2d-svg-box">
             <svg id="svg-stage" viewBox="0 0 700 420" role="img" aria-label="Teselado geométrico del algoritmo de Euclides">
               <defs>
-                <radialGradient id="euc-bg" cx="50%" cy="48%" r="65%">
-                  <stop offset="0%" stop-color="#0d0e15" />
-                  <stop offset="68%" stop-color="#06060a" />
-                  <stop offset="100%" stop-color="#040406" />
-                </radialGradient>
+                <pattern id="s16-dot-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+                  <circle cx="12" cy="12" r="0.75" fill="rgba(255,255,255,0.068)" />
+                </pattern>
                 <clipPath id="euc-clip">
                   <rect x="20" y="16" width="660" height="388" rx="8" />
                 </clipPath>
               </defs>
-              <rect x="20" y="16" width="660" height="388" rx="8" fill="url(#euc-bg)" stroke="rgba(255,255,255,0.06)" stroke-width="1" />
+              <rect x="20" y="16" width="660" height="388" rx="8" fill="#0b0c0e" stroke="rgba(255,255,255,0.07)" stroke-width="1" />
+              <rect x="20" y="16" width="660" height="388" rx="8" fill="url(#s16-dot-grid)" />
               <g clip-path="url(#euc-clip)">
                 <g id="frame-layer"></g>
                 <g id="tiles-layer"></g>
@@ -69,12 +68,12 @@
           <div class="lab2d-stats">
             <div class="lab2d-stat">
               <span class="lab2d-stat-label"><span class="tex" data-tex="\operatorname{MCD}(A,B)">MCD(A, B)</span></span>
-              <span class="lab2d-stat-val" id="stat-mcd" style="color:#34d399">8</span>
+              <span class="lab2d-stat-val" id="stat-mcd">8</span>
               <span class="lab2d-stat-sub" id="stat-steps-n">4 divisiones</span>
             </div>
             <div class="lab2d-stat">
               <span class="lab2d-stat-label"><span class="tex" data-tex="\operatorname{MCM}(A,B)">MCM(A, B)</span></span>
-              <span class="lab2d-stat-val" id="stat-mcm" style="color:#60a5fa">3 264</span>
+              <span class="lab2d-stat-val" id="stat-mcm">3 264</span>
               <span class="lab2d-stat-sub" id="stat-prod">|A·B| = 26 112</span>
             </div>
           </div>
@@ -84,14 +83,14 @@
             <div class="lab2d-eq-list">
               <div class="lab2d-eq-row">
                 <span class="lab2d-eq-left">
-                  <i class="lab2d-leg-dot" style="--c:#a78bfa"></i>
+                  <i class="lab2d-leg-dot" style="--c:#67c8f8"></i>
                   <span class="lab2d-eq-math" id="eq-fcsf">[1; 2, 2, 3]</span>
                 </span>
                 <span class="lab2d-eq-tag">FCSF</span>
               </div>
               <div class="lab2d-eq-row">
                 <span class="lab2d-eq-left">
-                  <i class="lab2d-leg-dot" style="--c:#34d399"></i>
+                  <i class="lab2d-leg-dot" style="--c:#e59843"></i>
                   <span class="lab2d-eq-math" id="eq-bezout">mA + nB = MCD</span>
                 </span>
                 <span class="lab2d-eq-tag">Bézout</span>
@@ -102,14 +101,14 @@
           <div class="lab2d-section">
             <span class="lab2d-section-title">Parámetros</span>
             <div class="lab2d-sliders">
-              <div class="lab2d-slider-row" style="--c:#a78bfa">
+              <div class="lab2d-slider-row">
                 <div class="lab2d-slider-top">
                   <span>Dividendo (<span class="tex" data-tex="A">A</span>)</span>
                   <span class="lab2d-slider-val" id="val-a">192</span>
                 </div>
                 <input id="sl-a" type="range" min="24" max="240" step="4" value="192" aria-label="Número A" />
               </div>
-              <div class="lab2d-slider-row" style="--c:#60a5fa">
+              <div class="lab2d-slider-row">
                 <div class="lab2d-slider-top">
                   <span>Divisor (<span class="tex" data-tex="B">B</span>)</span>
                   <span class="lab2d-slider-val" id="val-b">136</span>
@@ -145,14 +144,14 @@
   </div>
 
   <script src="./vendor/katex/katex.min.js"></script>
-  <script src="lab-core.js?v=10"></script>
+  <script src="lab-core.js?v=15"></script>
   <script>
     (function () {
       "use strict";
 
       const DEFAULTS = { mode: "pos", A: 192, B: 136 };
       const state = { mode: DEFAULTS.mode, A: DEFAULTS.A, B: DEFAULTS.B, t: 0 };
-      const STEP_COLORS = ["#60a5fa", "#f59e0b", "#a78bfa", "#fb7185", "#38bdf8", "#34d399"];
+      const STEP_COLORS = ["#67c8f8", "#e59843", "#a1a1aa", "#89cdf2", "#e8ba74", "#f4f4f5"];
 
       const frameLayer = document.getElementById("frame-layer");
       const tilesLayer = document.getElementById("tiles-layer");
@@ -190,12 +189,12 @@
         "text-anchor": "middle", "dominant-baseline": "central", class: "svg-num"
       }), 28);
 
-      const scanHalo = LabKit.svgEl("circle", { r: 9, fill: "#34d399", "fill-opacity": "0.18" }, scanLayer);
-      const scanDot = LabKit.svgEl("circle", { r: 4.4, fill: "#34d399", stroke: "#050508", "stroke-width": 1.4 }, scanLayer);
+      const scanHalo = LabKit.svgEl("circle", { r: 9, fill: "#f4f4f5", "fill-opacity": "0.18" }, scanLayer);
+      const scanDot = LabKit.svgEl("circle", { r: 4.4, fill: "#f4f4f5", stroke: "#0b0c0e", "stroke-width": 1.4 }, scanLayer);
 
       const dimTop = LabKit.svgEl("text", { x: 350, y: 46, fill: "#e4e4e7", "font-size": 12.5, "text-anchor": "middle", class: "svg-num" }, lblLayer);
       const dimLeft = LabKit.svgEl("text", { fill: "#a1a1aa", "font-size": 12, "text-anchor": "end", "dominant-baseline": "central", class: "svg-num" }, lblLayer);
-      const dimBot = LabKit.svgEl("text", { x: 350, y: 386, fill: "#93c5fd", "font-size": 12, "text-anchor": "middle", class: "svg-num" }, lblLayer);
+      const dimBot = LabKit.svgEl("text", { x: 350, y: 386, fill: "#89cdf2", "font-size": 12, "text-anchor": "middle", class: "svg-num" }, lblLayer);
 
       function computeEuclid(aIn, bIn, isNeg) {
         const A = isNeg ? -Math.abs(aIn) : Math.abs(aIn);
@@ -311,7 +310,7 @@
           const sq = horiz ? rh : rw;
           const q = horiz ? Math.floor(rw / rh) : Math.floor(rh / rw);
           const isFinal = (horiz ? rw % rh : rh % rw) === 0;
-          const col = isFinal ? "#34d399" : STEP_COLORS[stepIdx % (STEP_COLORS.length - 1)];
+          const col = isFinal ? "#f4f4f5" : STEP_COLORS[stepIdx % (STEP_COLORS.length - 1)];
           const drawnQ = Math.min(q, 6);
 
           for (let k = 0; k < drawnQ; k++) {

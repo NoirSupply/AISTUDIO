@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>UNI • Física S16 — Fuerza Electromotriz (FEM), Resistencia Interna y Potencial</title>
   <link rel="stylesheet" href="./vendor/katex/katex.min.css" />
-  <link rel="stylesheet" href="lab-core.css?v=13" />
+  <link rel="stylesheet" href="lab-core.css?v=15" />
 </head>
 <body>
   <div class="wrap">
@@ -471,7 +471,7 @@
   </div>
 
   <script src="./vendor/katex/katex.min.js"></script>
-  <script src="lab-core.js?v=13"></script>
+  <script src="lab-core.js?v=15"></script>
   <script>
     (function () {
       "use strict";
@@ -1128,7 +1128,7 @@
           const energy = electronEnergyAt(p.x, p.y, p.segIdx, currentSim);
           const auraR = 3.5 + energy * 10.5;
           const auraOp = state.mode === "open" ? 0.14 : 0.05 + energy * 0.85;
-          const coreCol = energy > 0.62 ? "#f0f9ff" : energy > 0.28 ? "#7dd3fc" : "#0ea5e9";
+          const coreCol = energy > 0.62 ? "#f0f9ff" : energy > 0.28 ? "#89cdf2" : "#3a8fc4";
           const nodeOp = state.mode === "open" ? 0.42 : 0.62 + energy * 0.38;
 
           eNodes[i].g.setAttribute("opacity", nodeOp.toFixed(2));

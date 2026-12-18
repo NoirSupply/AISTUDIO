@@ -66,7 +66,7 @@ window.UNI3D = (() => {
     });
     const dragHint = document.createElement('span');
     dragHint.className = 'lab2d-leg-item';
-    dragHint.style.color = '#93c5fd';
+    dragHint.style.color = '#a1a1aa';
     dragHint.textContent = '↻ arrastra';
     legendEl.appendChild(dragHint);
     canvasHead.appendChild(legendEl);
@@ -161,10 +161,10 @@ window.UNI3D = (() => {
       bgCanvas.width = 256;
       bgCanvas.height = 256;
       const bgCtx = bgCanvas.getContext('2d');
-      const bgGrad = bgCtx.createRadialGradient(128, 118, 10, 128, 128, 148);
-      bgGrad.addColorStop(0, '#101014');
-      bgGrad.addColorStop(0.50, '#050507');
-      bgGrad.addColorStop(1, '#000000');
+      const bgGrad = bgCtx.createRadialGradient(128, 118, 12, 128, 128, 152);
+      bgGrad.addColorStop(0, '#13151a');
+      bgGrad.addColorStop(0.55, '#0b0c0e');
+      bgGrad.addColorStop(1, '#08090b');
       bgCtx.fillStyle = bgGrad;
       bgCtx.fillRect(0, 0, 256, 256);
       const bgTex = new THREE.CanvasTexture(bgCanvas);
@@ -314,7 +314,7 @@ window.UNI3D = (() => {
         const fontSize = cfg.small ? 12 : 13;
         const padX = cfg.small ? 7 : 8;
         const padY = 4;
-        const fontSpec = `700 ${fontSize * scaleFactor}px "Segoe UI Variable", "Inter", -apple-system, BlinkMacSystemFont, sans-serif`;
+        const fontSpec = `600 ${fontSize * scaleFactor}px "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif`;
 
         const c = document.createElement('canvas');
         const ctx = c.getContext('2d');
@@ -326,7 +326,7 @@ window.UNI3D = (() => {
         c.width = cssW * scaleFactor;
         c.height = cssH * scaleFactor;
 
-        const r = 6 * scaleFactor;
+        const r = 5 * scaleFactor;
         const w = c.width, h = c.height, inset = 1.5;
 
         ctx.beginPath();
@@ -341,10 +341,10 @@ window.UNI3D = (() => {
         ctx.quadraticCurveTo(inset, inset, inset + r, inset);
         ctx.closePath();
 
-        ctx.fillStyle = 'rgba(8, 9, 13, 0.92)';
+        ctx.fillStyle = 'rgba(11, 12, 14, 0.92)';
         ctx.fill();
         ctx.lineWidth = scaleFactor;
-        ctx.strokeStyle = cfg.border && cfg.border !== 'transparent' ? cfg.border : 'rgba(255, 255, 255, 0.16)';
+        ctx.strokeStyle = cfg.border && cfg.border !== 'transparent' ? cfg.border : 'rgba(255, 255, 255, 0.14)';
         ctx.stroke();
 
         ctx.font = fontSpec;
@@ -446,7 +446,7 @@ window.UNI3D = (() => {
           side: THREE.DoubleSide,
           depthWrite: false
         });
-        const edgeMat = makeRodMat(sol.edge_color || '#38bdf8', 0.22);
+        const edgeMat = makeRodMat(sol.edge_color || '#67c8f8', 0.22);
         const edgeR = typeof sol.edge_radius === 'number' ? sol.edge_radius : 0.024;
         const seenEdges = new Set();
         (sol.faces || []).forEach((faceIdxs) => {
@@ -469,7 +469,7 @@ window.UNI3D = (() => {
         const p1 = resolvePoint(seg.from), p2 = resolvePoint(seg.to);
         const step = seg.step || 0;
         const rad = typeof seg.radius === 'number' ? seg.radius : 0.032;
-        const mat = makeRodMat(seg.color || '#60a5fa', seg.emissive);
+        const mat = makeRodMat(seg.color || '#67c8f8', seg.emissive);
         const grp = new THREE.Group();
         if (seg.dashed) {
           const diff = new THREE.Vector3().subVectors(p2, p1);
@@ -508,7 +508,7 @@ window.UNI3D = (() => {
         const u1 = resolveDir(v, ra.dir1), u2 = resolveDir(v, ra.dir2);
         const s = typeof ra.size === 'number' ? ra.size : 0.34;
         const r = typeof ra.radius === 'number' ? ra.radius : 0.017;
-        const mat = makeRodMat(ra.color || '#34d399', 0.30);
+        const mat = makeRodMat(ra.color || '#f4f4f5', 0.24);
         const c1 = v.clone().addScaledVector(u1, s);
         const c2 = v.clone().addScaledVector(u1, s).addScaledVector(u2, s);
         const c3 = v.clone().addScaledVector(u2, s);
@@ -526,7 +526,7 @@ window.UNI3D = (() => {
         const rArc = typeof angCfg.radius === 'number' ? angCfg.radius : 0.68;
         const rTube = typeof angCfg.tube_radius === 'number' ? angCfg.tube_radius : 0.018;
         const step = angCfg.step || 0;
-        const color = angCfg.color || '#fbbf24';
+        const color = angCfg.color || '#e59843';
         const theta = Math.acos(Math.max(-1, Math.min(1, u1.dot(u2))));
         if (theta < 1e-4) return;
         const arcPts = [], sinT = Math.sin(theta);
@@ -538,7 +538,7 @@ window.UNI3D = (() => {
           arcPts.push(v.clone().addScaledVector(dir, rArc));
         }
         const grp = new THREE.Group();
-        grp.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(arcPts), 20, rTube, 8, false), makeRodMat(color, 0.35)));
+        grp.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(arcPts), 20, rTube, 8, false), makeRodMat(color, 0.30)));
         registerStepObject(grp, step);
         if (angCfg.label) {
           const uMid = new THREE.Vector3().addVectors(u1, u2).normalize();
@@ -563,7 +563,7 @@ window.UNI3D = (() => {
           dir = toThreeVec(vc.dir || [1, 0, 0]).normalize();
           len = typeof vc.length === 'number' ? vc.length : 1.0;
         }
-        const color = vc.color || '#fbbf24';
+        const color = vc.color || '#e59843';
         registerStepObject(createArrow3D(orig, dir, len, color, vc.radius || 0.028, vc.head_radius || 0.08, vc.head_length || 0.22), vc.step || 0);
         if (vc.label) addLabel(vc.label, orig.clone().addScaledVector(dir, len + 0.18), { color, offset: vc.label_offset || [0, 0], step: vc.step || 0, small: true });
       });
@@ -652,7 +652,6 @@ window.UNI3D = (() => {
       statStepLbl.textContent = 'Paso activo';
       const statStepVal = document.createElement('span');
       statStepVal.className = 'lab2d-stat-val';
-      statStepVal.style.color = '#60a5fa';
       const statStepSub = document.createElement('span');
       statStepSub.className = 'lab2d-stat-sub is-blue';
       statStep.appendChild(statStepLbl);
@@ -666,7 +665,6 @@ window.UNI3D = (() => {
       statCamLbl.textContent = 'Vista 3D';
       const statCamVal = document.createElement('span');
       statCamVal.className = 'lab2d-stat-val';
-      statCamVal.style.color = '#34d399';
       statCamVal.textContent = presets[0].label;
       const statCamSub = document.createElement('span');
       statCamSub.className = 'lab2d-stat-sub';
@@ -734,7 +732,7 @@ window.UNI3D = (() => {
           left.className = 'lab2d-eq-left';
           const dot = document.createElement('i');
           dot.className = 'lab2d-leg-dot';
-          dot.style.setProperty('--c', (line && line.color) || '#60a5fa');
+          dot.style.setProperty('--c', (line && line.color) || '#67c8f8');
           const mathEl = document.createElement('span');
           mathEl.className = 'lab2d-eq-math sim3d-eq-text';
           const texStr = line && typeof line === 'object' ? line.tex : '';
@@ -808,6 +806,7 @@ window.UNI3D = (() => {
       }
 
       const stGroup = document.createElement('div');
+      stGroup.id = 'mode-group';
       stGroup.className = 'btn-group';
       stGroup.setAttribute('role', 'group');
       stGroup.setAttribute('aria-label', 'Pasos de construcción');

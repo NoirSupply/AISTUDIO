@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>UNI • Álgebra S16 — Sistemas de Inecuaciones en ℝ² y ℤ²</title>
   <link rel="stylesheet" href="./vendor/katex/katex.min.css" />
-  <link rel="stylesheet" href="lab-core.css?v=10" />
+  <link rel="stylesheet" href="lab-core.css?v=15" />
 </head>
 <body>
   <div class="wrap lab2d-wrap">
@@ -28,19 +28,19 @@
             <span class="lab2d-canvas-title">Plano cartesiano y conjunto solución</span>
             <span class="lab2d-legend">
               <span class="lab2d-leg-item">
-                <i class="lab2d-leg-line" style="background:#60a5fa"></i>
+                <i class="lab2d-leg-line" style="background:#67c8f8"></i>
                 <span>Incluida (≤, ≥)</span>
               </span>
               <span class="lab2d-leg-item" id="leg-strict">
-                <i class="lab2d-leg-line dashed" style="--c:#f59e0b"></i>
+                <i class="lab2d-leg-line dashed" style="--c:#e59843"></i>
                 <span>Excluida (&lt;)</span>
               </span>
               <span class="lab2d-leg-item" id="leg-z2" hidden>
-                <i class="lab2d-leg-dot" style="--c:#34d399"></i>
+                <i class="lab2d-leg-dot" style="--c:#f4f4f5"></i>
                 <span>Válido <span class="tex" data-tex="\mathbb{Z}^2">ℤ²</span></span>
               </span>
               <span class="lab2d-leg-item" id="leg-z2-open" hidden>
-                <i class="lab2d-leg-dot open" style="--c:#f59e0b"></i>
+                <i class="lab2d-leg-dot open" style="--c:#e59843"></i>
                 <span>Borde excluido</span>
               </span>
             </span>
@@ -49,24 +49,23 @@
           <div class="lab2d-svg-box">
             <svg id="svg-stage" class="is-draggable" viewBox="0 0 720 468" role="img" aria-label="Gráfica interactiva del sistema de inecuaciones en dos variables. Arrastra el punto P para evaluar coordenadas.">
               <defs>
-                <radialGradient id="alg-bg-grad" cx="50%" cy="46%" r="65%">
-                  <stop offset="0%" stop-color="#0d0e15" />
-                  <stop offset="65%" stop-color="#06060a" />
-                  <stop offset="100%" stop-color="#040406" />
-                </radialGradient>
+                <pattern id="s16-dot-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+                  <circle cx="12" cy="12" r="0.75" fill="rgba(255,255,255,0.068)" />
+                </pattern>
                 <linearGradient id="alg-region-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stop-color="#34d399" stop-opacity="0.24" />
-                  <stop offset="100%" stop-color="#10b981" stop-opacity="0.08" />
+                  <stop offset="0%" stop-color="#67c8f8" stop-opacity="0.20" />
+                  <stop offset="100%" stop-color="#1d6fa0" stop-opacity="0.06" />
                 </linearGradient>
                 <pattern id="alg-hatch" width="11" height="11" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-                  <line x1="0" y1="0" x2="0" y2="11" stroke="#34d399" stroke-opacity="0.16" stroke-width="1.1" />
+                  <line x1="0" y1="0" x2="0" y2="11" stroke="#67c8f8" stroke-opacity="0.16" stroke-width="1.1" />
                 </pattern>
                 <clipPath id="plot-clip">
                   <rect x="44" y="24" width="644" height="414" rx="6" />
                 </clipPath>
               </defs>
 
-              <rect x="44" y="24" width="644" height="414" rx="6" fill="url(#alg-bg-grad)" stroke="rgba(255,255,255,0.06)" stroke-width="1" />
+              <rect x="44" y="24" width="644" height="414" rx="6" fill="#0b0c0e" stroke="rgba(255,255,255,0.07)" stroke-width="1" />
+              <rect x="44" y="24" width="644" height="414" rx="6" fill="url(#s16-dot-grid)" />
 
               <g clip-path="url(#plot-clip)">
                 <g id="grid-layer"></g>
@@ -118,21 +117,21 @@
             <div class="lab2d-eq-list">
               <div class="lab2d-eq-row">
                 <span class="lab2d-eq-left">
-                  <i class="lab2d-leg-line" style="background:#60a5fa"></i>
+                  <i class="lab2d-leg-line" style="background:#67c8f8"></i>
                   <span class="lab2d-eq-math" id="eq-1">x + y ≤ 4,0</span>
                 </span>
                 <span class="lab2d-eq-tag" id="eq-1-tag">sólida</span>
               </div>
               <div class="lab2d-eq-row">
                 <span class="lab2d-eq-left">
-                  <i class="lab2d-leg-line dashed" style="--c:#f59e0b" id="eq-2-swatch"></i>
+                  <i class="lab2d-leg-line dashed" style="--c:#e59843" id="eq-2-swatch"></i>
                   <span class="lab2d-eq-math" id="eq-2">x − y &lt; 2,0</span>
                 </span>
                 <span class="lab2d-eq-tag" id="eq-2-tag">estricta</span>
               </div>
               <div class="lab2d-eq-row">
                 <span class="lab2d-eq-left">
-                  <i class="lab2d-leg-line" style="background:#94a3b8"></i>
+                  <i class="lab2d-leg-line" style="background:#a1a1aa"></i>
                   <span class="lab2d-eq-math" id="eq-3">y ≥ 0,0 · x ≥ −2</span>
                 </span>
                 <span class="lab2d-eq-tag">piso</span>
@@ -144,7 +143,7 @@
           <div class="lab2d-section">
             <span class="lab2d-section-title">Parámetros</span>
             <div class="lab2d-sliders">
-              <div class="lab2d-slider-row" style="--c:#60a5fa">
+              <div class="lab2d-slider-row">
                 <div class="lab2d-slider-top">
                   <span id="lbl-c1">Cota <span class="tex" data-tex="c_1">c₁</span> (<span class="tex" data-tex="x+y \le c_1">x + y ≤ c₁</span>)</span>
                   <span class="lab2d-slider-val" id="val-c1">4,0</span>
@@ -152,7 +151,7 @@
                 <input id="sl-c1" type="range" min="2" max="6" step="0.5" value="4" aria-label="Cota c1" />
               </div>
 
-              <div class="lab2d-slider-row" id="row-sl-c2" style="--c:#f59e0b">
+              <div class="lab2d-slider-row" id="row-sl-c2">
                 <div class="lab2d-slider-top">
                   <span id="lbl-c2">Cota <span class="tex" data-tex="c_2">c₂</span> (<span class="tex" data-tex="x-y < c_2">x − y &lt; c₂</span>)</span>
                   <span class="lab2d-slider-val" id="val-c2">2,0</span>
@@ -160,7 +159,7 @@
                 <input id="sl-c2" type="range" min="-1" max="4" step="0.5" value="2" aria-label="Cota c2" />
               </div>
 
-              <div class="lab2d-slider-row" style="--c:#94a3b8">
+              <div class="lab2d-slider-row">
                 <div class="lab2d-slider-top">
                   <span>Piso <span class="tex" data-tex="k">k</span> (<span class="tex" data-tex="y \ge k">y ≥ k</span>)</span>
                   <span class="lab2d-slider-val" id="val-k">0,0</span>
@@ -201,7 +200,7 @@
   </div>
 
   <script src="./vendor/katex/katex.min.js"></script>
-  <script src="lab-core.js?v=10"></script>
+  <script src="lab-core.js?v=15"></script>
   <script>
     (function () {
       "use strict";
@@ -347,29 +346,29 @@
       const regionFill = LabKit.svgEl("polygon", { fill: "url(#alg-region-grad)", stroke: "none" }, regionLayer);
       const regionHatch = LabKit.svgEl("polygon", { fill: "url(#alg-hatch)", stroke: "none" }, regionLayer);
       const regionRim = LabKit.svgEl("polygon", {
-        fill: "none", stroke: "#34d399", "stroke-opacity": "0.35", "stroke-width": 1.2, "stroke-linejoin": "round"
+        fill: "none", stroke: "#67c8f8", "stroke-opacity": "0.38", "stroke-width": 1.2, "stroke-linejoin": "round"
       }, regionLayer);
 
       // Fronteras con jerarquía clara (glow suave + trazo firme)
       const lineXmin = LabKit.svgEl("line", {
         x1: mapX(-2).toFixed(1), y1: P_T, x2: mapX(-2).toFixed(1), y2: P_B,
-        stroke: "rgba(148,163,184,0.36)", "stroke-width": 1.4, "stroke-dasharray": "4 4"
+        stroke: "rgba(161,161,170,0.36)", "stroke-width": 1.4, "stroke-dasharray": "4 4"
       }, linesLayer);
 
       const line3 = LabKit.svgEl("line", {
         x1: P_L, x2: P_R,
-        stroke: "#94a3b8", "stroke-width": 1.85, "stroke-linecap": "round"
+        stroke: "#a1a1aa", "stroke-width": 1.85, "stroke-linecap": "round"
       }, linesLayer);
 
       const line1Glow = LabKit.svgEl("polyline", {
-        fill: "none", stroke: "#60a5fa", "stroke-opacity": "0.20", "stroke-width": 6, "stroke-linejoin": "round"
+        fill: "none", stroke: "#67c8f8", "stroke-opacity": "0.18", "stroke-width": 6, "stroke-linejoin": "round"
       }, linesLayer);
       const line1 = LabKit.svgEl("polyline", {
-        fill: "none", stroke: "#60a5fa", "stroke-width": 2.3, "stroke-linecap": "round", "stroke-linejoin": "round"
+        fill: "none", stroke: "#67c8f8", "stroke-width": 2.3, "stroke-linecap": "round", "stroke-linejoin": "round"
       }, linesLayer);
 
       const line2 = LabKit.svgEl("polyline", {
-        fill: "none", stroke: "#f59e0b", "stroke-width": 2.1,
+        fill: "none", stroke: "#e59843", "stroke-width": 2.1,
         "stroke-dasharray": "7 5", "stroke-linecap": "round", "stroke-linejoin": "round"
       }, linesLayer);
 
@@ -380,7 +379,7 @@
           const cx = mapX(gx).toFixed(1);
           const cy = mapY(gy).toFixed(1);
           const dot = LabKit.svgEl("circle", {
-            cx, cy, r: 4.0, fill: "#34d399", stroke: "#050508", "stroke-width": 1.4, opacity: "0"
+            cx, cy, r: 4.0, fill: "#f4f4f5", stroke: "#0b0c0e", "stroke-width": 1.4, opacity: "0"
           }, latticeLayer);
           latticeDots.push({ gx, gy, dot });
         }
@@ -390,7 +389,7 @@
       const vertexNodes = [];
       for (let i = 0; i < 8; i++) {
         const node = LabKit.svgEl("circle", {
-          cx: 0, cy: 0, r: 4.6, fill: "#34d399", stroke: "#050508", "stroke-width": 1.8, opacity: "0"
+          cx: 0, cy: 0, r: 4.6, fill: "#f4f4f5", stroke: "#0b0c0e", "stroke-width": 1.8, opacity: "0"
         }, verticesLayer);
         vertexNodes.push(node);
       }
@@ -400,7 +399,7 @@
         const g = LabKit.svgEl("g", { "pointer-events": "none" }, tagsLayer);
         const bg = LabKit.svgEl("rect", {
           x: -44, y: -11, width: 88, height: 21, rx: 5,
-          fill: "rgba(6, 6, 10, 0.88)", stroke: "rgba(255,255,255,0.08)", "stroke-width": 0.9
+          fill: "rgba(11, 12, 14, 0.90)", stroke: "rgba(255,255,255,0.09)", "stroke-width": 0.9
         }, g);
         const txt = LabKit.svgEl("text", {
           x: 0, y: 3.5, fill: color, "text-anchor": "middle", class: "svg-eq-txt"
@@ -424,9 +423,9 @@
         };
       }
 
-      const tag1 = makeTag("#93c5fd");
-      const tag2 = makeTag("#fbbf24");
-      const tag3 = makeTag("#cbd5e1");
+      const tag1 = makeTag("#89cdf2");
+      const tag2 = makeTag("#e8ba74");
+      const tag3 = makeTag("#d4d4d8");
 
       // Punto de prueba interactivo P(x₀; y₀) con guías de proyección
       const projX = LabKit.svgEl("line", {
@@ -436,13 +435,13 @@
         stroke: "rgba(255,255,255,0.22)", "stroke-width": 1, "stroke-dasharray": "3 3", opacity: "0"
       }, probeLayer);
       const probeHalo = LabKit.svgEl("circle", {
-        r: 12, fill: "#34d399", "fill-opacity": "0.14", stroke: "none"
+        r: 12, fill: "#67c8f8", "fill-opacity": "0.16", stroke: "none"
       }, probeLayer);
       const probeDot = LabKit.svgEl("circle", {
-        r: 5.5, fill: "#34d399", stroke: "#fafafa", "stroke-width": 1.8
+        r: 5.5, fill: "#67c8f8", stroke: "#fafafa", "stroke-width": 1.8
       }, probeLayer);
       const probeTagBg = LabKit.svgEl("rect", {
-        height: 22, rx: 6, fill: "rgba(8, 8, 12, 0.92)", stroke: "rgba(255,255,255,0.14)", "stroke-width": 1
+        height: 22, rx: 6, fill: "rgba(11, 12, 14, 0.92)", stroke: "rgba(255,255,255,0.14)", "stroke-width": 1
       }, probeLayer);
       const probeTagTxt = LabKit.svgEl("text", {
         fill: "#f4f4f5", "text-anchor": "middle", class: "svg-pt-txt"
@@ -577,7 +576,7 @@
           LabKit.renderTex(eq2, `y \\ge |x|`, "y ≥ |x|");
           eq2Tag.textContent = "cono";
           eq2Swatch.className = "lab2d-leg-line";
-          eq2Swatch.style.background = "#f59e0b";
+          eq2Swatch.style.background = "#e59843";
           LabKit.renderTex(eq3, `y \\ge ${kTex}`, `y ≥ ${LabKit.fmt(state.k, 1)}`);
           if (captionEl.dataset.capKey !== capKey) {
             captionEl.dataset.capKey = capKey;
@@ -595,7 +594,7 @@
           LabKit.renderTex(eq2, `x - y < ${c2Tex}`, `x − y < ${LabKit.fmt(state.c2, 1)}`);
           eq2Tag.textContent = "estricta";
           eq2Swatch.className = "lab2d-leg-line dashed";
-          eq2Swatch.style.setProperty("--c", "#f59e0b");
+          eq2Swatch.style.setProperty("--c", "#e59843");
           eq2Swatch.style.background = "";
           LabKit.renderTex(eq3, `y \\ge ${kTex},\\; x \\ge -2`, `y ≥ ${LabKit.fmt(state.k, 1)} · x ≥ −2`);
           if (captionEl.dataset.capKey !== capKey) {
@@ -677,14 +676,14 @@
             cx: mapX(pt[0]).toFixed(1),
             cy: mapY(pt[1]).toFixed(1),
             r: touchesStrict ? 4.8 : 4.2,
-            fill: touchesStrict ? "#050508" : "#34d399",
-            stroke: touchesStrict ? "#f59e0b" : "#050508",
+            fill: touchesStrict ? "#0b0c0e" : "#f4f4f5",
+            stroke: touchesStrict ? "#e59843" : "#0b0c0e",
             "stroke-width": touchesStrict ? 2.1 : 1.5,
             opacity: "1"
           });
         }
 
-        // Retícula ℤ² (válidos en verde, borde estricto en anillo abierto ámbar)
+        // Retícula ℤ² (válidos en alabastro, borde estricto en anillo abierto ámbar)
         const showDots = isInt || isNonlin;
         for (let i = 0; i < latticeDots.length; i++) {
           const d = latticeDots[i];
@@ -695,11 +694,11 @@
           const res = evalPoint(d.gx, d.gy, state.c1, state.c2, state.k, state.mode);
           if (res.ok) {
             LabKit.setAttrs(d.dot, {
-              r: 4.3, fill: "#34d399", stroke: "#050508", "stroke-width": 1.3, opacity: "0.96"
+              r: 4.3, fill: "#f4f4f5", stroke: "#0b0c0e", "stroke-width": 1.3, opacity: "0.96"
             });
           } else if (res.onStrict) {
             LabKit.setAttrs(d.dot, {
-              r: 4.2, fill: "#050508", stroke: "#f59e0b", "stroke-width": 1.9, opacity: "0.95"
+              r: 4.2, fill: "#0b0c0e", stroke: "#e59843", "stroke-width": 1.9, opacity: "0.95"
             });
           } else if (isInt && d.gx > X_MIN && d.gx < X_MAX && d.gy > Y_MIN && d.gy < Y_MAX) {
             LabKit.setAttrs(d.dot, {
@@ -717,15 +716,15 @@
         const intValid = !isInt || isIntegerPoint(state.px, state.py);
         const pOk = pEval.ok && intValid;
         const pStrict = pEval.onStrict && intValid;
-        const pCol = pOk ? "#34d399" : (pStrict ? "#f59e0b" : "#fb7185");
+        const pCol = pOk ? "#67c8f8" : (pStrict ? "#e59843" : "#a1a1aa");
 
         const haloR = state.dragging ? 16 : (11.5 + 2.5 * Math.sin(animT * 3.1));
         LabKit.setAttrs(probeHalo, { cx: sx.toFixed(1), cy: sy.toFixed(1), r: haloR.toFixed(1), fill: pCol });
         LabKit.setAttrs(probeDot, {
           cx: sx.toFixed(1),
           cy: sy.toFixed(1),
-          fill: pStrict ? "#050508" : pCol,
-          stroke: pStrict ? "#f59e0b" : "#fafafa"
+          fill: pStrict ? "#0b0c0e" : pCol,
+          stroke: pStrict ? "#e59843" : "#fafafa"
         });
 
         const showProj = state.dragging || Math.abs(state.px) > 1e-6 || Math.abs(state.py) > 1e-6;

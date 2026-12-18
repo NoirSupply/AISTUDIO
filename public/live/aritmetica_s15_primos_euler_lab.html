@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>UNI • Aritmética S15 — Primos, Divisores y Función φ(N)</title>
   <link rel="stylesheet" href="./vendor/katex/katex.min.css" />
-  <link rel="stylesheet" href="lab-core.css?v=10" />
+  <link rel="stylesheet" href="lab-core.css?v=15" />
 </head>
 <body>
   <div class="wrap lab2d-wrap">
@@ -29,21 +29,20 @@
           <div class="lab2d-canvas-head">
             <span class="lab2d-canvas-title">Descomposición canónica y anillo modular <span class="tex" data-tex="\mathbb{Z}_N^*">ℤ_N*</span></span>
             <span class="lab2d-legend">
-              <span class="lab2d-leg-item"><i class="lab2d-leg-dot" style="--c:#34d399"></i><span>Coprimos PESI</span></span>
-              <span class="lab2d-leg-item"><i class="lab2d-leg-dot" style="--c:#60a5fa"></i><span>Órbita <span class="tex" data-tex="a^k">aᵏ</span></span></span>
-              <span class="lab2d-leg-item"><i class="lab2d-leg-dot" style="--c:#f59e0b"></i><span>Base <span class="tex" data-tex="a">a</span></span></span>
+              <span class="lab2d-leg-item"><i class="lab2d-leg-dot" style="--c:#d4d4d8"></i><span>Coprimos PESI</span></span>
+              <span class="lab2d-leg-item"><i class="lab2d-leg-dot" style="--c:#67c8f8"></i><span>Órbita <span class="tex" data-tex="a^k">aᵏ</span></span></span>
+              <span class="lab2d-leg-item"><i class="lab2d-leg-dot" style="--c:#e59843"></i><span>Base <span class="tex" data-tex="a">a</span></span></span>
             </span>
           </div>
           <div class="lab2d-svg-box">
             <svg id="svg-stage" viewBox="0 0 720 420" role="img" aria-label="Descomposición canónica, partición de divisores y ciclo modular PESI con N">
               <defs>
-                <radialGradient id="eul-bg" cx="50%" cy="48%" r="68%">
-                  <stop offset="0%" stop-color="#0d0e15" />
-                  <stop offset="68%" stop-color="#06060a" />
-                  <stop offset="100%" stop-color="#040406" />
-                </radialGradient>
+                <pattern id="s16-dot-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+                  <circle cx="12" cy="12" r="0.75" fill="rgba(255,255,255,0.068)" />
+                </pattern>
               </defs>
-              <rect x="16" y="14" width="688" height="392" rx="8" fill="url(#eul-bg)" stroke="rgba(255,255,255,0.06)" stroke-width="1" />
+              <rect x="16" y="14" width="688" height="392" rx="8" fill="#0b0c0e" stroke="rgba(255,255,255,0.07)" stroke-width="1" />
+              <rect x="16" y="14" width="688" height="392" rx="8" fill="url(#s16-dot-grid)" />
               <g id="stage-content"></g>
               <g id="anim-layer" pointer-events="none"></g>
             </svg>
@@ -65,12 +64,12 @@
           <div class="lab2d-stats">
             <div class="lab2d-stat">
               <span class="lab2d-stat-label">Divisores <span class="tex" data-tex="\operatorname{CD}(N)">CD(N)</span></span>
-              <span class="lab2d-stat-val" id="stat-cd" style="color:#60a5fa">6</span>
+              <span class="lab2d-stat-val" id="stat-cd">6</span>
               <span class="lab2d-stat-sub" id="stat-sd">SD = 28</span>
             </div>
             <div class="lab2d-stat">
               <span class="lab2d-stat-label">Indicador <span class="tex" data-tex="\varphi(N)">φ(N)</span></span>
-              <span class="lab2d-stat-val" id="stat-phi" style="color:#34d399">4</span>
+              <span class="lab2d-stat-val" id="stat-phi">4</span>
               <span class="lab2d-stat-sub" id="stat-ord">ord = 2 | 4</span>
             </div>
           </div>
@@ -80,14 +79,14 @@
             <div class="lab2d-eq-list">
               <div class="lab2d-eq-row">
                 <span class="lab2d-eq-left">
-                  <i class="lab2d-leg-dot" style="--c:#60a5fa"></i>
+                  <i class="lab2d-leg-dot" style="--c:#67c8f8"></i>
                   <span class="lab2d-eq-math" id="eq-canon">12 = 2²·3¹</span>
                 </span>
                 <span class="lab2d-eq-tag">canónica</span>
               </div>
               <div class="lab2d-eq-row">
                 <span class="lab2d-eq-left">
-                  <i class="lab2d-leg-dot" style="--c:#f59e0b"></i>
+                  <i class="lab2d-leg-dot" style="--c:#e59843"></i>
                   <span class="lab2d-eq-math" id="eq-euler">5⁴ ≡ 1 (mod 12)</span>
                 </span>
                 <span class="lab2d-eq-tag" id="eq-gcd">PESI</span>
@@ -101,7 +100,7 @@
               <button type="button" class="lab2d-mini-btn" id="btn-cycle" aria-pressed="true">Ocultar órbita</button>
             </div>
             <div class="lab2d-sliders">
-              <div class="lab2d-slider-row" style="--c:#f59e0b">
+              <div class="lab2d-slider-row">
                 <div class="lab2d-slider-top">
                   <span>Base <span class="tex" data-tex="a">a</span> (con <span class="tex" data-tex="\operatorname{mcd}(a,N)=1">mcd = 1</span>)</span>
                   <span class="lab2d-slider-val" id="val-base">a = 5</span>
@@ -140,14 +139,14 @@
   </div>
 
   <script src="./vendor/katex/katex.min.js"></script>
-  <script src="lab-core.js?v=10"></script>
+  <script src="lab-core.js?v=15"></script>
   <script>
     (function () {
       "use strict";
 
       const PRESETS = [12, 36, 72, 100, 360];
       const DEFAULT_BASE = { 12: 5, 36: 5, 72: 5, 100: 3, 360: 7 };
-      const PRIME_COLORS = ["#60a5fa", "#34d399", "#a78bfa", "#f59e0b"];
+      const PRIME_COLORS = ["#67c8f8", "#e59843", "#d4d4d8", "#89cdf2"];
       const SUP_MAP = { "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹" };
       const toSup = (n) => String(n).split("").map((c) => SUP_MAP[c] || c).join("");
 
@@ -239,13 +238,13 @@
 
       // Pool fijo de elementos animados en #anim-layer (0 DOM writes en rAF)
       const onePulse = LabKit.svgEl("circle", { r: 8.5, fill: "none", stroke: "#f4f4f5", "stroke-width": 1.2, opacity: 0.45 }, animLayer);
-      const basePulse = LabKit.svgEl("circle", { r: 10, fill: "#f59e0b", "fill-opacity": 0.22 }, animLayer);
+      const basePulse = LabKit.svgEl("circle", { r: 10, fill: "#e59843", "fill-opacity": 0.22 }, animLayer);
       const N_FLOW = 4;
       const flowDots = [];
       for (let i = 0; i < N_FLOW; i++) {
         flowDots.push({
-          halo: LabKit.svgEl("circle", { r: 6.8, fill: "#60a5fa", "fill-opacity": 0.24, opacity: 0 }, animLayer),
-          core: LabKit.svgEl("circle", { r: 3.3, fill: "#93c5fd", stroke: "#050508", "stroke-width": 1.1, opacity: 0 }, animLayer)
+          halo: LabKit.svgEl("circle", { r: 6.8, fill: "#67c8f8", "fill-opacity": 0.24, opacity: 0 }, animLayer),
+          core: LabKit.svgEl("circle", { r: 3.3, fill: "#bae6fd", stroke: "#0b0c0e", "stroke-width": 1.1, opacity: 0 }, animLayer)
         });
       }
       const animGeo = { cx: 538, cy: 200, R: 104, pOne: null, pBase: null, pts: [] };
@@ -328,13 +327,13 @@
         const adjPrimos = usableW - wUnit - wComp;
 
         LabKit.svgEl("rect", { x: barX, y: barY, width: wUnit, height: barH, rx: 5, fill: "#e4e4e7", "fill-opacity": 0.9 }, stage);
-        LabKit.svgEl("rect", { x: barX + wUnit + segGap, y: barY, width: adjPrimos, height: barH, rx: 5, fill: "#60a5fa", "fill-opacity": 0.88 }, stage);
-        LabKit.svgEl("rect", { x: barX + wUnit + segGap + adjPrimos + segGap, y: barY, width: wComp, height: barH, rx: 5, fill: "#f59e0b", "fill-opacity": 0.88 }, stage);
+        LabKit.svgEl("rect", { x: barX + wUnit + segGap, y: barY, width: adjPrimos, height: barH, rx: 5, fill: "#67c8f8", "fill-opacity": 0.88 }, stage);
+        LabKit.svgEl("rect", { x: barX + wUnit + segGap + adjPrimos + segGap, y: barY, width: wComp, height: barH, rx: 5, fill: "#e59843", "fill-opacity": 0.88 }, stage);
 
         const legendItems = [
           { y: 304, color: "#e4e4e7", text: "Unidad: 1" },
-          { y: 328, color: "#60a5fa", text: `Primos: ${d.kPrimos}  (simples: 1 + ${d.kPrimos} = ${d.simples})` },
-          { y: 352, color: "#f59e0b", text: `Compuestos: ${d.compuestos}  (= ${d.cd} − ${d.simples})` }
+          { y: 328, color: "#67c8f8", text: `Primos: ${d.kPrimos}  (simples: 1 + ${d.kPrimos} = ${d.simples})` },
+          { y: 352, color: "#e59843", text: `Compuestos: ${d.compuestos}  (= ${d.cd} − ${d.simples})` }
         ];
         legendItems.forEach((item) => {
           LabKit.svgEl("circle", { cx: 40, cy: item.y - 4, r: 4, fill: item.color }, stage);
@@ -357,7 +356,7 @@
         }, stage).textContent = "2. CICLO MODULAR PESI CON N";
 
         LabKit.svgEl("text", {
-          x: 392, y: 64, "font-size": 12.5, "font-weight": 600, fill: "#34d399", class: "svg-num"
+          x: 392, y: 64, "font-size": 12.5, "font-weight": 600, fill: "#e4e4e7", class: "svg-num"
         }, stage).textContent = `φ(${d.n}) = ${d.phi} coprimos en {1, …, ${d.n - 1}}`;
 
         LabKit.svgEl("circle", { cx, cy, r: R, fill: "none", stroke: "rgba(255,255,255,0.14)", "stroke-width": 1.1 }, stage);
@@ -374,8 +373,8 @@
             const isCop = gcd(r, d.n) === 1;
             const inOrb = showCycle && orbitSet.has(r);
             const rad = isCop ? (d.n <= 36 ? 4.2 : 2.8) : (d.n <= 36 ? 1.8 : 1.2);
-            const fill = isCop ? (inOrb ? "#60a5fa" : "#34d399") : "rgba(255,255,255,0.16)";
-            const op = isCop ? (showCycle && !inOrb ? 0.5 : 0.95) : 0.6;
+            const fill = isCop ? (inOrb ? "#67c8f8" : "#d4d4d8") : "rgba(255,255,255,0.15)";
+            const op = isCop ? (showCycle && !inOrb ? 0.52 : 0.95) : 0.6;
             LabKit.svgEl("circle", { cx: p.x.toFixed(1), cy: p.y.toFixed(1), r: rad, fill, opacity: op }, stage);
           }
         } else {
@@ -388,9 +387,9 @@
             LabKit.svgEl("line", {
               x1: (cx + rIn * Math.cos(ang)).toFixed(1), y1: (cy + rIn * Math.sin(ang)).toFixed(1),
               x2: (cx + rOut * Math.cos(ang)).toFixed(1), y2: (cy + rOut * Math.sin(ang)).toFixed(1),
-              stroke: isCop ? (inOrb ? "#60a5fa" : "#34d399") : "rgba(255,255,255,0.14)",
+              stroke: isCop ? (inOrb ? "#67c8f8" : "#d4d4d8") : "rgba(255,255,255,0.13)",
               "stroke-width": isCop ? 1.4 : 0.85,
-              "stroke-opacity": isCop ? (showCycle && !inOrb ? 0.5 : 0.92) : 0.7
+              "stroke-opacity": isCop ? (showCycle && !inOrb ? 0.52 : 0.92) : 0.7
             }, stage);
           }
         }
@@ -400,7 +399,7 @@
             const p1 = posOf(1);
             LabKit.svgEl("circle", {
               cx: p1.x.toFixed(1), cy: p1.y.toFixed(1), r: 12,
-              fill: "none", stroke: "#60a5fa", "stroke-width": 1.6, "stroke-dasharray": "4 3"
+              fill: "none", stroke: "#67c8f8", "stroke-width": 1.6, "stroke-dasharray": "4 3"
             }, stage);
           } else {
             const pts = orbit.map((v) => posOf(v));
@@ -408,20 +407,20 @@
             for (let i = 1; i < pts.length; i++) dPath += ` L ${pts[i].x.toFixed(1)},${pts[i].y.toFixed(1)}`;
             dPath += " Z";
             LabKit.svgEl("path", {
-              d: dPath, fill: "#60a5fa", "fill-opacity": 0.09,
-              stroke: "#60a5fa", "stroke-width": 1.8, "stroke-linejoin": "round"
+              d: dPath, fill: "#67c8f8", "fill-opacity": 0.09,
+              stroke: "#67c8f8", "stroke-width": 1.8, "stroke-linejoin": "round"
             }, stage);
             pts.forEach((pt) => {
-              LabKit.svgEl("circle", { cx: pt.x.toFixed(1), cy: pt.y.toFixed(1), r: 4, fill: "#60a5fa" }, stage);
+              LabKit.svgEl("circle", { cx: pt.x.toFixed(1), cy: pt.y.toFixed(1), r: 4, fill: "#67c8f8" }, stage);
             });
           }
         }
 
         const pOne = posOf(1);
-        LabKit.svgEl("circle", { cx: pOne.x.toFixed(1), cy: pOne.y.toFixed(1), r: 6.2, fill: "#050508", stroke: "#f4f4f5", "stroke-width": 1.8 }, stage);
+        LabKit.svgEl("circle", { cx: pOne.x.toFixed(1), cy: pOne.y.toFixed(1), r: 6.2, fill: "#0b0c0e", stroke: "#f4f4f5", "stroke-width": 1.8 }, stage);
         const pBase = posOf(a);
-        LabKit.svgEl("circle", { cx: pBase.x.toFixed(1), cy: pBase.y.toFixed(1), r: 9.5, fill: "#f59e0b", "fill-opacity": 0.2 }, stage);
-        LabKit.svgEl("circle", { cx: pBase.x.toFixed(1), cy: pBase.y.toFixed(1), r: 5.2, fill: "#f59e0b", stroke: "#050508", "stroke-width": 1.5 }, stage);
+        LabKit.svgEl("circle", { cx: pBase.x.toFixed(1), cy: pBase.y.toFixed(1), r: 9.5, fill: "#e59843", "fill-opacity": 0.2 }, stage);
+        LabKit.svgEl("circle", { cx: pBase.x.toFixed(1), cy: pBase.y.toFixed(1), r: 5.2, fill: "#e59843", stroke: "#0b0c0e", "stroke-width": 1.5 }, stage);
 
         animGeo.pOne = pOne;
         animGeo.pBase = pBase;
@@ -435,7 +434,7 @@
         LabKit.svgEl("text", { x: cx - R - 14, y: cy + 4, class: "svg-tick", "text-anchor": "end" }, stage).textContent = String((3 * d.n) / 4);
 
         LabKit.svgEl("text", {
-          x: cx, y: 356, "font-size": 12.8, "font-weight": 700, fill: "#fbbf24", "text-anchor": "middle", class: "svg-num"
+          x: cx, y: 356, "font-size": 12.8, "font-weight": 700, fill: "#e8ba74", "text-anchor": "middle", class: "svg-num"
         }, stage).textContent = `${a}${toSup(d.phi)} ≡ ${eulerCheck} (mod ${d.n})  ·  ord = ${ord} | ${d.phi}`;
 
         const orbitLine = showCycle
@@ -445,7 +444,7 @@
           : `${d.phi} coprimos PESI con ${d.n} (base a = ${a})`;
         LabKit.svgEl("text", {
           x: cx, y: 382, "font-size": 12, "font-weight": 500,
-          fill: showCycle ? "#93c5fd" : "#6ee7b7", "text-anchor": "middle", class: "svg-num"
+          fill: showCycle ? "#89cdf2" : "#d4d4d8", "text-anchor": "middle", class: "svg-num"
         }, stage).textContent = orbitLine;
 
         const cdProdTex = d.factors.map((f) => `(${f.e}+1)`).join("");

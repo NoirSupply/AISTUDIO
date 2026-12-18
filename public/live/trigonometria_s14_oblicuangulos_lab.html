@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>UNI • Trigonometría S14 — Resolución de Triángulos Oblicuángulos</title>
   <link rel="stylesheet" href="./vendor/katex/katex.min.css" />
-  <link rel="stylesheet" href="lab-core.css?v=10" />
+  <link rel="stylesheet" href="lab-core.css?v=15" />
 </head>
 <body>
   <div class="wrap lab2d-wrap">
@@ -28,28 +28,27 @@
           <div class="lab2d-canvas-head">
             <span class="lab2d-canvas-title">Construcción LLA (<span class="tex" data-tex="b = 6{,}0">b = 6,0</span> fijo)</span>
             <span class="lab2d-legend">
-              <span class="lab2d-leg-item"><i class="lab2d-leg-line" style="background:#60a5fa"></i><span>Solución 1 (<span class="tex" data-tex="B_1">B₁</span>)</span></span>
-              <span class="lab2d-leg-item"><i class="lab2d-leg-line" style="background:#34d399"></i><span>Solución 2 (<span class="tex" data-tex="B_2">B₂</span>)</span></span>
-              <span class="lab2d-leg-item"><i class="lab2d-leg-line dashed" style="--c:#f59e0b"></i><span>Arco radio <span class="tex" data-tex="a">a</span></span></span>
+              <span class="lab2d-leg-item"><i class="lab2d-leg-line" style="background:#67c8f8"></i><span>Solución 1 (<span class="tex" data-tex="B_1">B₁</span>)</span></span>
+              <span class="lab2d-leg-item"><i class="lab2d-leg-line" style="background:#f4f4f5"></i><span>Solución 2 (<span class="tex" data-tex="B_2">B₂</span>)</span></span>
+              <span class="lab2d-leg-item"><i class="lab2d-leg-line dashed" style="--c:#e59843"></i><span>Arco radio <span class="tex" data-tex="a">a</span></span></span>
             </span>
           </div>
           <div class="lab2d-svg-box">
             <svg id="svg-tri" viewBox="0 0 700 420" role="img" aria-label="Construcción de triángulos oblicuángulos dados A, b y a">
               <defs>
-                <radialGradient id="tri-bg" cx="46%" cy="54%" r="68%">
-                  <stop offset="0%" stop-color="#0d0e15" />
-                  <stop offset="68%" stop-color="#06060a" />
-                  <stop offset="100%" stop-color="#040406" />
-                </radialGradient>
+                <pattern id="s16-dot-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+                  <circle cx="12" cy="12" r="0.75" fill="rgba(255,255,255,0.068)" />
+                </pattern>
                 <pattern id="tri-hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(42)">
-                  <line x1="0" y1="0" x2="0" y2="8" stroke="#60a5fa" stroke-width="1" stroke-opacity="0.16" />
+                  <line x1="0" y1="0" x2="0" y2="8" stroke="#67c8f8" stroke-width="1" stroke-opacity="0.14" />
                 </pattern>
                 <clipPath id="tri-clip">
                   <rect x="20" y="18" width="660" height="384" rx="8" />
                 </clipPath>
               </defs>
 
-              <rect x="20" y="18" width="660" height="384" rx="8" fill="url(#tri-bg)" stroke="rgba(255,255,255,0.06)" stroke-width="1" />
+              <rect x="20" y="18" width="660" height="384" rx="8" fill="#0b0c0e" stroke="rgba(255,255,255,0.07)" stroke-width="1" />
+              <rect x="20" y="18" width="660" height="384" rx="8" fill="url(#s16-dot-grid)" />
 
               <g clip-path="url(#tri-clip)">
                 <!-- Rayo base desde A -->
@@ -57,54 +56,54 @@
                 <text x="650" y="362" class="svg-tick" text-anchor="end">rayo base (c)</text>
 
                 <!-- Rellenos de triángulos válidos -->
-                <polygon id="tri-fill-1" points="" fill="#60a5fa" fill-opacity="0.11" />
+                <polygon id="tri-fill-1" points="" fill="#67c8f8" fill-opacity="0.10" />
                 <polygon id="tri-hatch-1" points="" fill="url(#tri-hatch)" />
-                <polygon id="tri-fill-2" points="" fill="#34d399" fill-opacity="0.12" visibility="hidden" />
+                <polygon id="tri-fill-2" points="" fill="#f4f4f5" fill-opacity="0.09" visibility="hidden" />
 
                 <!-- Arco circular de centro C y radio a -->
-                <circle id="arc-a" cx="260" cy="180" r="120" fill="none" stroke="#f59e0b" stroke-width="1.45" stroke-dasharray="5 4" opacity="0.62" />
+                <circle id="arc-a" cx="260" cy="180" r="120" fill="none" stroke="#e59843" stroke-width="1.45" stroke-dasharray="5 4" opacity="0.64" />
 
                 <!-- Altura h = b sen A -->
                 <line id="alt-h" x1="260" y1="180" x2="260" y2="340" stroke="#a1a1aa" stroke-width="1.3" stroke-dasharray="3 3" />
                 <rect id="right-mark" x="260" y="328" width="12" height="12" fill="none" stroke="#a1a1aa" stroke-width="1.15" />
 
                 <!-- Arco del ángulo A -->
-                <path id="ang-A-arc" d="" fill="rgba(244,244,245,0.08)" stroke="#e4e4e7" stroke-width="1.4" />
+                <path id="ang-A-arc" d="" fill="rgba(244,244,245,0.07)" stroke="#d4d4d8" stroke-width="1.4" />
                 <text id="lbl-ang-A" x="128" y="326" font-size="12" fill="#e4e4e7" class="svg-num">A = 35°</text>
 
                 <!-- Lado fijo b = AC -->
-                <line id="side-b" x1="92" y1="340" x2="260" y2="180" stroke="#e4e4e7" stroke-width="2.6" stroke-linecap="round" />
+                <line id="side-b" x1="92" y1="340" x2="260" y2="180" stroke="#d4d4d8" stroke-width="2.5" stroke-linecap="round" />
 
                 <!-- Solución 1: C-B1 y A-B1 -->
-                <line id="side-c1" x1="92" y1="340" x2="450" y2="340" stroke="#60a5fa" stroke-width="2.5" stroke-linecap="round" />
-                <line id="side-a1" x1="260" y1="180" x2="450" y2="340" stroke="#60a5fa" stroke-width="2.6" stroke-linecap="round" />
+                <line id="side-c1" x1="92" y1="340" x2="450" y2="340" stroke="#67c8f8" stroke-width="2.5" stroke-linecap="round" />
+                <line id="side-a1" x1="260" y1="180" x2="450" y2="340" stroke="#67c8f8" stroke-width="2.6" stroke-linecap="round" />
 
                 <!-- Solución 2 (caso ambiguo): C-B2 y A-B2 -->
-                <line id="side-c2" x1="92" y1="340" x2="200" y2="340" stroke="#34d399" stroke-width="2.4" stroke-linecap="round" visibility="hidden" />
-                <line id="side-a2" x1="260" y1="180" x2="200" y2="340" stroke="#34d399" stroke-width="2.5" stroke-linecap="round" visibility="hidden" />
+                <line id="side-c2" x1="92" y1="340" x2="200" y2="340" stroke="#f4f4f5" stroke-width="2.3" stroke-linecap="round" visibility="hidden" />
+                <line id="side-a2" x1="260" y1="180" x2="200" y2="340" stroke="#f4f4f5" stroke-width="2.4" stroke-linecap="round" visibility="hidden" />
 
                 <!-- Segmento guía cuando a < h -->
-                <line id="side-short" x1="260" y1="180" x2="260" y2="270" stroke="#fb7185" stroke-width="2.4" stroke-linecap="round" visibility="hidden" />
+                <line id="side-short" x1="260" y1="180" x2="260" y2="270" stroke="#e59843" stroke-width="2.4" stroke-dasharray="4 3" stroke-linecap="round" visibility="hidden" />
 
                 <!-- Puntos clave y capa animada de compás -->
                 <g id="anim-layer" pointer-events="none"></g>
                 <circle id="pt-H" cx="260" cy="340" r="3.4" fill="#a1a1aa" />
-                <circle id="pt-A" cx="92" cy="340" r="5" fill="#e4e4e7" stroke="#050508" stroke-width="1.8" />
-                <circle id="pt-C" cx="260" cy="180" r="5" fill="#f59e0b" stroke="#050508" stroke-width="1.8" />
-                <circle id="pt-B1" cx="450" cy="340" r="5.5" fill="#60a5fa" stroke="#050508" stroke-width="1.8" />
-                <circle id="pt-B2" cx="200" cy="340" r="5.5" fill="#34d399" stroke="#050508" stroke-width="1.8" visibility="hidden" />
+                <circle id="pt-A" cx="92" cy="340" r="5" fill="#d4d4d8" stroke="#0b0c0e" stroke-width="1.8" />
+                <circle id="pt-C" cx="260" cy="180" r="5" fill="#e59843" stroke="#0b0c0e" stroke-width="1.8" />
+                <circle id="pt-B1" cx="450" cy="340" r="5.5" fill="#67c8f8" stroke="#0b0c0e" stroke-width="1.8" />
+                <circle id="pt-B2" cx="200" cy="340" r="5.5" fill="#f4f4f5" stroke="#0b0c0e" stroke-width="1.8" visibility="hidden" />
 
                 <!-- Etiquetas -->
                 <text id="lbl-A" x="78" y="362" font-size="13" fill="#fafafa" class="svg-lbl">A</text>
-                <text id="lbl-C" x="260" y="164" font-size="13" fill="#fbbf24" text-anchor="middle" class="svg-lbl">C</text>
+                <text id="lbl-C" x="260" y="164" font-size="13" fill="#e8ba74" text-anchor="middle" class="svg-lbl">C</text>
                 <text id="lbl-H" x="260" y="360" font-size="11.5" fill="#a1a1aa" text-anchor="middle" class="svg-lbl">H</text>
-                <text id="lbl-B1" x="450" y="362" font-size="13" fill="#60a5fa" text-anchor="middle" class="svg-lbl">B₁</text>
-                <text id="lbl-B2" x="200" y="362" font-size="13" fill="#34d399" text-anchor="middle" class="svg-lbl" visibility="hidden">B₂</text>
+                <text id="lbl-B1" x="450" y="362" font-size="13" fill="#67c8f8" text-anchor="middle" class="svg-lbl">B₁</text>
+                <text id="lbl-B2" x="200" y="362" font-size="13" fill="#f4f4f5" text-anchor="middle" class="svg-lbl" visibility="hidden">B₂</text>
 
                 <text id="lbl-b" x="160" y="250" font-size="12" fill="#e4e4e7" class="svg-num">b = 6,0</text>
                 <text id="lbl-h" x="272" y="264" font-size="11.5" fill="#a1a1aa" class="svg-num">h = 3,44</text>
-                <text id="lbl-a1" x="366" y="250" font-size="12" fill="#60a5fa" class="svg-num">a = 7,2</text>
-                <text id="lbl-a2" x="218" y="264" font-size="11.5" fill="#34d399" class="svg-num" visibility="hidden">a</text>
+                <text id="lbl-a1" x="366" y="250" font-size="12" fill="#89cdf2" class="svg-num">a = 7,2</text>
+                <text id="lbl-a2" x="218" y="264" font-size="11.5" fill="#e4e4e7" class="svg-num" visibility="hidden">a</text>
               </g>
             </svg>
           </div>
@@ -125,7 +124,7 @@
           <div class="lab2d-stats">
             <div class="lab2d-stat">
               <span class="lab2d-stat-label">Régimen LLA</span>
-              <span class="lab2d-stat-val" id="stat-reg" style="color:#60a5fa">1 solución</span>
+              <span class="lab2d-stat-val" id="stat-reg">1 solución</span>
               <span class="lab2d-stat-sub" id="stat-cond">a ≥ b</span>
             </div>
             <div class="lab2d-stat">
@@ -147,14 +146,14 @@
               </div>
               <div class="lab2d-eq-row">
                 <span class="lab2d-eq-left">
-                  <i class="lab2d-leg-dot" style="--c:#60a5fa"></i>
+                  <i class="lab2d-leg-dot" style="--c:#67c8f8"></i>
                   <span class="lab2d-eq-math" id="eq-s1">B₁ = 28,6° · c₁ = 11,15</span>
                 </span>
                 <span class="lab2d-eq-tag" id="tag-s1">agudo</span>
               </div>
               <div class="lab2d-eq-row">
                 <span class="lab2d-eq-left">
-                  <i class="lab2d-leg-dot" style="--c:#34d399"></i>
+                  <i class="lab2d-leg-dot" style="--c:#f4f4f5"></i>
                   <span class="lab2d-eq-math" id="eq-s2">Sin segunda solución</span>
                 </span>
                 <span class="lab2d-eq-tag" id="tag-s2">—</span>
@@ -165,7 +164,7 @@
           <div class="lab2d-section">
             <span class="lab2d-section-title">Parámetros (<span class="tex" data-tex="b = 6{,}0">b = 6,0</span>)</span>
             <div class="lab2d-sliders">
-              <div class="lab2d-slider-row" style="--c:#f59e0b">
+              <div class="lab2d-slider-row">
                 <div class="lab2d-slider-top">
                   <span>Ángulo <span class="tex" data-tex="A">A</span></span>
                   <span class="lab2d-slider-val" id="val-A">35°</span>
@@ -173,7 +172,7 @@
                 <input id="sl-A" type="range" min="20" max="70" step="1" value="35" aria-label="Ángulo A en grados" />
               </div>
 
-              <div class="lab2d-slider-row" style="--c:#60a5fa">
+              <div class="lab2d-slider-row">
                 <div class="lab2d-slider-top">
                   <span>Lado opuesto <span class="tex" data-tex="a">a</span></span>
                   <span class="lab2d-slider-val" id="val-a">7,2</span>
@@ -208,7 +207,7 @@
   </div>
 
   <script src="./vendor/katex/katex.min.js"></script>
-  <script src="lab-core.js?v=10"></script>
+  <script src="lab-core.js?v=15"></script>
   <script>
     (function () {
       "use strict";
@@ -236,11 +235,11 @@
       const val_a = document.getElementById("val-a");
 
       // Pool fijo de compás animado (0 DOM writes en rAF)
-      const compassArm = LabKit.svgEl("line", { stroke: "#fbbf24", "stroke-width": 1.6, "stroke-dasharray": "4 3", opacity: 0.72 }, animLayer);
-      const compassHalo = LabKit.svgEl("circle", { r: 8.5, fill: "#fbbf24", "fill-opacity": 0.25 }, animLayer);
-      const compassDot = LabKit.svgEl("circle", { r: 4, fill: "#fcd34d", stroke: "#050508", "stroke-width": 1.3 }, animLayer);
-      const haloB1 = LabKit.svgEl("circle", { r: 10, fill: "#60a5fa", "fill-opacity": 0.22, opacity: 0 }, animLayer);
-      const haloB2 = LabKit.svgEl("circle", { r: 10, fill: "#34d399", "fill-opacity": 0.22, opacity: 0 }, animLayer);
+      const compassArm = LabKit.svgEl("line", { stroke: "#e59843", "stroke-width": 1.6, "stroke-dasharray": "4 3", opacity: 0.72 }, animLayer);
+      const compassHalo = LabKit.svgEl("circle", { r: 8.5, fill: "#e59843", "fill-opacity": 0.22 }, animLayer);
+      const compassDot = LabKit.svgEl("circle", { r: 4, fill: "#e8ba74", stroke: "#0b0c0e", "stroke-width": 1.3 }, animLayer);
+      const haloB1 = LabKit.svgEl("circle", { r: 10, fill: "#67c8f8", "fill-opacity": 0.20, opacity: 0 }, animLayer);
+      const haloB2 = LabKit.svgEl("circle", { r: 10, fill: "#f4f4f5", "fill-opacity": 0.18, opacity: 0 }, animLayer);
 
       const elFill1 = document.getElementById("tri-fill-1");
       const elHatch1 = document.getElementById("tri-hatch-1");
@@ -349,7 +348,6 @@
 
         if (regime === "unique") {
           elStatReg.textContent = "1 solución";
-          elStatReg.style.color = "#60a5fa";
           LabKit.renderTex(elStatCond, "a \\ge b", "a ≥ b");
           elStatCond.className = "lab2d-stat-sub is-blue";
           LabKit.renderTex(elEqS1, `B = ${LabKit.fmtTex(B1, 1)}^\\circ,\\; c = ${LabKit.fmtTex(c1, 2)}`, `B = ${LabKit.fmt(B1, 1)}° · c = ${LabKit.fmt(c1, 2)}`);
@@ -359,7 +357,6 @@
           elCaption.innerHTML = `<strong>Solución única (<span class="tex" data-tex="a \\ge b">a ≥ b</span>):</strong> el arco de radio ${LabKit.fmt(a, 1)} corta una sola vez el rayo base, determinando un único triángulo con <span class="tex" data-tex="B = ${LabKit.fmtTex(B1, 1)}^\\circ">B = ${LabKit.fmt(B1, 1)}°</span>.`;
         } else if (regime === "ambig") {
           elStatReg.textContent = "2 soluciones";
-          elStatReg.style.color = "#34d399";
           LabKit.renderTex(elStatCond, "h < a < b", "h < a < b");
           elStatCond.className = "lab2d-stat-sub is-ok";
           LabKit.renderTex(elEqS1, `B_1 = ${LabKit.fmtTex(B1, 1)}^\\circ,\\; c_1 = ${LabKit.fmtTex(c1, 2)}`, `B₁ = ${LabKit.fmt(B1, 1)}° · c₁ = ${LabKit.fmt(c1, 2)}`);
@@ -369,7 +366,6 @@
           elCaption.innerHTML = `<strong>Caso ambiguo (<span class="tex" data-tex="h < a < b">h &lt; a &lt; b</span>):</strong> el arco corta en <span class="tex" data-tex="B_1">B₁</span> y <span class="tex" data-tex="B_2">B₂</span>, generando dos triángulos válidos con ángulos suplementarios (<span class="tex" data-tex="B_1 + B_2 = 180^\\circ">B₁ + B₂ = 180°</span>).`;
         } else if (regime === "right") {
           elStatReg.textContent = "Rectángulo";
-          elStatReg.style.color = "#f59e0b";
           LabKit.renderTex(elStatCond, "a = h", "a = h");
           elStatCond.className = "lab2d-stat-sub is-warn";
           LabKit.renderTex(elEqS1, `B = 90{,}0^\\circ,\\; c = ${LabKit.fmtTex(c1, 2)}`, `B = 90,0° · c = ${LabKit.fmt(c1, 2)}`);
@@ -379,7 +375,6 @@
           elCaption.innerHTML = `<strong>Triángulo rectángulo (<span class="tex" data-tex="a = h">a = h</span>):</strong> el arco de radio ${LabKit.fmt(a, 1)} toca exactamente en el pie de altura <span class="tex" data-tex="H">H</span>, formando <span class="tex" data-tex="B = 90^\\circ">B = 90°</span>.`;
         } else {
           elStatReg.textContent = "Sin solución";
-          elStatReg.style.color = "#fb7185";
           LabKit.renderTex(elStatCond, "a < h", "a < h");
           elStatCond.className = "lab2d-stat-sub is-out";
           LabKit.renderTex(elEqS1, `a = ${LabKit.fmtTex(a, 1)} < h = ${LabKit.fmtTex(h, 2)}`, `a = ${LabKit.fmt(a, 1)} < h = ${LabKit.fmt(h, 2)}`);
@@ -446,7 +441,8 @@
           cx: cx.toFixed(1),
           cy: cy.toFixed(1),
           r: rPx.toFixed(1),
-          stroke: regime === "none" ? "#fb7185" : "#f59e0b"
+          stroke: regime === "none" ? "#a1a1aa" : "#e59843",
+          opacity: regime === "none" ? "0.48" : "0.64"
         });
 
         // Soluciones visuales
@@ -543,7 +539,7 @@
         const sweepAng = Math.PI * 0.5 + Math.sin(state.t * 1.45) * 1.28;
         const tipX = geomState.cx + geomState.rPx * Math.cos(sweepAng);
         const tipY = geomState.cy + geomState.rPx * Math.sin(sweepAng);
-        const col = geomState.regime === "none" ? "#fb7185" : "#fbbf24";
+        const col = geomState.regime === "none" ? "#a1a1aa" : "#e59843";
 
         LabKit.setAttrs(compassArm, {
           x1: geomState.cx.toFixed(1), y1: geomState.cy.toFixed(1),

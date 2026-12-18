@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>UNI • Trigonometría S16 — Área de Regiones Cuadrangulares</title>
   <link rel="stylesheet" href="./vendor/katex/katex.min.css" />
-  <link rel="stylesheet" href="lab-core.css?v=10" />
+  <link rel="stylesheet" href="lab-core.css?v=15" />
 </head>
 <body>
   <div class="wrap lab2d-wrap">
@@ -27,31 +27,30 @@
           <div class="lab2d-canvas-head">
             <span class="lab2d-canvas-title">Cuadrilátero convexo <span class="tex" data-tex="ABCD">ABCD</span></span>
             <span class="lab2d-legend">
-              <span class="lab2d-leg-item"><i class="lab2d-leg-line" style="background:#38bdf8"></i><span>Lados y diagonales</span></span>
-              <span class="lab2d-leg-item"><i class="lab2d-leg-dot open" style="--c:#34d399"></i><span>Inradio <span class="tex" data-tex="r">r</span></span></span>
-              <span class="lab2d-leg-item"><i class="lab2d-leg-dot open" style="--c:#f59e0b"></i><span>Circunradio <span class="tex" data-tex="R">R</span></span></span>
+              <span class="lab2d-leg-item"><i class="lab2d-leg-line" style="background:#67c8f8"></i><span>Lados y diagonales</span></span>
+              <span class="lab2d-leg-item"><i class="lab2d-leg-dot open" style="--c:#f4f4f5"></i><span>Inradio <span class="tex" data-tex="r">r</span></span></span>
+              <span class="lab2d-leg-item"><i class="lab2d-leg-dot open" style="--c:#e59843"></i><span>Circunradio <span class="tex" data-tex="R">R</span></span></span>
             </span>
           </div>
           <div class="lab2d-svg-box">
             <svg id="svg-stage" viewBox="0 0 700 420" role="img" aria-label="Cuadrilátero dinámico con diagonales, circunradio e inradio">
               <defs>
-                <radialGradient id="quad-bg" cx="50%" cy="48%" r="66%">
-                  <stop offset="0%" stop-color="#0d1018" />
-                  <stop offset="68%" stop-color="#06060a" />
-                  <stop offset="100%" stop-color="#040406" />
-                </radialGradient>
+                <pattern id="s16-dot-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+                  <circle cx="12" cy="12" r="0.75" fill="rgba(255,255,255,0.068)" />
+                </pattern>
                 <linearGradient id="quad-fill" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.22" />
-                  <stop offset="100%" stop-color="#2563eb" stop-opacity="0.06" />
+                  <stop offset="0%" stop-color="#67c8f8" stop-opacity="0.18" />
+                  <stop offset="100%" stop-color="#1d6fa0" stop-opacity="0.05" />
                 </linearGradient>
                 <pattern id="quad-hatch" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-                  <line x1="0" y1="0" x2="0" y2="12" stroke="#38bdf8" stroke-opacity="0.14" stroke-width="1" />
+                  <line x1="0" y1="0" x2="0" y2="12" stroke="#67c8f8" stroke-opacity="0.12" stroke-width="1" />
                 </pattern>
                 <clipPath id="quad-clip">
                   <rect x="20" y="16" width="660" height="388" rx="8" />
                 </clipPath>
               </defs>
-              <rect x="20" y="16" width="660" height="388" rx="8" fill="url(#quad-bg)" stroke="rgba(255,255,255,0.06)" stroke-width="1" />
+              <rect x="20" y="16" width="660" height="388" rx="8" fill="#0b0c0e" stroke="rgba(255,255,255,0.07)" stroke-width="1" />
+              <rect x="20" y="16" width="660" height="388" rx="8" fill="url(#s16-dot-grid)" />
               <g clip-path="url(#quad-clip)">
                 <g id="circ-layer"></g>
                 <g id="poly-layer"></g>
@@ -77,12 +76,12 @@
           <div class="lab2d-stats">
             <div class="lab2d-stat">
               <span class="lab2d-stat-label">Área (<span class="tex" data-tex="S">S</span>)</span>
-              <span class="lab2d-stat-val" id="stat-s" style="color:#38bdf8">14,14 u²</span>
+              <span class="lab2d-stat-val" id="stat-s">14,14 u²</span>
               <span class="lab2d-stat-sub" id="stat-max">Máx. 14,50 u²</span>
             </div>
             <div class="lab2d-stat">
               <span class="lab2d-stat-label">Suma opuesta</span>
-              <span class="lab2d-stat-val" id="stat-ac" style="color:#f59e0b">160°</span>
+              <span class="lab2d-stat-val" id="stat-ac">160°</span>
               <span class="lab2d-stat-sub is-ok" id="stat-p">p = 7,85 u</span>
             </div>
           </div>
@@ -92,14 +91,14 @@
             <div class="lab2d-eq-list">
               <div class="lab2d-eq-row">
                 <span class="lab2d-eq-left">
-                  <i class="lab2d-leg-dot" style="--c:#38bdf8"></i>
+                  <i class="lab2d-leg-dot" style="--c:#67c8f8"></i>
                   <span class="lab2d-eq-math" id="eq-formula">Bretschneider</span>
                 </span>
                 <span class="lab2d-eq-tag" id="eq-tag">general</span>
               </div>
               <div class="lab2d-eq-row">
                 <span class="lab2d-eq-left">
-                  <i class="lab2d-leg-dot" style="--c:#f59e0b"></i>
+                  <i class="lab2d-leg-dot" style="--c:#e59843"></i>
                   <span class="lab2d-eq-math" id="eq-cos">cos²((A+C)/2)</span>
                 </span>
                 <span class="lab2d-eq-tag" id="eq-cos-val">0,030</span>
@@ -110,21 +109,21 @@
           <div class="lab2d-section">
             <span class="lab2d-section-title">Parámetros</span>
             <div class="lab2d-sliders">
-              <div class="lab2d-slider-row" style="--c:#38bdf8">
+              <div class="lab2d-slider-row">
                 <div class="lab2d-slider-top">
                   <span id="lbl-angA">Ángulo <span class="tex" data-tex="A">A</span></span>
                   <span class="lab2d-slider-val" id="val-angA">85°</span>
                 </div>
                 <input id="sl-a" type="range" min="55" max="120" step="1" value="85" aria-label="Ángulo A" />
               </div>
-              <div class="lab2d-slider-row" id="row-sl-c" style="--c:#f59e0b">
+              <div class="lab2d-slider-row" id="row-sl-c">
                 <div class="lab2d-slider-top">
                   <span id="lbl-angC">Ángulo <span class="tex" data-tex="C">C</span></span>
                   <span class="lab2d-slider-val" id="val-angC">75°</span>
                 </div>
                 <input id="sl-c" type="range" min="55" max="125" step="1" value="75" aria-label="Ángulo C" />
               </div>
-              <div class="lab2d-slider-row" style="--c:#34d399">
+              <div class="lab2d-slider-row">
                 <div class="lab2d-slider-top">
                   <span>Razón de lados (<span class="tex" data-tex="k">k</span>)</span>
                   <span class="lab2d-slider-val" id="val-k">1,10</span>
@@ -140,7 +139,7 @@
             <div class="lab2d-section-head">
               <span class="lab2d-section-title">Área <span class="tex" data-tex="S">S</span> vs. <span class="tex" data-tex="A + C">A + C</span></span>
               <span class="lab2d-legend">
-                <span class="lab2d-leg-item"><i class="lab2d-leg-dot" style="--c:#34d399"></i><span>Máx. 180°</span></span>
+                <span class="lab2d-leg-item"><i class="lab2d-leg-dot" style="--c:#f4f4f5"></i><span>Máx. 180°</span></span>
               </span>
             </div>
             <div class="lab2d-mini-chart">
@@ -170,7 +169,7 @@
   </div>
 
   <script src="./vendor/katex/katex.min.js"></script>
-  <script src="lab-core.js?v=10"></script>
+  <script src="lab-core.js?v=15"></script>
   <script>
     (function () {
       "use strict";
@@ -210,20 +209,20 @@
 
       const deckTabs = LabKit.initDeckTabs();
 
-      const circumCircle = LabKit.svgEl("circle", { fill: "none", stroke: "#f59e0b", "stroke-width": 1.6, "stroke-dasharray": "6 4", opacity: "0" }, circLayer);
-      const inCircle = LabKit.svgEl("circle", { fill: "rgba(52,211,153,0.07)", stroke: "#34d399", "stroke-width": 1.7, opacity: "0" }, circLayer);
-      const quadPoly = LabKit.svgEl("polygon", { fill: "url(#quad-fill)", stroke: "#38bdf8", "stroke-width": 2.4, "stroke-linejoin": "round" }, polyLayer);
+      const circumCircle = LabKit.svgEl("circle", { fill: "none", stroke: "#e59843", "stroke-width": 1.6, "stroke-dasharray": "6 4", opacity: "0" }, circLayer);
+      const inCircle = LabKit.svgEl("circle", { fill: "rgba(244,244,245,0.06)", stroke: "#f4f4f5", "stroke-width": 1.7, opacity: "0" }, circLayer);
+      const quadPoly = LabKit.svgEl("polygon", { fill: "url(#quad-fill)", stroke: "#67c8f8", "stroke-width": 2.4, "stroke-linejoin": "round" }, polyLayer);
       const quadHatch = LabKit.svgEl("polygon", { fill: "url(#quad-hatch)", stroke: "none" }, polyLayer);
       const diag1 = LabKit.svgEl("line", { stroke: "rgba(161,161,170,0.62)", "stroke-width": 1.4, "stroke-dasharray": "5 4" }, diagLayer);
       const diag2 = LabKit.svgEl("line", { stroke: "rgba(161,161,170,0.62)", "stroke-width": 1.4, "stroke-dasharray": "5 4" }, diagLayer);
-      const thetaDot = LabKit.svgEl("circle", { r: 4.2, fill: "#fb7185", stroke: "#050508", "stroke-width": 1.4 }, diagLayer);
+      const thetaDot = LabKit.svgEl("circle", { r: 4.2, fill: "#f4f4f5", stroke: "#0b0c0e", "stroke-width": 1.4 }, diagLayer);
 
       const vDots = [];
       const vLbls = [];
       const V_NAMES = ["A", "B", "C", "D"];
       for (let i = 0; i < 4; i++) {
-        vDots.push(LabKit.svgEl("circle", { r: 5.0, fill: i === 0 || i === 2 ? "#f59e0b" : "#38bdf8", stroke: "#050508", "stroke-width": 1.6 }, polyLayer));
-        const tx = LabKit.svgEl("text", { fill: i === 0 || i === 2 ? "#fcd34d" : "#f4f4f5", "font-size": 14, "text-anchor": "middle", "dominant-baseline": "central", class: "svg-lbl" }, lblLayer);
+        vDots.push(LabKit.svgEl("circle", { r: 5.0, fill: i === 0 || i === 2 ? "#e59843" : "#67c8f8", stroke: "#0b0c0e", "stroke-width": 1.6 }, polyLayer));
+        const tx = LabKit.svgEl("text", { fill: i === 0 || i === 2 ? "#e8ba74" : "#f4f4f5", "font-size": 14, "text-anchor": "middle", "dominant-baseline": "central", class: "svg-lbl" }, lblLayer);
         tx.textContent = V_NAMES[i];
         vLbls.push(tx);
       }
@@ -231,8 +230,8 @@
       const sideTags = [];
       for (let i = 0; i < 4; i++) {
         const g = LabKit.svgEl("g", { "pointer-events": "none" }, lblLayer);
-        const bg = LabKit.svgEl("rect", { x: -28, y: -10, width: 56, height: 20, rx: 5, fill: "rgba(6,6,10,0.88)", stroke: "rgba(255,255,255,0.09)", "stroke-width": 0.9 }, g);
-        const txt = LabKit.svgEl("text", { x: 0, y: 3.5, fill: "#93c5fd", "text-anchor": "middle", class: "svg-eq-txt" }, g);
+        const bg = LabKit.svgEl("rect", { x: -28, y: -10, width: 56, height: 20, rx: 5, fill: "rgba(11,12,14,0.90)", stroke: "rgba(255,255,255,0.10)", "stroke-width": 0.9 }, g);
+        const txt = LabKit.svgEl("text", { x: 0, y: 3.5, fill: "#89cdf2", "text-anchor": "middle", class: "svg-eq-txt" }, g);
         sideTags.push({ g, bg, txt });
       }
 
@@ -242,15 +241,15 @@
       LabKit.svgEl("line", { x1: C_L, y1: C_T, x2: C_L, y2: C_B, stroke: "rgba(255,255,255,0.24)", "stroke-width": 1.2 }, chartGrid);
       [90, 135, 180, 225, 270].forEach((deg) => {
         const px = C_L + ((deg - 80) / 200) * (C_R - C_L - 8);
-        LabKit.svgEl("line", { x1: px.toFixed(1), y1: C_T, x2: px.toFixed(1), y2: C_B, stroke: deg === 180 ? "rgba(52,211,153,0.38)" : "rgba(255,255,255,0.06)", "stroke-width": 1 }, chartGrid);
-        const tx = LabKit.svgEl("text", { x: px.toFixed(1), y: C_B + 15, fill: deg === 180 ? "#6ee7b7" : "#71717a", "text-anchor": "middle", class: "svg-tick" }, chartGrid);
+        LabKit.svgEl("line", { x1: px.toFixed(1), y1: C_T, x2: px.toFixed(1), y2: C_B, stroke: deg === 180 ? "rgba(244,244,245,0.34)" : "rgba(255,255,255,0.06)", "stroke-width": 1 }, chartGrid);
+        const tx = LabKit.svgEl("text", { x: px.toFixed(1), y: C_B + 15, fill: deg === 180 ? "#f4f4f5" : "#71717a", "text-anchor": "middle", class: "svg-tick" }, chartGrid);
         tx.textContent = deg + "°";
       });
 
-      const curvePath = LabKit.svgEl("path", { fill: "none", stroke: "#38bdf8", "stroke-width": 2.3 }, chartData);
-      const peakDot = LabKit.svgEl("circle", { r: 4.5, fill: "#34d399", stroke: "#050508", "stroke-width": 1.3 }, chartData);
-      const curDot = LabKit.svgEl("circle", { r: 5.2, fill: "#f59e0b", stroke: "#050508", "stroke-width": 1.5 }, chartData);
-      const curLbl = LabKit.svgEl("text", { fill: "#fcd34d", "font-size": 11, class: "svg-num" }, chartData);
+      const curvePath = LabKit.svgEl("path", { fill: "none", stroke: "#67c8f8", "stroke-width": 2.3 }, chartData);
+      const peakDot = LabKit.svgEl("circle", { r: 4.5, fill: "#f4f4f5", stroke: "#0b0c0e", "stroke-width": 1.3 }, chartData);
+      const curDot = LabKit.svgEl("circle", { r: 5.2, fill: "#e59843", stroke: "#0b0c0e", "stroke-width": 1.5 }, chartData);
+      const curLbl = LabKit.svgEl("text", { fill: "#e8ba74", "font-size": 11, class: "svg-num" }, chartData);
 
       function intersectTangents(p1, p2) {
         const r = 1.65;

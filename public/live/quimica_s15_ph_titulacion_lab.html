@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>UNI • Química S15 — Escala pH/pOH y Titulación Ácido–Base</title>
   <link rel="stylesheet" href="./vendor/katex/katex.min.css" />
-  <link rel="stylesheet" href="lab-core.css?v=10" />
+  <link rel="stylesheet" href="lab-core.css?v=15" />
 </head>
 <body>
   <div class="wrap">
@@ -31,7 +31,7 @@
     <!-- Franja horizontal de sliders directos -->
     <div class="sliders-wrap">
       <div class="sliders">
-        <div class="slider-box" style="--c:#38bdf8">
+        <div class="slider-box">
           <div class="slider-top">
             <span>Volumen <span class="tex" data-tex="\text{NaOH } 0{,}1\text{ M}">NaOH 0,1 M</span></span>
             <span class="val tabnum" id="val-vol">0,0 mL</span>
@@ -39,7 +39,7 @@
           <input id="sl-vol" type="range" min="0" max="50" step="0.5" value="0" aria-label="Volumen agregado de NaOH 0,1 M en mililitros" />
         </div>
 
-        <div class="slider-box" style="--c:#34d399">
+        <div class="slider-box">
           <div class="slider-top">
             <span>Velocidad de goteo y agitación</span>
             <span class="val tabnum" id="val-spd">1,0×</span>
@@ -56,36 +56,32 @@
           <div class="panel-head">
             <span class="panel-title">Estación de titulación · 25 mL <span class="tex" data-tex="\text{HCl } 0{,}1\text{ M}">HCl 0,1 M</span> + <span class="tex" data-tex="\text{NaOH } 0{,}1\text{ M}">NaOH 0,1 M</span></span>
             <span class="legend">
-              <span class="lab2d-leg-item"><i class="lab2d-leg-dot" style="--c:#38bdf8"></i><span><span class="tex" data-tex="\text{H}^+">H⁺</span></span></span>
-              <span class="lab2d-leg-item"><i class="lab2d-leg-dot" style="--c:#f59e0b"></i><span><span class="tex" data-tex="\text{OH}^-">OH⁻</span></span></span>
-              <span class="lab2d-leg-item"><i class="lab2d-leg-dot" style="--c:#ec4899"></i><span>Viraje</span></span>
+              <span class="lab2d-leg-item"><i class="lab2d-leg-dot" style="--c:#67c8f8"></i><span><span class="tex" data-tex="\text{H}^+">H⁺</span></span></span>
+              <span class="lab2d-leg-item"><i class="lab2d-leg-dot" style="--c:#e59843"></i><span><span class="tex" data-tex="\text{OH}^-">OH⁻</span></span></span>
+              <span class="lab2d-leg-item"><i class="lab2d-leg-dot" style="--c:#c75b85"></i><span>Viraje</span></span>
             </span>
           </div>
 
           <svg id="svg-bench" viewBox="0 0 700 404" role="img" aria-label="Estación moderna de titulación con soporte universal, bureta graduada, matraz Erlenmeyer sobre agitador magnético, pH-metro digital y tubos de indicadores">
             <defs>
-              <pattern id="stage-grid" width="28" height="28" patternUnits="userSpaceOnUse">
-                <path d="M 28 0 L 0 0 0 28" fill="none" stroke="rgba(255,255,255,0.032)" stroke-width="1" />
+              <pattern id="stage-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+                <circle cx="12" cy="12" r="0.75" fill="rgba(255,255,255,0.068)" />
               </pattern>
-              <radialGradient id="stage-glow" cx="38%" cy="54%" r="58%">
-                <stop offset="0%" stop-color="#131926" stop-opacity="0.7" />
-                <stop offset="100%" stop-color="#07090f" stop-opacity="0" />
-              </radialGradient>
 
               <!-- Aluminio anodizado mate para soporte universal -->
               <linearGradient id="anodized-rod" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stop-color="#1e293b" />
-                <stop offset="42%" stop-color="#64748b" />
-                <stop offset="76%" stop-color="#334155" />
-                <stop offset="100%" stop-color="#0f172a" />
+                <stop offset="0%" stop-color="#1e2026" />
+                <stop offset="42%" stop-color="#71717a" />
+                <stop offset="76%" stop-color="#3f3f46" />
+                <stop offset="100%" stop-color="#141519" />
               </linearGradient>
 
               <!-- Reflejo sutil de vidrio borosilicato -->
               <linearGradient id="glass-tube" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.16" />
+                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.14" />
                 <stop offset="22%" stop-color="#ffffff" stop-opacity="0.02" />
                 <stop offset="78%" stop-color="#ffffff" stop-opacity="0.015" />
-                <stop offset="100%" stop-color="#ffffff" stop-opacity="0.12" />
+                <stop offset="100%" stop-color="#ffffff" stop-opacity="0.10" />
               </linearGradient>
 
               <!-- Clip del matraz Erlenmeyer -->
@@ -98,27 +94,26 @@
               </clipPath>
             </defs>
 
-            <rect width="700" height="404" fill="#07090f" />
-            <rect width="700" height="404" fill="url(#stage-glow)" />
+            <rect width="700" height="404" fill="#0b0c0e" />
             <rect width="700" height="404" fill="url(#stage-grid)" />
 
             <g clip-path="url(#stage-clip)">
               <!-- Mesa arquitectónica del laboratorio -->
-              <rect x="0" y="354" width="700" height="50" fill="#0b0e16" />
+              <rect x="0" y="354" width="700" height="50" fill="#0f1013" />
               <line x1="0" y1="354" x2="700" y2="354" stroke="rgba(255,255,255,0.09)" stroke-width="1" />
 
               <!-- SOPORTE UNIVERSAL ANODIZADO -->
-              <rect x="56" y="344" width="104" height="10" rx="3" fill="#111622" stroke="rgba(255,255,255,0.12)" stroke-width="1" />
+              <rect x="56" y="344" width="104" height="10" rx="3" fill="#18191e" stroke="rgba(255,255,255,0.12)" stroke-width="1" />
               <rect x="86" y="24" width="7" height="320" rx="2.5" fill="url(#anodized-rod)" />
               <!-- Pinza doble de bureta -->
-              <rect x="81" y="96" width="17" height="15" rx="3" fill="#1e2432" stroke="rgba(255,255,255,0.16)" stroke-width="1" />
+              <rect x="81" y="96" width="17" height="15" rx="3" fill="#23242b" stroke="rgba(255,255,255,0.16)" stroke-width="1" />
               <rect x="98" y="101" width="110" height="5" rx="2" fill="url(#anodized-rod)" />
-              <rect x="206" y="96" width="36" height="15" rx="3.5" fill="#1e2432" stroke="rgba(255,255,255,0.18)" stroke-width="1" />
+              <rect x="206" y="96" width="36" height="15" rx="3.5" fill="#23242b" stroke="rgba(255,255,255,0.16)" stroke-width="1" />
 
               <!-- BURETA GRADUADA DE 50 mL (x = 213..235) -->
               <g id="burette-group">
                 <!-- Columna de NaOH 0,1 M dentro de la bureta (y = 42..164 => 122 px = 50 mL) -->
-                <rect id="burette-liq" x="215" y="42" width="18" height="122" rx="1" fill="#38bdf8" fill-opacity="0.22" />
+                <rect id="burette-liq" x="215" y="42" width="18" height="122" rx="1" fill="#67c8f8" fill-opacity="0.20" />
                 <path id="burette-meniscus" d="M 215 42 Q 224 45 233 42" fill="none" stroke="#bae6fd" stroke-width="1.3" />
                 <!-- Tubo de vidrio + punta -->
                 <rect x="214" y="28" width="20" height="140" rx="3" fill="url(#glass-tube)" stroke="rgba(255,255,255,0.22)" stroke-width="1.2" />
@@ -137,46 +132,46 @@
                 <text x="206" y="94" text-anchor="end" font-size="10.3" class="svg-tick">20</text>
                 <text x="206" y="143" text-anchor="end" font-size="10.3" class="svg-tick">40</text>
                 <text x="206" y="167" text-anchor="end" font-size="10.3" class="svg-tick">50</text>
-                <text x="244" y="44" text-anchor="start" font-size="10.8" fill="#7dd3fc" class="svg-lbl">NaOH 0,1 M</text>
-                <text id="burette-read" x="244" y="60" text-anchor="start" font-size="10.6" fill="#e0f2fe" class="svg-num">0,0 mL</text>
+                <text x="244" y="44" text-anchor="start" font-size="10.8" fill="#89cdf2" class="svg-lbl">NaOH 0,1 M</text>
+                <text id="burette-read" x="244" y="60" text-anchor="start" font-size="10.6" fill="#fafafa" class="svg-num">0,0 mL</text>
 
                 <!-- Llave de paso PTFE (manija a la izquierda, despejada de la sonda) -->
-                <rect x="215" y="176" width="18" height="10" rx="2.5" fill="#0284c7" stroke="#7dd3fc" stroke-width="0.9" />
+                <rect x="215" y="176" width="18" height="10" rx="2.5" fill="#27272a" stroke="#a1a1aa" stroke-width="0.9" />
                 <g id="stopcock-handle" transform="translate(211, 181) rotate(0)">
-                  <rect x="-11" y="-3" width="22" height="6" rx="2.2" fill="#e2e8f0" stroke="#0f172a" stroke-width="0.8" />
-                  <circle cx="0" cy="0" r="2" fill="#38bdf8" />
+                  <rect x="-11" y="-3" width="22" height="6" rx="2.2" fill="#e4e4e7" stroke="#18181b" stroke-width="0.8" />
+                  <circle cx="0" cy="0" r="2" fill="#67c8f8" />
                 </g>
               </g>
 
               <!-- Gota cayendo desde la bureta -->
-              <path id="burette-drop" d="M 224 206 Q 228 212 224 216 Q 220 212 224 206 Z" fill="#fbbf24" opacity="0" />
+              <path id="burette-drop" d="M 224 206 Q 228 212 224 216 Q 220 212 224 206 Z" fill="#e8ba74" opacity="0" />
 
               <!-- AGITADOR MAGNÉTICO MODERNO (flat precision) -->
               <g id="stirrer-base">
-                <rect x="130" y="320" width="188" height="34" rx="6" fill="#0d111a" stroke="rgba(255,255,255,0.11)" stroke-width="1" />
-                <rect x="150" y="316" width="148" height="4.5" rx="2" fill="#1e2432" stroke="rgba(255,255,255,0.16)" stroke-width="0.8" />
-                <rect x="142" y="331" width="3" height="12" rx="1.5" fill="#34d399" opacity="0.85" />
-                <text x="214" y="340" text-anchor="middle" font-size="9.6" fill="#64748b" letter-spacing="0.08em" class="svg-tick">AGITADOR MAGNÉTICO</text>
-                <circle cx="294" cy="337" r="7.5" fill="#131926" stroke="rgba(255,255,255,0.18)" stroke-width="1.1" />
-                <line id="stir-knob-mark" x1="294" y1="337" x2="298" y2="332" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round" />
+                <rect x="130" y="320" width="188" height="34" rx="5" fill="#121316" stroke="rgba(255,255,255,0.12)" stroke-width="1" />
+                <rect x="150" y="316" width="148" height="4.5" rx="2" fill="#23242b" stroke="rgba(255,255,255,0.16)" stroke-width="0.8" />
+                <rect x="142" y="331" width="3" height="12" rx="1.5" fill="#d4d4d8" opacity="0.72" />
+                <text x="214" y="340" text-anchor="middle" font-size="9.6" fill="#8b8e98" letter-spacing="0.08em" class="svg-tick">AGITADOR MAGNÉTICO</text>
+                <circle cx="294" cy="337" r="7.5" fill="#18191e" stroke="rgba(255,255,255,0.18)" stroke-width="1.1" />
+                <line id="stir-knob-mark" x1="294" y1="337" x2="298" y2="332" stroke="#67c8f8" stroke-width="1.8" stroke-linecap="round" />
               </g>
 
               <!-- MATRAZ ERLENMEYER (borosilicato + líquido animado + barra agitadora + iones) -->
               <g id="flask-group">
                 <g clip-path="url(#flask-clip)">
-                  <path id="flask-liquid" d="" fill="#38bdf8" fill-opacity="0.28" />
-                  <path id="flask-surface" d="" fill="none" stroke="#7dd3fc" stroke-width="1.6" />
-                  <ellipse id="drop-ripple" cx="224" cy="285" rx="8" ry="2.2" fill="none" stroke="#fbbf24" stroke-width="1.2" opacity="0" />
+                  <path id="flask-liquid" d="" fill="#67c8f8" fill-opacity="0.26" />
+                  <path id="flask-surface" d="" fill="none" stroke="#89cdf2" stroke-width="1.6" />
+                  <ellipse id="drop-ripple" cx="224" cy="285" rx="8" ry="2.2" fill="none" stroke="#e8ba74" stroke-width="1.2" opacity="0" />
                   <g id="ions-layer"></g>
                   <!-- Barra agitadora magnética PTFE blanca -->
-                  <rect id="stir-bar" x="210" y="309" width="28" height="5.2" rx="2.6" fill="#f1f5f9" stroke="#94a3b8" stroke-width="0.8" />
+                  <rect id="stir-bar" x="210" y="309" width="28" height="5.2" rx="2.6" fill="#f4f4f5" stroke="#a1a1aa" stroke-width="0.8" />
                 </g>
 
                 <!-- Sonda de vidrio del pH-metro entrando limpiamente por la boca del cuello -->
-                <path d="M 235.5 186 L 233 287" stroke="#94a3b8" stroke-width="4" stroke-linecap="round" />
-                <path d="M 235.5 186 L 233 287" stroke="#0f172a" stroke-width="2" stroke-linecap="round" />
-                <rect x="232.2" y="182" width="6.6" height="10" rx="2" fill="#1e2432" stroke="#64748b" stroke-width="0.9" />
-                <circle cx="233" cy="289" r="3" fill="#34d399" fill-opacity="0.65" stroke="#a7f3d0" stroke-width="0.9" />
+                <path d="M 235.5 186 L 233 287" stroke="#a1a1aa" stroke-width="4" stroke-linecap="round" />
+                <path d="M 235.5 186 L 233 287" stroke="#18181b" stroke-width="2" stroke-linecap="round" />
+                <rect x="232.2" y="182" width="6.6" height="10" rx="2" fill="#23242b" stroke="#71717a" stroke-width="0.9" />
+                <circle cx="233" cy="289" r="3" fill="#67c8f8" fill-opacity="0.58" stroke="#bae6fd" stroke-width="0.9" />
 
                 <!-- Contorno de borosilicato del Erlenmeyer + reflejo sutil -->
                 <path d="M 203 206 L 206 210 L 206 232 L 164 306 Q 160 318 174 318 L 274 318 Q 288 318 284 306 L 242 232 L 242 210 L 245 206" fill="url(#glass-tube)" stroke="rgba(255,255,255,0.26)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
@@ -184,40 +179,40 @@
                 <!-- Aforos del matraz -->
                 <line x1="258" y1="296" x2="266" y2="296" stroke="rgba(255,255,255,0.24)" stroke-width="1" />
                 <line x1="248" y1="274" x2="256" y2="274" stroke="rgba(255,255,255,0.24)" stroke-width="1" />
-                <text x="150" y="302" text-anchor="end" font-size="10.7" fill="#94a3b8" class="svg-tick">25 mL HCl</text>
+                <text x="150" y="302" text-anchor="end" font-size="10.7" fill="#a1a1aa" class="svg-tick">25 mL HCl</text>
               </g>
 
               <!-- Cable coaxial blindado desde la sonda hasta el conector BNC del pH-metro -->
-              <path d="M 235.5 182 C 242 136, 316 112, 372 100" fill="none" stroke="#475569" stroke-width="2.4" stroke-linecap="round" />
-              <path d="M 235.5 182 C 242 136, 316 112, 372 100" fill="none" stroke="#94a3b8" stroke-width="0.7" stroke-opacity="0.4" stroke-linecap="round" />
-              <rect x="370" y="95" width="8" height="10" rx="2" fill="#334155" stroke="#94a3b8" stroke-width="0.8" />
+              <path d="M 235.5 182 C 242 136, 316 112, 372 100" fill="none" stroke="#52525b" stroke-width="2.4" stroke-linecap="round" />
+              <path d="M 235.5 182 C 242 136, 316 112, 372 100" fill="none" stroke="#a1a1aa" stroke-width="0.7" stroke-opacity="0.4" stroke-linecap="round" />
+              <rect x="370" y="95" width="8" height="10" rx="2" fill="#3f3f46" stroke="#a1a1aa" stroke-width="0.8" />
 
               <!-- PH-METRO DIGITAL MODERNO (flat precision, x=378..680, w=302, CERO colisión de etiquetas) -->
               <g id="phmeter-box">
-                <rect x="378" y="24" width="302" height="152" rx="8" fill="#0d111a" stroke="rgba(255,255,255,0.11)" stroke-width="1" />
-                <rect id="ph-accent" x="394" y="24" width="270" height="2" rx="1" fill="#38bdf8" opacity="0.72" />
-                <text x="394" y="44" font-size="9.6" fill="#64748b" letter-spacing="0.08em" class="svg-tick">pH-METRO DIGITAL · 25 °C</text>
-                <text x="664" y="44" text-anchor="end" font-size="9.6" fill="#34d399" letter-spacing="0.08em" class="svg-tick">ATC</text>
+                <rect x="378" y="24" width="302" height="152" rx="6" fill="#121316" stroke="rgba(255,255,255,0.12)" stroke-width="1" />
+                <rect id="ph-accent" x="394" y="24" width="270" height="1.5" rx="0.75" fill="#67c8f8" opacity="0.58" />
+                <text x="394" y="44" font-size="9.6" fill="#8b8e98" letter-spacing="0.08em" class="svg-tick">pH-METRO DIGITAL · 25 °C</text>
+                <text x="664" y="44" text-anchor="end" font-size="9.6" fill="#a1a1aa" letter-spacing="0.08em" class="svg-tick">ATC</text>
 
                 <!-- Lecturas digitales limpias sin caja interna empotrada -->
-                <text x="396" y="72" font-size="10.5" fill="#64748b" class="svg-tick">pH</text>
-                <text id="lcd-ph" x="396" y="116" font-size="34" fill="#38bdf8" class="svg-num">1,00</text>
+                <text x="396" y="72" font-size="10.5" fill="#8b8e98" class="svg-tick">pH</text>
+                <text id="lcd-ph" x="396" y="116" font-size="34" fill="#fafafa" class="svg-num">1,00</text>
                 <line x1="536" y1="62" x2="536" y2="124" stroke="rgba(255,255,255,0.08)" stroke-width="1" />
-                <text x="554" y="72" font-size="10.5" fill="#64748b" class="svg-tick">pOH</text>
-                <text id="lcd-poh" x="554" y="112" font-size="25" fill="#fbbf24" class="svg-num">13,00</text>
+                <text x="554" y="72" font-size="10.5" fill="#8b8e98" class="svg-tick">pOH</text>
+                <text id="lcd-poh" x="554" y="112" font-size="25" fill="#e8ba74" class="svg-num">13,00</text>
 
                 <!-- Separador + estado del medio holgado (>50 px libres entre etiquetas) -->
                 <line x1="394" y1="138" x2="664" y2="138" stroke="rgba(255,255,255,0.07)" stroke-width="1" />
-                <text id="lcd-medium" x="394" y="160" font-size="10.8" fill="#7dd3fc" class="svg-lbl">Medio ácido · [H⁺] &gt; [OH⁻]</text>
-                <text id="lcd-vol" x="664" y="160" text-anchor="end" font-size="10.8" fill="#94a3b8" class="svg-num">V = 0,0 mL</text>
+                <text id="lcd-medium" x="394" y="160" font-size="10.8" fill="#89cdf2" class="svg-lbl">Medio ácido · [H⁺] &gt; [OH⁻]</text>
+                <text id="lcd-vol" x="664" y="160" text-anchor="end" font-size="10.8" fill="#a1a1aa" class="svg-num">V = 0,0 mL</text>
               </g>
 
               <!-- GRADILLA DE TUBOS DE INDICADORES + ESCALA ACOPLADA (x=378..680, w=302) -->
               <g id="rack-group">
-                <rect x="378" y="194" width="302" height="160" rx="8" fill="#0d111a" stroke="rgba(255,255,255,0.11)" stroke-width="1" />
-                <rect x="394" y="194" width="270" height="2" rx="1" fill="#a78bfa" opacity="0.58" />
-                <text x="394" y="214" font-size="9.6" fill="#64748b" letter-spacing="0.08em" class="svg-tick">INDICADORES EN VIVO</text>
-                <text x="664" y="214" text-anchor="end" font-size="9.6" fill="#64748b" class="svg-tick">pH + pOH = 14</text>
+                <rect x="378" y="194" width="302" height="160" rx="6" fill="#121316" stroke="rgba(255,255,255,0.12)" stroke-width="1" />
+                <rect x="394" y="194" width="270" height="1.5" rx="0.75" fill="rgba(255,255,255,0.22)" />
+                <text x="394" y="214" font-size="9.6" fill="#8b8e98" letter-spacing="0.08em" class="svg-tick">INDICADORES EN VIVO</text>
+                <text x="664" y="214" text-anchor="end" font-size="9.6" fill="#8b8e98" class="svg-tick">pH + pOH = 14</text>
 
                 <!-- Riel minimalista de la gradilla -->
                 <rect x="396" y="252" width="136" height="4" rx="2" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.10)" stroke-width="0.8" />
@@ -227,37 +222,37 @@
                 <rect id="tube-fenol-liq" x="418" y="268" width="24" height="44" rx="11" fill="#71717a" fill-opacity="0.14" />
                 <rect x="416" y="232" width="28" height="82" rx="13" fill="url(#glass-tube)" stroke="rgba(255,255,255,0.24)" stroke-width="1.2" />
                 <line x1="414" y1="232" x2="446" y2="232" stroke="rgba(255,255,255,0.34)" stroke-width="1.8" stroke-linecap="round" />
-                <text x="430" y="331" text-anchor="middle" font-size="10.5" fill="#e2e8f0" class="svg-lbl">Fenolft.</text>
-                <text id="tube-fenol-lbl" x="430" y="344" text-anchor="middle" font-size="9.9" fill="#94a3b8" class="svg-tick">Incolora</text>
+                <text x="430" y="331" text-anchor="middle" font-size="10.5" fill="#e4e4e7" class="svg-lbl">Fenolft.</text>
+                <text id="tube-fenol-lbl" x="430" y="344" text-anchor="middle" font-size="9.9" fill="#a1a1aa" class="svg-tick">Incolora</text>
 
                 <!-- Tubo 2: Tornasol (cx=502) -->
-                <rect id="tube-torna-liq" x="490" y="268" width="24" height="44" rx="11" fill="#ef4444" fill-opacity="0.65" />
+                <rect id="tube-torna-liq" x="490" y="268" width="24" height="44" rx="11" fill="#c8635a" fill-opacity="0.65" />
                 <rect x="488" y="232" width="28" height="82" rx="13" fill="url(#glass-tube)" stroke="rgba(255,255,255,0.24)" stroke-width="1.2" />
                 <line x1="486" y1="232" x2="518" y2="232" stroke="rgba(255,255,255,0.34)" stroke-width="1.8" stroke-linecap="round" />
-                <text x="502" y="331" text-anchor="middle" font-size="10.5" fill="#e2e8f0" class="svg-lbl">Tornasol</text>
-                <text id="tube-torna-lbl" x="502" y="344" text-anchor="middle" font-size="9.9" fill="#fca5a5" class="svg-tick">Rojo</text>
+                <text x="502" y="331" text-anchor="middle" font-size="10.5" fill="#e4e4e7" class="svg-lbl">Tornasol</text>
+                <text id="tube-torna-lbl" x="502" y="344" text-anchor="middle" font-size="9.9" fill="#d9948e" class="svg-tick">Rojo</text>
 
                 <line x1="546" y1="228" x2="546" y2="344" stroke="rgba(255,255,255,0.07)" stroke-width="1" />
 
                 <!-- Escala calibrada 0–7–14 + barras acopladas pH / pOH (y = 234..314, h = 80 px) -->
-                <line x1="574" y1="274" x2="664" y2="274" stroke="#34d399" stroke-width="1" stroke-dasharray="3 3" opacity="0.45" />
-                <text x="570" y="238" text-anchor="end" font-size="9.6" fill="#64748b" class="svg-tick">14</text>
-                <text x="570" y="277" text-anchor="end" font-size="9.6" fill="#34d399" class="svg-tick">7</text>
-                <text x="570" y="316" text-anchor="end" font-size="9.6" fill="#64748b" class="svg-tick">0</text>
+                <line x1="574" y1="274" x2="664" y2="274" stroke="rgba(255,255,255,0.36)" stroke-width="1" stroke-dasharray="3 3" />
+                <text x="570" y="238" text-anchor="end" font-size="9.6" fill="#71717a" class="svg-tick">14</text>
+                <text x="570" y="277" text-anchor="end" font-size="9.6" fill="#e4e4e7" class="svg-tick">7</text>
+                <text x="570" y="316" text-anchor="end" font-size="9.6" fill="#71717a" class="svg-tick">0</text>
 
-                <rect x="578" y="234" width="28" height="80" rx="5" fill="rgba(255,255,255,0.035)" stroke="rgba(255,255,255,0.11)" stroke-width="1" />
-                <rect id="bench-ph-bar" x="578" y="308" width="28" height="6" rx="4" fill="#38bdf8" />
-                <text x="592" y="331" text-anchor="middle" font-size="10.5" fill="#7dd3fc" class="svg-lbl">pH</text>
-                <text id="bench-ph-num" x="592" y="344" text-anchor="middle" font-size="10.1" fill="#cbd5e1" class="svg-num">1,00</text>
+                <rect x="578" y="234" width="28" height="80" rx="4" fill="rgba(255,255,255,0.035)" stroke="rgba(255,255,255,0.11)" stroke-width="1" />
+                <rect id="bench-ph-bar" x="578" y="308" width="28" height="6" rx="3" fill="#67c8f8" />
+                <text x="592" y="331" text-anchor="middle" font-size="10.5" fill="#89cdf2" class="svg-lbl">pH</text>
+                <text id="bench-ph-num" x="592" y="344" text-anchor="middle" font-size="10.1" fill="#d4d4d8" class="svg-num">1,00</text>
 
-                <rect x="628" y="234" width="28" height="80" rx="5" fill="rgba(255,255,255,0.035)" stroke="rgba(255,255,255,0.11)" stroke-width="1" />
-                <rect id="bench-poh-bar" x="628" y="240" width="28" height="74" rx="4" fill="#f59e0b" />
-                <text x="642" y="331" text-anchor="middle" font-size="10.5" fill="#fbbf24" class="svg-lbl">pOH</text>
-                <text id="bench-poh-num" x="642" y="344" text-anchor="middle" font-size="10.1" fill="#cbd5e1" class="svg-num">13,00</text>
+                <rect x="628" y="234" width="28" height="80" rx="4" fill="rgba(255,255,255,0.035)" stroke="rgba(255,255,255,0.11)" stroke-width="1" />
+                <rect id="bench-poh-bar" x="628" y="240" width="28" height="74" rx="3" fill="#e59843" />
+                <text x="642" y="331" text-anchor="middle" font-size="10.5" fill="#e8ba74" class="svg-lbl">pOH</text>
+                <text id="bench-poh-num" x="642" y="344" text-anchor="middle" font-size="10.1" fill="#d4d4d8" class="svg-num">13,00</text>
               </g>
 
               <!-- Pie de mesa -->
-              <text x="350" y="380" text-anchor="middle" font-size="10.8" fill="#64748b" class="svg-tick">Pulsa «Titular» o cambia el volumen para observar el salto brusco en V = 25,0 mL (pH = 7,00)</text>
+              <text x="350" y="380" text-anchor="middle" font-size="10.8" fill="#8b8e98" class="svg-tick">Pulsa «Titular» o cambia el volumen para observar el salto brusco en V = 25,0 mL (pH = 7,00)</text>
             </g>
           </svg>
         </section>
@@ -280,12 +275,12 @@
             <div class="kpi-grid">
               <div class="kpi-card">
                 <span class="kpi-lbl"><span class="tex" data-tex="\text{pH}">pH</span> actual</span>
-                <span class="kpi-val" id="stat-ph" style="color:#38bdf8">1,00</span>
+                <span class="kpi-val" id="stat-ph">1,00</span>
                 <span class="kpi-sub is-blue" id="stat-med">Medio ácido</span>
               </div>
               <div class="kpi-card">
                 <span class="kpi-lbl"><span class="tex" data-tex="\text{pOH}">pOH</span> actual</span>
-                <span class="kpi-val" id="stat-poh" style="color:#f59e0b">13,00</span>
+                <span class="kpi-val" id="stat-poh">13,00</span>
                 <span class="kpi-sub" id="stat-vol">V = 0,0 mL</span>
               </div>
             </div>
@@ -293,7 +288,7 @@
             <div class="eq-list">
               <div class="eq-row">
                 <span class="eq-left">
-                  <i class="lab2d-leg-dot" id="dot-conc" style="--c:#38bdf8"></i>
+                  <i class="lab2d-leg-dot" id="dot-conc" style="--c:#67c8f8"></i>
                   <span id="eq-conc">[H⁺] = 0,1000 M</span>
                 </span>
                 <span class="eq-tag" id="eq-conc-tag">inicial</span>
@@ -307,7 +302,7 @@
               </div>
               <div class="eq-row">
                 <span class="eq-left">
-                  <i class="lab2d-leg-dot" id="deck-torna-dot" style="--c:#ef4444"></i>
+                  <i class="lab2d-leg-dot" id="deck-torna-dot" style="--c:#c8635a"></i>
                   <span id="deck-torna-txt">Tornasol: Rojo</span>
                 </span>
                 <span class="eq-tag">5,0–8,0</span>
@@ -318,23 +313,23 @@
               <div class="metric-row">
                 <div class="metric-top">
                   <span class="metric-name"><span class="tex" data-tex="\text{HCl}">HCl</span> neutralizado (<span class="tex" data-tex="n_0 = 2{,}50\text{ mmol}">2,50 mmol</span>)</span>
-                  <span class="metric-val" id="m-neut-val" style="color:#34d399">0,00 mmol (0%)</span>
+                  <span class="metric-val" id="m-neut-val">0,00 mmol (0%)</span>
                 </div>
-                <div class="metric-track"><div class="metric-fill" id="m-neut-bar" style="width:0%; background:#34d399"></div></div>
+                <div class="metric-track"><div class="metric-fill" id="m-neut-bar" style="width:0%; background:#a1a1aa"></div></div>
               </div>
               <div class="metric-row">
                 <div class="metric-top">
                   <span class="metric-name"><span class="tex" data-tex="\text{NaOH}">NaOH</span> en exceso</span>
-                  <span class="metric-val" id="m-exc-val" style="color:#f59e0b">0,00 mmol</span>
+                  <span class="metric-val" id="m-exc-val">0,00 mmol</span>
                 </div>
-                <div class="metric-track"><div class="metric-fill" id="m-exc-bar" style="width:0%; background:#f59e0b"></div></div>
+                <div class="metric-track"><div class="metric-fill" id="m-exc-bar" style="width:0%; background:#e59843"></div></div>
               </div>
               <div class="metric-row">
                 <div class="metric-top">
                   <span class="metric-name">Volumen total (<span class="tex" data-tex="V_{\text{tot}} = 25 + V">V = 25 + V</span>)</span>
-                  <span class="metric-val" id="m-vtot-val" style="color:#38bdf8">25,0 mL</span>
+                  <span class="metric-val" id="m-vtot-val">25,0 mL</span>
                 </div>
-                <div class="metric-track"><div class="metric-fill" id="m-vtot-bar" style="width:33.3%; background:#38bdf8"></div></div>
+                <div class="metric-track"><div class="metric-fill" id="m-vtot-bar" style="width:33.3%; background:#67c8f8"></div></div>
               </div>
             </div>
 
@@ -349,18 +344,18 @@
               <div class="inspector-chart-head">
                 <span class="inspector-chart-title">Curva <span class="tex" data-tex="\text{pH}">pH</span> vs. <span class="tex" data-tex="V(\text{NaOH})">V(NaOH)</span> · arrastra</span>
                 <span class="legend">
-                  <span class="lab2d-leg-item"><i class="lab2d-leg-dot" style="--c:#f59e0b"></i><span>Fenolft.</span></span>
-                  <span class="lab2d-leg-item"><i class="lab2d-leg-dot" style="--c:#34d399"></i><span>P.E. (25; 7)</span></span>
+                  <span class="lab2d-leg-item"><i class="lab2d-leg-dot" style="--c:#e59843"></i><span>Fenolft.</span></span>
+                  <span class="lab2d-leg-item"><i class="lab2d-leg-dot" style="--c:#f4f4f5"></i><span>P.E. (25; 7)</span></span>
                 </span>
               </div>
               <svg id="svg-curve" class="is-draggable" viewBox="0 0 540 216" role="img" aria-label="Curva interactiva de titulación HCl 0,1 M con NaOH 0,1 M y bandas de viraje">
                 <defs>
                   <linearGradient id="tit-area-grad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.22" />
-                    <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.01" />
+                    <stop offset="0%" stop-color="#67c8f8" stop-opacity="0.20" />
+                    <stop offset="100%" stop-color="#67c8f8" stop-opacity="0.01" />
                   </linearGradient>
                 </defs>
-                <rect width="540" height="216" fill="#080a10" />
+                <rect width="540" height="216" fill="#0b0c0e" />
 
                 <!-- Área de gráfica: x = 52..512 (460 px = 50 mL), y = 20..176 (156 px = 14 pH) -->
                 <g stroke="rgba(255,255,255,0.05)" stroke-width="1">
@@ -371,44 +366,44 @@
                 </g>
 
                 <!-- Bandas de viraje -->
-                <rect x="52" y="64.6" width="460" height="20.0" fill="#f59e0b" fill-opacity="0.11" />
-                <text x="60" y="77.5" font-size="10.3" fill="#fbbf24" class="svg-lbl">Fenolftaleína (8,2–10,0)</text>
+                <rect x="52" y="64.6" width="460" height="20.0" fill="#e59843" fill-opacity="0.10" />
+                <text x="60" y="77.5" font-size="10.3" fill="#e8ba74" class="svg-lbl">Fenolftaleína (8,2–10,0)</text>
 
-                <rect x="52" y="86.9" width="460" height="33.4" fill="#a78bfa" fill-opacity="0.09" />
-                <text x="60" y="114" font-size="10.3" fill="#c4b5fd" class="svg-lbl">Tornasol (5,0–8,0)</text>
+                <rect x="52" y="86.9" width="460" height="33.4" fill="#a1a1aa" fill-opacity="0.07" />
+                <text x="60" y="114" font-size="10.3" fill="#d4d4d8" class="svg-lbl">Tornasol (5,0–8,0)</text>
 
                 <!-- Guías del P.E. (V = 25 mL -> x = 282, pH = 7 -> y = 98) -->
-                <line x1="52" y1="98" x2="512" y2="98" stroke="#34d399" stroke-width="1" stroke-dasharray="4 3" opacity="0.52" />
-                <line x1="282" y1="20" x2="282" y2="176" stroke="#34d399" stroke-width="1" stroke-dasharray="4 3" opacity="0.52" />
+                <line x1="52" y1="98" x2="512" y2="98" stroke="#f4f4f5" stroke-width="1" stroke-dasharray="4 3" opacity="0.42" />
+                <line x1="282" y1="20" x2="282" y2="176" stroke="#f4f4f5" stroke-width="1" stroke-dasharray="4 3" opacity="0.42" />
 
                 <!-- Ejes -->
                 <line x1="52" y1="20" x2="52" y2="176" stroke="rgba(255,255,255,0.18)" stroke-width="1.1" />
                 <line x1="52" y1="176" x2="514" y2="176" stroke="rgba(255,255,255,0.18)" stroke-width="1.1" />
 
-                <text x="44" y="25" text-anchor="end" fill="#e2e8f0" font-size="10.8" class="svg-tick">14</text>
-                <text x="44" y="101" text-anchor="end" fill="#34d399" font-size="10.8" class="svg-tick">7</text>
-                <text x="44" y="179" text-anchor="end" fill="#64748b" font-size="10.8" class="svg-tick">0</text>
+                <text x="44" y="25" text-anchor="end" fill="#e4e4e7" font-size="10.8" class="svg-tick">14</text>
+                <text x="44" y="101" text-anchor="end" fill="#f4f4f5" font-size="10.8" class="svg-tick">7</text>
+                <text x="44" y="179" text-anchor="end" fill="#71717a" font-size="10.8" class="svg-tick">0</text>
 
                 <text x="52" y="191" text-anchor="middle" font-size="10.7" class="svg-tick">0</text>
                 <text x="144" y="191" text-anchor="middle" font-size="10.7" class="svg-tick">10</text>
                 <text x="236" y="191" text-anchor="middle" font-size="10.7" class="svg-tick">20</text>
-                <text x="282" y="191" text-anchor="middle" font-size="10.7" fill="#34d399" class="svg-tick">25</text>
+                <text x="282" y="191" text-anchor="middle" font-size="10.7" fill="#f4f4f5" class="svg-tick">25</text>
                 <text x="328" y="191" text-anchor="middle" font-size="10.7" class="svg-tick">30</text>
                 <text x="420" y="191" text-anchor="middle" font-size="10.7" class="svg-tick">40</text>
                 <text x="512" y="191" text-anchor="middle" font-size="10.7" class="svg-tick">50</text>
-                <text x="512" y="206" text-anchor="end" font-size="10.7" fill="#94a3b8" class="svg-tick">Volumen NaOH 0,1 M (mL) →</text>
+                <text x="512" y="206" text-anchor="end" font-size="10.7" fill="#a1a1aa" class="svg-tick">Volumen NaOH 0,1 M (mL) →</text>
 
                 <path id="titration-area" d="" fill="url(#tit-area-grad)" />
-                <path id="titration-curve" d="" fill="none" stroke="#38bdf8" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" />
+                <path id="titration-curve" d="" fill="none" stroke="#67c8f8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
 
-                <circle cx="282" cy="98" r="4.2" fill="#080a10" stroke="#34d399" stroke-width="1.8" />
-                <text x="292" y="93" font-size="10.8" fill="#34d399" class="svg-num">P.E. (25; 7)</text>
+                <circle cx="282" cy="98" r="4.2" fill="#0b0c0e" stroke="#f4f4f5" stroke-width="1.8" />
+                <text x="292" y="93" font-size="10.8" fill="#f4f4f5" class="svg-num">P.E. (25; 7)</text>
 
-                <line id="cross-x" x1="52" y1="164.9" x2="52" y2="176" stroke="#38bdf8" stroke-width="1.1" stroke-dasharray="3 3" />
-                <line id="cross-y" x1="52" y1="164.9" x2="52" y2="164.9" stroke="#38bdf8" stroke-width="1.1" stroke-dasharray="3 3" />
-                <circle id="active-halo" cx="52" cy="164.9" r="9.5" fill="#38bdf8" fill-opacity="0.22" />
-                <circle id="active-dot" cx="52" cy="164.9" r="4.8" fill="#38bdf8" stroke="#080a10" stroke-width="1.7" />
-                <text id="point-lbl" x="64" y="156" font-size="10.6" fill="#7dd3fc" class="svg-num">(0,0; 1,00)</text>
+                <line id="cross-x" x1="52" y1="164.9" x2="52" y2="176" stroke="#67c8f8" stroke-width="1.1" stroke-dasharray="3 3" />
+                <line id="cross-y" x1="52" y1="164.9" x2="52" y2="164.9" stroke="#67c8f8" stroke-width="1.1" stroke-dasharray="3 3" />
+                <circle id="active-halo" cx="52" cy="164.9" r="9.5" fill="#67c8f8" fill-opacity="0.20" />
+                <circle id="active-dot" cx="52" cy="164.9" r="4.8" fill="#67c8f8" stroke="#0b0c0e" stroke-width="1.7" />
+                <text id="point-lbl" x="64" y="156" font-size="10.6" fill="#89cdf2" class="svg-num">(0,0; 1,00)</text>
               </svg>
             </div>
 
@@ -433,7 +428,7 @@
   </div>
 
   <script src="./vendor/katex/katex.min.js"></script>
-  <script src="lab-core.js?v=10"></script>
+  <script src="lab-core.js?v=15"></script>
   <script>
     (function () {
       "use strict";
@@ -541,7 +536,7 @@
       const ionNodes = [];
       const ionState = [];
       for (let i = 0; i < N_IONS; i++) {
-        const node = LabKit.svgEl("circle", { cx: 224, cy: 292, r: 3.1, fill: "#38bdf8", opacity: 0.78 }, ionsLayer);
+        const node = LabKit.svgEl("circle", { cx: 224, cy: 292, r: 3.1, fill: "#67c8f8", opacity: 0.78 }, ionsLayer);
         ionNodes.push(node);
         ionState.push({
           fx: -0.7 + ((i * 37) % 140) / 100,
@@ -584,10 +579,10 @@
       }
 
       function getLiquidColor(ph) {
-        if (ph < 6.75) return "#38bdf8";
-        if (ph <= 7.25) return "#34d399";
-        if (ph < 10.0) return "#f472b6";
-        return "#ec4899";
+        if (ph < 6.75) return "#67c8f8";
+        if (ph <= 7.25) return "#e4e4e7";
+        if (ph < 10.0) return "#d88aa4";
+        return "#c75b85";
       }
 
       function updateView() {
@@ -596,7 +591,7 @@
         const poh = 14 - ph;
         const px = vToX(currentV);
         const py = phToY(ph);
-        const zoneColor = Math.abs(currentV - 25) < 0.05 ? "#34d399" : (currentV < 25 ? "#38bdf8" : "#f59e0b");
+        const zoneColor = Math.abs(currentV - 25) < 0.05 ? "#f4f4f5" : (currentV < 25 ? "#67c8f8" : "#e59843");
 
         valVol.textContent = `${fmt(currentV, 1)} mL`;
         valSpd.textContent = `${fmt(dripSpeed, 2)}×`;
@@ -617,7 +612,6 @@
         lcdVol.textContent = `V = ${fmt(currentV, 1)} mL`;
 
         statPh.textContent = fmt(ph, 2);
-        statPh.style.color = zoneColor;
         statPoh.textContent = fmt(poh, 2);
         statVol.textContent = `V = ${fmt(currentV, 1)} mL`;
         stepNote.textContent = `pH = ${fmt(ph, 2)} · pOH = ${fmt(poh, 2)} · V = ${fmt(currentV, 1)} mL`;
@@ -645,23 +639,23 @@
         // Medio
         if (ph < 6.95) {
           regimeTxt.textContent = "Medio ácido";
-          regimeTxt.style.color = "#7dd3fc";
+          regimeTxt.style.color = "#89cdf2";
           lcdMedium.textContent = "Medio ácido · [H⁺] > [OH⁻]";
-          lcdMedium.setAttribute("fill", "#7dd3fc");
+          lcdMedium.setAttribute("fill", "#89cdf2");
           statMed.textContent = "Medio ácido";
           statMed.className = "kpi-sub is-blue";
         } else if (ph <= 7.05) {
           regimeTxt.textContent = "Punto de equivalencia · Neutro";
-          regimeTxt.style.color = "#6ee7b7";
+          regimeTxt.style.color = "#f4f4f5";
           lcdMedium.textContent = "Medio neutro · [H⁺] = [OH⁻]";
-          lcdMedium.setAttribute("fill", "#6ee7b7");
+          lcdMedium.setAttribute("fill", "#f4f4f5");
           statMed.textContent = "Medio neutro";
           statMed.className = "kpi-sub is-ok";
         } else {
           regimeTxt.textContent = "Medio básico";
-          regimeTxt.style.color = "#fbbf24";
+          regimeTxt.style.color = "#e8ba74";
           lcdMedium.textContent = "Medio básico · [OH⁻] > [H⁺]";
-          lcdMedium.setAttribute("fill", "#fbbf24");
+          lcdMedium.setAttribute("fill", "#e8ba74");
           statMed.textContent = "Medio básico";
           statMed.className = "kpi-sub is-warn";
         }
@@ -670,41 +664,41 @@
         if (ph < 8.2) {
           deckFenolDot.style.setProperty("--c", "#71717a");
           deckFenolTxt.textContent = "Fenolftaleína: Incolora";
-          LabKit.setAttrs(tubeFenolLiq, { fill: "#94a3b8", "fill-opacity": "0.14" });
+          LabKit.setAttrs(tubeFenolLiq, { fill: "#a1a1aa", "fill-opacity": "0.14" });
           tubeFenolLbl.textContent = "Incolora";
           tubeFenolLbl.setAttribute("fill", "#a1a1aa");
         } else if (ph < 10.0) {
-          deckFenolDot.style.setProperty("--c", "#f472b6");
+          deckFenolDot.style.setProperty("--c", "#d88aa4");
           deckFenolTxt.textContent = "Fenolftaleína: Rosa pálido";
-          LabKit.setAttrs(tubeFenolLiq, { fill: "#f472b6", "fill-opacity": "0.52" });
+          LabKit.setAttrs(tubeFenolLiq, { fill: "#d88aa4", "fill-opacity": "0.52" });
           tubeFenolLbl.textContent = "Rosa";
-          tubeFenolLbl.setAttribute("fill", "#f9a8d4");
+          tubeFenolLbl.setAttribute("fill", "#e4b4c4");
         } else {
-          deckFenolDot.style.setProperty("--c", "#ec4899");
+          deckFenolDot.style.setProperty("--c", "#c75b85");
           deckFenolTxt.textContent = "Fenolftaleína: Fucsia";
-          LabKit.setAttrs(tubeFenolLiq, { fill: "#ec4899", "fill-opacity": "0.78" });
+          LabKit.setAttrs(tubeFenolLiq, { fill: "#c75b85", "fill-opacity": "0.78" });
           tubeFenolLbl.textContent = "Fucsia";
-          tubeFenolLbl.setAttribute("fill", "#f472b6");
+          tubeFenolLbl.setAttribute("fill", "#d88aa4");
         }
 
         if (ph < 5.0) {
-          deckTornaDot.style.setProperty("--c", "#ef4444");
+          deckTornaDot.style.setProperty("--c", "#c8635a");
           deckTornaTxt.textContent = "Tornasol: Rojo";
-          LabKit.setAttrs(tubeTornaLiq, { fill: "#ef4444", "fill-opacity": "0.68" });
+          LabKit.setAttrs(tubeTornaLiq, { fill: "#c8635a", "fill-opacity": "0.68" });
           tubeTornaLbl.textContent = "Rojo";
-          tubeTornaLbl.setAttribute("fill", "#fca5a5");
+          tubeTornaLbl.setAttribute("fill", "#d9948e");
         } else if (ph <= 8.0) {
-          deckTornaDot.style.setProperty("--c", "#a78bfa");
+          deckTornaDot.style.setProperty("--c", "#8c78b8");
           deckTornaTxt.textContent = "Tornasol: Violeta";
-          LabKit.setAttrs(tubeTornaLiq, { fill: "#a78bfa", "fill-opacity": "0.68" });
+          LabKit.setAttrs(tubeTornaLiq, { fill: "#8c78b8", "fill-opacity": "0.68" });
           tubeTornaLbl.textContent = "Violeta";
-          tubeTornaLbl.setAttribute("fill", "#c4b5fd");
+          tubeTornaLbl.setAttribute("fill", "#b9acd4");
         } else {
-          deckTornaDot.style.setProperty("--c", "#3b82f6");
+          deckTornaDot.style.setProperty("--c", "#5c9cd4");
           deckTornaTxt.textContent = "Tornasol: Azul";
-          LabKit.setAttrs(tubeTornaLiq, { fill: "#3b82f6", "fill-opacity": "0.72" });
+          LabKit.setAttrs(tubeTornaLiq, { fill: "#5c9cd4", "fill-opacity": "0.72" });
           tubeTornaLbl.textContent = "Azul";
-          tubeTornaLbl.setAttribute("fill", "#93c5fd");
+          tubeTornaLbl.setAttribute("fill", "#89cdf2");
         }
 
         // Punto sobre la curva interactiva
@@ -876,7 +870,7 @@
           LabKit.setAttrs(ionNodes[i], {
             cx: LabKit.clamp(cx, 224 - halfSpan, 224 + halfSpan).toFixed(1),
             cy: LabKit.clamp(cy, topY + 5, 306).toFixed(1),
-            fill: isH ? "#38bdf8" : "#f59e0b",
+            fill: isH ? "#67c8f8" : "#e59843",
             opacity: isNeutralExcess ? "0.14" : "0.78"
           });
         }

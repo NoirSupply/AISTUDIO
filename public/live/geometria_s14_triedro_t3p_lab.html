@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>UNI • Geometría S14 — Triedro y Teorema de las Tres Perpendiculares</title>
   <link rel="stylesheet" href="./vendor/katex/katex.min.css" />
-  <link rel="stylesheet" href="lab-core.css?v=10" />
-  <link rel="stylesheet" href="uni3d-core.css?v=5" />
+  <link rel="stylesheet" href="lab-core.css?v=15" />
+  <link rel="stylesheet" href="uni3d-core.css?v=6" />
 </head>
 <body>
   <div class="wrap lab2d-wrap">
@@ -16,8 +16,8 @@
 
   <script src="./vendor/katex/katex.min.js"></script>
   <script src="vendor/three-orbit.min.js"></script>
-  <script src="lab-core.js?v=10"></script>
-  <script src="uni3d-core.js?v=7"></script>
+  <script src="lab-core.js?v=15"></script>
+  <script src="uni3d-core.js?v=8"></script>
   <script>
     (function () {
       const cfg = {
@@ -28,15 +28,15 @@
         fov: 40,
         hud_lines: [
           { text: "Triedro O–ABC: ∠BOC = 60°, caras b = c", tex: "\\angle BOC = 60^\\circ,\\; b = c", color: "#e4e4e7" },
-          { text: "△OHA (30°–60°): OA = 4 ⇒ AH = 2, OH = 2√3", tex: "OA = 4 \\Rightarrow AH = 2,\\; OH = 2\\sqrt{3}", color: "#60a5fa" },
-          { text: "OH bisectriz (30°/30°) ⇒ OM = 3, HM = √3", tex: "OM = 3,\\; HM = \\sqrt{3}", color: "#34d399" },
-          { text: "T3P: AM ⊥ OC ⇒ cos b = 3/4 (≈ 41,41°)", tex: "AM \\perp OC \\Rightarrow \\cos b = \\tfrac{3}{4} \\approx 41{,}41^\\circ", color: "#fbbf24" }
+          { text: "△OHA (30°–60°): OA = 4 ⇒ AH = 2, OH = 2√3", tex: "OA = 4 \\Rightarrow AH = 2,\\; OH = 2\\sqrt{3}", color: "#67c8f8" },
+          { text: "OH bisectriz (30°/30°) ⇒ OM = 3, HM = √3", tex: "OM = 3,\\; HM = \\sqrt{3}", color: "#d4d4d8" },
+          { text: "T3P: AM ⊥ OC ⇒ cos b = 3/4 (≈ 41,41°)", tex: "AM \\perp OC \\Rightarrow \\cos b = \\tfrac{3}{4} \\approx 41{,}41^\\circ", color: "#e8ba74" }
         ],
         legend: [
-          { color: "#a1a1aa", label: "Aristas" },
-          { color: "#3b82f6", label: "Proyección AH" },
-          { color: "#10b981", label: "Bisectriz OH" },
-          { color: "#f59e0b", label: "T3P: AM ⊥ OC" }
+          { color: "#71717a", label: "Aristas" },
+          { color: "#67c8f8", label: "Proyección AH" },
+          { color: "#d4d4d8", label: "Bisectriz OH" },
+          { color: "#e59843", label: "T3P: AM ⊥ OC" }
         ],
         cameras: {
           isometric: { label: "Vista 3D", pos: [0.1, -5.5, 4.0], target: [2.1, 1.5, 0.65] },
@@ -69,48 +69,48 @@
           O: { pos: [0.0, 0.0, 0.0], color: "#f4f4f5", offset: [-16, 12], step: 0 },
           B: { pos: [4.8, 0.0, 0.0], color: "#a1a1aa", offset: [16, 10], step: 0 },
           C: { pos: [2.4, 4.156922, 0.0], color: "#a1a1aa", offset: [12, -16], step: 0 },
-          A: { pos: [3.0, 1.732051, 2.0], color: "#f4f4f5", border: "#3b82f6", offset: [0, -22], step: 0 },
-          H: { pos: [3.0, 1.732051, 0.0], color: "#3b82f6", border: "#3b82f6", offset: [18, 12], step: 1 },
-          M: { pos: [1.5, 2.598076, 0.0], color: "#f59e0b", border: "#f59e0b", offset: [-18, -10], step: 2 },
+          A: { pos: [3.0, 1.732051, 2.0], color: "#f4f4f5", border: "#67c8f8", offset: [0, -22], step: 0 },
+          H: { pos: [3.0, 1.732051, 0.0], color: "#67c8f8", border: "#67c8f8", offset: [18, 12], step: 1 },
+          M: { pos: [1.5, 2.598076, 0.0], color: "#e59843", border: "#e59843", offset: [-18, -10], step: 2 },
           N: { pos: [3.0, 0.0, 0.0], color: "#71717a", radius: 0.068, offset: [0, 18], step: 2 }
         },
         planes: [
           {
             points: ["O", "B", "C"],
-            color: "#18181b",
-            opacity: 0.32,
+            color: "#14151a",
+            opacity: 0.36,
             border_color: "#3f3f46",
             border_radius: 0.014,
             step: 0
           }
         ],
         polygons: [
-          { points: ["O", "H", "A"], color: "#2563eb", opacity: 0.22, step: 1 },
-          { points: ["O", "M", "H"], color: "#059669", opacity: 0.19, step: 2 },
-          { points: ["O", "M", "A"], color: "#d97706", opacity: 0.24, step: 3 }
+          { points: ["O", "H", "A"], color: "#2c7da6", opacity: 0.22, step: 1 },
+          { points: ["O", "M", "H"], color: "#a1a1aa", opacity: 0.16, step: 2 },
+          { points: ["O", "M", "A"], color: "#b8732a", opacity: 0.24, step: 3 }
         ],
         segments: [
           { from: "O", to: "B", color: "#71717a", radius: 0.030, step: 0 },
           { from: "O", to: "C", color: "#71717a", radius: 0.032, step: 0 },
           { from: "O", to: "A", color: "#e4e4e7", radius: 0.036, emissive: 0.22, label: "4", label_pos: 0.48, label_offset: [-14, -14], step: 0 },
-          { from: "O", to: "H", color: "#3b82f6", radius: 0.034, dashed: true, emissive: 0.28, label: "2√3", label_color: "#60a5fa", label_pos: 0.54, label_offset: [10, 14], step: 1 },
-          { from: "A", to: "H", color: "#3b82f6", radius: 0.036, dashed: true, emissive: 0.30, label: "2", label_color: "#60a5fa", label_pos: 0.50, label_offset: [18, 0], step: 1 },
-          { from: "H", to: "M", color: "#10b981", radius: 0.032, dashed: true, emissive: 0.28, label: "√3", label_color: "#34d399", label_pos: 0.52, label_offset: [6, -14], step: 2 },
+          { from: "O", to: "H", color: "#67c8f8", radius: 0.034, dashed: true, emissive: 0.26, label: "2√3", label_color: "#89cdf2", label_pos: 0.54, label_offset: [10, 14], step: 1 },
+          { from: "A", to: "H", color: "#67c8f8", radius: 0.036, dashed: true, emissive: 0.28, label: "2", label_color: "#89cdf2", label_pos: 0.50, label_offset: [18, 0], step: 1 },
+          { from: "H", to: "M", color: "#d4d4d8", radius: 0.032, dashed: true, emissive: 0.24, label: "√3", label_color: "#f4f4f5", label_pos: 0.52, label_offset: [6, -14], step: 2 },
           { from: "H", to: "N", color: "#52525b", radius: 0.022, dashed: true, step: 2 },
           { from: "A", to: "N", color: "#3f3f46", radius: 0.018, dashed: true, step: 2 },
-          { from: "O", to: "M", color: "#f59e0b", radius: 0.042, emissive: 0.30, label: "OM = 3", label_color: "#fbbf24", label_pos: 0.52, label_offset: [-26, -6], step: 3 },
-          { from: "A", to: "M", color: "#f59e0b", radius: 0.044, emissive: 0.32, step: 3 }
+          { from: "O", to: "M", color: "#e59843", radius: 0.042, emissive: 0.28, label: "OM = 3", label_color: "#e8ba74", label_pos: 0.52, label_offset: [-26, -6], step: 3 },
+          { from: "A", to: "M", color: "#e59843", radius: 0.044, emissive: 0.30, step: 3 }
         ],
         right_angles: [
-          { vertex: "H", dir1: "O", dir2: "A", size: 0.38, color: "#3b82f6", step: 1 },
-          { vertex: "M", dir1: "O", dir2: "H", size: 0.34, color: "#10b981", step: 2 },
-          { vertex: "M", dir1: "O", dir2: "A", size: 0.40, color: "#f59e0b", step: 3 }
+          { vertex: "H", dir1: "O", dir2: "A", size: 0.38, color: "#67c8f8", step: 1 },
+          { vertex: "M", dir1: "O", dir2: "H", size: 0.34, color: "#d4d4d8", step: 2 },
+          { vertex: "M", dir1: "O", dir2: "A", size: 0.40, color: "#e59843", step: 3 }
         ],
         angles: [
-          { vertex: "O", dir1: "A", dir2: "H", radius: 1.25, color: "#3b82f6", label: "30°", label_dist: 1.62, label_color: "#60a5fa", step: 1 },
-          { vertex: "O", dir1: "H", dir2: "C", radius: 1.12, color: "#10b981", label: "30°", label_dist: 1.52, label_color: "#34d399", step: 2 },
+          { vertex: "O", dir1: "A", dir2: "H", radius: 1.25, color: "#67c8f8", label: "30°", label_dist: 1.62, label_color: "#89cdf2", step: 1 },
+          { vertex: "O", dir1: "H", dir2: "C", radius: 1.12, color: "#d4d4d8", label: "30°", label_dist: 1.52, label_color: "#f4f4f5", step: 2 },
           { vertex: "O", dir1: "H", dir2: "B", radius: 1.12, color: "#71717a", label: "30°", label_dist: 1.52, label_color: "#a1a1aa", step: 2 },
-          { vertex: "O", dir1: "A", dir2: "C", radius: 0.86, color: "#f59e0b", label: "b", label_dist: 1.18, label_color: "#fbbf24", label_border: "#f59e0b", step: 3 }
+          { vertex: "O", dir1: "A", dir2: "C", radius: 0.86, color: "#e59843", label: "b", label_dist: 1.18, label_color: "#e8ba74", label_border: "#e59843", step: 3 }
         ],
         labels: [
           { text: "Cara BOC", pos: [3.65, 1.35, 0.0], color: "#71717a", offset: [0, 12], step: 0, small: true }

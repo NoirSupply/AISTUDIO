@@ -44,19 +44,19 @@
       --sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
       --display: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
       --mono: "JetBrains Mono", ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
-      --bg: #000000;
-      --surface-top: #13141b;
-      --surface-bot: #09090e;
-      --surface-hover-top: #181a24;
-      --surface-hover-bot: #0d0e15;
-      --control-bg: #07070a;
+      --bg: #070709;
+      --surface-top: #101012;
+      --surface-bot: #101012;
+      --surface-hover-top: #151519;
+      --surface-hover-bot: #151519;
+      --control-bg: #101012;
       --border: rgba(255, 255, 255, 0.088);
-      --border-hover: rgba(255, 255, 255, 0.19);
-      --hairline: rgba(255, 255, 255, 0.068);
-      --ink: #fafafa;
+      --border-hover: rgba(255, 255, 255, 0.18);
+      --hairline: rgba(255, 255, 255, 0.075);
+      --ink: #f4f4f5;
       --sub: #a1a1aa;
-      --muted: #767682;
-      --blue: #60a5fa;
+      --muted: #71717a;
+      --blue: #67c8f8;
       --ease: cubic-bezier(0.16, 1, 0.3, 1);
     }
 
@@ -159,7 +159,7 @@
     .top-nav-link.active {
       color: var(--ink);
       font-weight: 600;
-      border-bottom-color: #3b82f6;
+      border-bottom-color: #f4f4f5;
     }
 
     .top-actions {
@@ -172,24 +172,23 @@
     .offline-status {
       font-size: 12.5px;
       font-weight: 600;
-      color: #fbbf24;
+      color: #e59843;
       white-space: nowrap;
     }
 
     .install-btn {
       appearance: none;
-      border: 1px solid rgba(59, 130, 246, 0.45);
-      background: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%);
-      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: #fafafa;
+      color: #0b0c0e;
       font-family: var(--sans);
       font-size: 12.5px;
-      font-weight: 600;
+      font-weight: 650;
       padding: 6px 13px;
-      border-radius: 8px;
+      border-radius: 7px;
       cursor: pointer;
       white-space: nowrap;
       flex-shrink: 0;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
       transition: opacity 0.15s var(--ease), transform 0.12s var(--ease);
     }
 
@@ -214,10 +213,10 @@
 
     .ios-tip {
       padding: 11px 15px;
-      border-radius: 12px;
-      border: 1px solid rgba(59, 130, 246, 0.34);
-      background: rgba(59, 130, 246, 0.09);
-      color: #dbeafe;
+      border-radius: 8px;
+      border: 1px solid rgba(103, 200, 248, 0.28);
+      background: #121418;
+      color: #e4e4e7;
       font-size: 13px;
       display: flex;
       align-items: center;
@@ -228,7 +227,7 @@
     .ios-tip button {
       background: none;
       border: none;
-      color: #93c5fd;
+      color: #89cdf2;
       font-size: 18px;
       line-height: 1;
       cursor: pointer;
@@ -286,22 +285,22 @@
 
     .search-input {
       width: 100%;
-      height: 48px;
+      height: 46px;
       padding: 0 64px 0 44px;
-      border-radius: 12px;
-      border: 1px solid rgba(255, 255, 255, 0.11);
-      background: #080a0f;
-      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.55);
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      background: #101012;
+      box-shadow: none;
       color: var(--ink);
       font-family: var(--sans);
       font-size: 15px;
       outline: none;
-      transition: border-color 0.16s var(--ease), box-shadow 0.16s var(--ease);
+      transition: border-color 0.16s var(--ease);
     }
 
     .search-input:focus {
-      border-color: rgba(96, 165, 250, 0.55);
-      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.55), 0 0 0 3px rgba(59, 130, 246, 0.15);
+      border-color: rgba(103, 200, 248, 0.45);
+      box-shadow: none;
     }
 
     .search-input::placeholder { color: var(--muted); }
@@ -332,7 +331,7 @@
       color: var(--muted);
       border: 1px solid rgba(255, 255, 255, 0.12);
       background: rgba(255, 255, 255, 0.03);
-      border-radius: 6px;
+      border-radius: 5px;
       padding: 1px 7px;
       pointer-events: none;
     }
@@ -348,9 +347,9 @@
     .seg-group {
       display: inline-flex;
       align-items: center;
-      gap: 3px;
-      padding: 3px;
-      border-radius: 10px;
+      gap: 2px;
+      padding: 2px;
+      border-radius: 7px;
       background: var(--control-bg);
       border: 1px solid var(--border);
       max-width: 100%;
@@ -367,10 +366,10 @@
       color: var(--sub);
       font-family: var(--sans);
       font-size: 13.5px;
-      font-weight: 550;
-      padding: 7px 13px;
-      min-height: 36px;
-      border-radius: 7px;
+      font-weight: 540;
+      padding: 6px 13px;
+      min-height: 34px;
+      border-radius: 5px;
       cursor: pointer;
       white-space: nowrap;
       flex-shrink: 0;
@@ -378,16 +377,16 @@
     }
 
     .seg-btn:hover {
-      background: rgba(255, 255, 255, 0.055);
+      background: rgba(255, 255, 255, 0.05);
       color: var(--ink);
     }
 
     .seg-btn.active {
-      background: #172033;
-      border-color: rgba(96, 165, 250, 0.36);
-      color: #f8fafc;
+      background: #232328;
+      border-color: rgba(255, 255, 255, 0.14);
+      color: #fafafa;
       font-weight: 600;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      box-shadow: none;
     }
 
     /* Breadcrumb / navegación jerárquica */
@@ -488,14 +487,14 @@
       gap: 11px;
     }
 
-    /* Tarjetas top-lit estilo app nativa + tipografía limpia sin píldoras */
+    /* Tarjetas técnicas mate grafito con esquinas 8px y borde 1px */
     .card {
       display: flex;
       align-items: flex-start;
       gap: 15px;
-      padding: 17px 19px;
-      border-radius: 14px;
-      background: #0b0d13;
+      padding: 16px 18px;
+      border-radius: 8px;
+      background: #101012;
       border: 1px solid var(--border);
       box-shadow: none;
       text-decoration: none;
@@ -504,9 +503,9 @@
     }
 
     .card:hover {
-      transform: translateY(-1.5px);
+      transform: translateY(-1px);
       border-color: var(--border-hover);
-      background: #10141f;
+      background: #151519;
     }
 
     .card.is-lab {
@@ -515,23 +514,24 @@
     }
 
     .course-ico {
-      width: 40px;
-      height: 40px;
-      border-radius: 10px;
-      background: #121622;
-      border: 1px solid rgba(255, 255, 255, 0.10);
+      width: 38px;
+      height: 38px;
+      border-radius: 7px;
+      background: #16161a;
+      border: 1px solid rgba(255, 255, 255, 0.09);
       box-shadow: none;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      color: var(--accent, #60a5fa);
+      color: #d4d4d8;
       flex-shrink: 0;
       margin-top: 1px;
-      transition: border-color 0.16s var(--ease);
+      transition: border-color 0.16s var(--ease), color 0.16s var(--ease);
     }
 
     .card:hover .course-ico {
-      border-color: rgba(255, 255, 255, 0.22);
+      border-color: rgba(255, 255, 255, 0.20);
+      color: #fafafa;
     }
 
     .card-body {
@@ -559,7 +559,7 @@
     }
 
     .card-meta .is-3d {
-      color: #93c5fd;
+      color: #89cdf2;
       font-weight: 600;
     }
 
@@ -627,15 +627,15 @@
 
     .reset-btn {
       appearance: none;
-      border: 1px solid rgba(96, 165, 250, 0.36);
-      background: #172033;
-      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: #18191e;
+      color: #fafafa;
       font-family: var(--sans);
       font-size: 13.5px;
       font-weight: 600;
       padding: 9px 18px;
       min-height: 40px;
-      border-radius: 9px;
+      border-radius: 7px;
       cursor: pointer;
       text-decoration: none;
       display: inline-block;
@@ -646,7 +646,7 @@
     .top-nav-link:focus-visible,
     .install-btn:focus-visible,
     .back-link:focus-visible {
-      outline: 2px solid #3b82f6;
+      outline: 2px solid #67c8f8;
       outline-offset: 2px;
     }
 
@@ -669,7 +669,7 @@
       <a class="brand" href="#" id="brand-home">
         <span class="brand-mark" aria-hidden="true">
           <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
-            <path d="M8 1.5L14 5v6l-6 3.5L2 11V5l6-3.5z" stroke="#3b82f6" stroke-width="1.5" stroke-linejoin="round" />
+            <path d="M8 1.5L14 5v6l-6 3.5L2 11V5l6-3.5z" stroke="#67c8f8" stroke-width="1.5" stroke-linejoin="round" />
             <circle cx="8" cy="8" r="2" fill="#fafafa" />
           </svg>
         </span>
@@ -783,7 +783,7 @@
     </section>
   </main>
 
-  <script src="lab-core.js?v=11"></script>
+  <script src="lab-core.js?v=15"></script>
   <script>
     (function () {
       "use strict";
@@ -812,32 +812,32 @@
 
       const COURSES = [
         {
-          id: "fisica", name: "Física", accent: "#3b82f6",
+          id: "fisica", name: "Física", accent: "#67c8f8",
           desc: "Corriente eléctrica, capacitores, energía y campo electrostático",
           icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h8l-1 8 10-12h-8l1-8z"/></svg>'
         },
         {
-          id: "quimica", name: "Química", accent: "#10b981",
+          id: "quimica", name: "Química", accent: "#e59843",
           desc: "Electrólisis de Faraday, titulaciones pH y equilibrio químico",
           icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6.5L5.2 18.2A2 2 0 0 0 7 21h10a2 2 0 0 0 1.8-2.8L14 9.5V3"/><path d="M8.5 14h7"/></svg>'
         },
         {
-          id: "algebra", name: "Álgebra", accent: "#818cf8",
+          id: "algebra", name: "Álgebra", accent: "#89cdf2",
           desc: "Inecuaciones en ℝ² y ℤ², sistemas lineales 2×2 y Cramer",
           icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19h16M5 19V5"/><path d="M7 15l4-5 4 3 4-6"/></svg>'
         },
         {
-          id: "aritmetica", name: "Aritmética", accent: "#c084fc",
+          id: "aritmetica", name: "Aritmética", accent: "#d4d4d8",
           desc: "Divisibilidad, restos potenciales, Euclides FCSF, primos y Euler φ(N)",
           icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg>'
         },
         {
-          id: "geometria", name: "Geometría", accent: "#f59e0b",
+          id: "geometria", name: "Geometría", accent: "#e8ba74",
           desc: "Visores 3D interactivos: poliedros, prismas, octaedro y triedro",
           icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l9 5v10l-9 5-9-5V7l9-5z"/><path d="M12 22V12M21 7l-9 5-9-5"/></svg>'
         },
         {
-          id: "trigonometria", name: "Trigonometría", accent: "#fb7185",
+          id: "trigonometria", name: "Trigonometría", accent: "#67c8f8",
           desc: "Cuadriláteros, áreas triangulares y resolución de oblicuángulos",
           icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19L12 4l9 15H3z"/><path d="M12 4v15"/></svg>'
         }
@@ -900,7 +900,7 @@
       }
 
       function labCardHtml(item) {
-        const cInfo = COURSE_MAP[slugOf(item.course)] || { accent: "#60a5fa" };
+        const cInfo = COURSE_MAP[slugOf(item.course)] || { accent: "#67c8f8" };
         const isEj = item.group === "Ejercicios";
         const metaParts = [
           `<span class="accent">${esc(item.course)}</span>`,

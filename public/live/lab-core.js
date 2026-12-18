@@ -13,7 +13,7 @@
       week: "S16",
       title: "Fuerza Electromotriz (FEM), Resistencia Interna y Potencial",
       group: "Animados",
-      accent: "#3b82f6",
+      accent: "#67c8f8",
       summary: "Fuente real (ε, r), sentido de electrones vs. corriente, mapa de mayor/menor potencial y caídas en resistencias externas.",
       keywords: "fem fuerza electromotriz resistencia interna bornes potencial caida voltaje electrones corriente kirchhoff cortocircuito"
     },
@@ -24,7 +24,7 @@
       week: "S16",
       title: "Corriente Eléctrica, Ley de Ohm y Modelo de Drude",
       group: "Animados",
-      accent: "#3b82f6",
+      accent: "#67c8f8",
       summary: "Arrastre electrónico en la red cristalina, resistividad térmica, estiramiento y curva I vs. ΔV.",
       keywords: "corriente electrica ohm drude resistividad pouillet temperatura arrastre densidad"
     },
@@ -35,7 +35,7 @@
       week: "S15",
       title: "Capacitores, Dieléctricos y Asociación",
       group: "Animados",
-      accent: "#3b82f6",
+      accent: "#67c8f8",
       summary: "Placas paralelas, dieléctrico deslizante, asociación serie/paralelo y energía almacenada.",
       keywords: "capacitancia dielectrico placas serie paralelo voltaje carga energia electrostatica"
     },
@@ -46,7 +46,7 @@
       week: "S14",
       title: "Energía Potencial Eléctrica y Conservación",
       group: "Animados",
-      accent: "#3b82f6",
+      accent: "#67c8f8",
       summary: "Trabajo eléctrico, energía potencial entre cargas y conservación de energía mecánica.",
       keywords: "energia potencial electrica trabajo conservacion carga cinetica coulomb"
     },
@@ -57,7 +57,7 @@
       week: "S14",
       title: "Campo Eléctrico, Potencial y Equipotenciales",
       group: "Animados",
-      accent: "#3b82f6",
+      accent: "#67c8f8",
       summary: "Líneas de campo, superficies equipotenciales y gradiente eléctrico en tiempo real.",
       keywords: "campo electrico potencial equipotenciales carga prueba gradiente lineas fuerza"
     },
@@ -68,7 +68,7 @@
       week: "S16",
       title: "Electrólisis y Leyes de Faraday",
       group: "Animados",
-      accent: "#10b981",
+      accent: "#e59843",
       summary: "Celdas electrolíticas DC, competencia con agua en solución acuosa y 1.ª/2.ª Ley de Faraday.",
       keywords: "electrolisis faraday anodo catodo cuba serie masa equivalente carga coulombs"
     },
@@ -79,7 +79,7 @@
       week: "S14",
       title: "Equilibrio Químico y Le Chatelier",
       group: "Animados",
-      accent: "#10b981",
+      accent: "#e59843",
       summary: "Perturbaciones por presión, temperatura y concentración frente al cociente de reacción.",
       keywords: "equilibrio quimico le chatelier presion temperatura concentracion cociente reaccion kc kp"
     },
@@ -90,7 +90,7 @@
       week: "S15",
       title: "Escala pH/pOH y Titulación Ácido–Base",
       group: "Animados",
-      accent: "#10b981",
+      accent: "#e59843",
       summary: "Curvas de valoración ácido-base, punto de equivalencia y zona amortiguadora.",
       keywords: "ph poh titulacion acido base neutralizacion equivalencia indicador"
     },
@@ -101,7 +101,7 @@
       week: "S16",
       title: "Sistemas de Inecuaciones en ℝ² y ℤ²",
       group: "Animados",
-      accent: "#6366f1",
+      accent: "#89cdf2",
       summary: "Fronteras sólidas y punteadas, región factible, conteo entero en ℤ² y restricciones no lineales.",
       keywords: "inecuaciones dos variables region factible frontera retícula enteros rouche gauss"
     },
@@ -112,7 +112,7 @@
       week: "S15",
       title: "Sistemas Lineales 2×2 y Regla de Cramer",
       group: "Animados",
-      accent: "#6366f1",
+      accent: "#89cdf2",
       summary: "Interpretación geométrica de rectas 2×2, determinantes y compatibilidad del sistema.",
       keywords: "sistemas lineales cramer determinante rectas compatible incompatible indeterminado"
     },
@@ -123,7 +123,7 @@
       week: "S16",
       title: "Algoritmo de Euclides, MCD/MCM y FCSF",
       group: "Animados",
-      accent: "#a855f7",
+      accent: "#d4d4d8",
       summary: "Teselado geométrico de Euclides, división por defecto, Bézout y fracción continua simple finita.",
       keywords: "euclides mcd mcm fraccion continua fcsf bezout division defecto aritmetica"
     },
@@ -134,7 +134,7 @@
       week: "S15",
       title: "Primos, Divisores y Función φ(N)",
       group: "Animados",
-      accent: "#a855f7",
+      accent: "#d4d4d8",
       summary: "Descomposición canónica, cantidad y suma de divisores y función indicatriz de Euler.",
       keywords: "numeros primos divisores euler totient descomposicion canonica aritmetica"
     },
@@ -145,7 +145,7 @@
       week: "S14",
       title: "Divisibilidad, Restos Potenciales y Diofánticas",
       group: "Animados",
-      accent: "#a855f7",
+      accent: "#d4d4d8",
       summary: "División inexacta, conteo de múltiplos, Newton y gaussiano, Arquímedes, criterios base 10/n y ecuación diofántica.",
       keywords: "divisibilidad multiplos defecto exceso newton gaussiano arquimedes criterios base n diofantica aritmetica"
     },
@@ -157,7 +157,7 @@
       title: "Triedro y Teorema de las Tres Perpendiculares",
       group: "Animados",
       is3d: true,
-      accent: "#f59e0b",
+      accent: "#e8ba74",
       summary: "Ángulos diedros, caras del triedro y proyección ortogonal en el espacio.",
       keywords: "triedro tres perpendiculares diedro geometria espacio ortogonal proyeccion 3d"
     },
@@ -169,7 +169,7 @@
       title: "Poliedros Regulares, Conjugados y Euler",
       group: "Animados",
       is3d: true,
-      accent: "#f59e0b",
+      accent: "#e8ba74",
       summary: "Relación de Euler para caras, vértices y aristas en poliedros convexos y regulares.",
       keywords: "poliedros regulares conjugados euler caras vertices aristas tetraedro octaedro 3d"
     },
@@ -181,7 +181,7 @@
       title: "Prisma Oblicuo, Sección Recta y Tronco",
       group: "Animados",
       is3d: true,
-      accent: "#f59e0b",
+      accent: "#e8ba74",
       summary: "Visor 3D de prisma oblicuo, sección recta perpendicular a las aristas y tronco de prisma triangular.",
       keywords: "prisma oblicuo seccion recta tronco prisma volumen arista lateral altura 3d"
     },
@@ -195,7 +195,7 @@
       kind: "ejercicio",
       is3d: true,
       source: "P11",
-      accent: "#f59e0b",
+      accent: "#e8ba74",
       summary: "Distancia entre caras paralelas EAB y FCD mediante rombo EMFN de apotemas y altura d = ℓ√6/3.",
       keywords: "octaedro regular caras paralelas distancia rombo apotema 3d"
     },
@@ -209,7 +209,7 @@
       kind: "ejercicio",
       is3d: true,
       source: "2017-II (P13)",
-      accent: "#f59e0b",
+      accent: "#e8ba74",
       summary: "Ángulo entre DM y AN mediante paralelogramo AMQN y Ley de Cosenos en △DMQ.",
       keywords: "octaedro regular alabeadas angulo paralelogramo ley cosenos arccos 5/6 3d"
     },
@@ -220,7 +220,7 @@
       week: "S16",
       title: "Área de Regiones Cuadrangulares",
       group: "Animados",
-      accent: "#f43f5e",
+      accent: "#67c8f8",
       summary: "Fórmula de Bretschneider, cuadriláteros inscriptibles (Brahmagupta), Pitot y bicéntricos.",
       keywords: "cuadrilateros area bretschneider brahmagupta pitot bicentrico inscriptible circunscriptible"
     },
@@ -231,7 +231,7 @@
       week: "S14",
       title: "Triángulos Oblicuángulos y Caso Ambiguo",
       group: "Animados",
-      accent: "#f43f5e",
+      accent: "#67c8f8",
       summary: "Ley de senos y cosenos con análisis geométrico del caso ambiguo lado-lado-ángulo.",
       keywords: "oblicuangulos ley senos cosenos caso ambiguo triangulos trigonometria"
     },
@@ -242,7 +242,7 @@
       week: "S15",
       title: "Áreas de Regiones Triangulares",
       group: "Animados",
-      accent: "#f43f5e",
+      accent: "#67c8f8",
       summary: "Fórmulas trigonométricas, Herón, inradio y circunradio para áreas triangulares.",
       keywords: "areas triangulares heron inradio circunradio exradio trigonometria"
     }
@@ -322,8 +322,8 @@
     btn.setAttribute("aria-label", "Cambiar de laboratorio");
     btn.innerHTML =
       `<svg width="14" height="14" style="width:14px;height:14px;flex-shrink:0" viewBox="0 0 16 16" fill="none" aria-hidden="true">` +
-      `<rect x="1.5" y="1.5" width="5" height="5" rx="1.2" stroke="#60a5fa" stroke-width="1.4"/>` +
-      `<rect x="9.5" y="1.5" width="5" height="5" rx="1.2" stroke="#34d399" stroke-width="1.4"/>` +
+      `<rect x="1.5" y="1.5" width="5" height="5" rx="1.2" stroke="#67c8f8" stroke-width="1.4"/>` +
+      `<rect x="9.5" y="1.5" width="5" height="5" rx="1.2" stroke="#e59843" stroke-width="1.4"/>` +
       `<rect x="1.5" y="9.5" width="5" height="5" rx="1.2" stroke="#a1a1aa" stroke-width="1.4"/>` +
       `<rect x="9.5" y="9.5" width="5" height="5" rx="1.2" stroke="#a1a1aa" stroke-width="1.4"/>` +
       `</svg>` +
@@ -725,12 +725,12 @@
     }
     if (!defs.querySelector("#stage-grid")) {
       const pat = svgEl("pattern", { id: "stage-grid", width: 24, height: 24, patternUnits: "userSpaceOnUse" }, defs);
-      svgEl("circle", { cx: 12, cy: 12, r: 0.85, fill: "rgba(255,255,255,0.09)" }, pat);
+      svgEl("circle", { cx: 12, cy: 12, r: 0.75, fill: "rgba(255,255,255,0.068)" }, pat);
     }
     if (!defs.querySelector("#stage-vignette")) {
       const rg = svgEl("radialGradient", { id: "stage-vignette", cx: "50%", cy: "50%", r: "68%" }, defs);
-      svgEl("stop", { offset: "0%", "stop-color": "#0a0c12" }, rg);
-      svgEl("stop", { offset: "100%", "stop-color": "#040507" }, rg);
+      svgEl("stop", { offset: "0%", "stop-color": "#0b0c0e" }, rg);
+      svgEl("stop", { offset: "100%", "stop-color": "#08090b" }, rg);
     }
     if (!defs.querySelector("#stage-clip")) {
       const cp = svgEl("clipPath", { id: "stage-clip" }, defs);
@@ -1102,10 +1102,31 @@
     }
   }
 
+  function syncSliderGridParity() {
+    document.querySelectorAll(".sliders").forEach((grid) => {
+      const update = () => {
+        const boxes = Array.from(grid.children).filter((el) => el.classList && el.classList.contains("slider-box"));
+        const visible = boxes.filter((el) => !el.hidden && el.style.display !== "none");
+        boxes.forEach((el) => el.classList.remove("slider-span-full"));
+        const isOdd = visible.length % 2 === 1;
+        grid.classList.toggle("sliders-odd", isOdd);
+        if (isOdd && visible.length > 0) {
+          visible[0].classList.add("slider-span-full");
+        }
+      };
+      update();
+      if (typeof MutationObserver !== "undefined") {
+        const mo = new MutationObserver(update);
+        mo.observe(grid, { attributes: true, subtree: true, attributeFilter: ["style", "hidden", "class"] });
+      }
+    });
+  }
+
   function boot() {
     ensurePwaHeadLinks();
     mountLabSwitcher();
     initRanges();
+    syncSliderGridParity();
     initSvgAutoScale();
     renderStaticTex(document);
     registerServiceWorker();

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>UNI • Álgebra S15 — Sistemas Lineales 2×2 y Regla de Cramer</title>
   <link rel="stylesheet" href="./vendor/katex/katex.min.css" />
-  <link rel="stylesheet" href="lab-core.css?v=10" />
+  <link rel="stylesheet" href="lab-core.css?v=15" />
 </head>
 <body>
   <div class="wrap lab2d-wrap">
@@ -26,24 +26,23 @@
           <div class="lab2d-canvas-head">
             <span class="lab2d-canvas-title">Plano cartesiano (<span class="tex" data-tex="L_1 \cap L_2">L₁ ∩ L₂</span>)</span>
             <span class="lab2d-legend">
-              <span class="lab2d-leg-item"><i class="lab2d-leg-line" style="--c:#60a5fa"></i><span><span class="tex" data-tex="L_1">L₁</span> fija</span></span>
-              <span class="lab2d-leg-item"><i class="lab2d-leg-line" style="--c:#34d399"></i><span><span class="tex" data-tex="L_2">L₂</span> móvil</span></span>
-              <span class="lab2d-leg-item"><i class="lab2d-leg-dot" style="--c:#f59e0b"></i><span>Intersección</span></span>
+              <span class="lab2d-leg-item"><i class="lab2d-leg-line" style="--c:#67c8f8"></i><span><span class="tex" data-tex="L_1">L₁</span> fija</span></span>
+              <span class="lab2d-leg-item"><i class="lab2d-leg-line" style="--c:#e59843"></i><span><span class="tex" data-tex="L_2">L₂</span> móvil</span></span>
+              <span class="lab2d-leg-item"><i class="lab2d-leg-dot" style="--c:#f4f4f5"></i><span>Intersección</span></span>
             </span>
           </div>
           <div class="lab2d-svg-box">
             <svg id="svg-stage" class="is-draggable" viewBox="0 0 720 440" role="img" aria-label="Rectas L1 y L2 del sistema 2x2 en el plano cartesiano">
               <defs>
-                <radialGradient id="sys-bg" cx="50%" cy="48%" r="68%">
-                  <stop offset="0%" stop-color="#0d0e15" />
-                  <stop offset="68%" stop-color="#06060a" />
-                  <stop offset="100%" stop-color="#040406" />
-                </radialGradient>
+                <pattern id="s16-dot-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+                  <circle cx="12" cy="12" r="0.75" fill="rgba(255,255,255,0.068)" />
+                </pattern>
                 <clipPath id="sys-clip">
                   <rect x="20" y="16" width="680" height="408" rx="8" />
                 </clipPath>
               </defs>
-              <rect x="20" y="16" width="680" height="408" rx="8" fill="url(#sys-bg)" stroke="rgba(255,255,255,0.06)" stroke-width="1" />
+              <rect x="20" y="16" width="680" height="408" rx="8" fill="#0b0c0e" stroke="rgba(255,255,255,0.07)" stroke-width="1" />
+              <rect x="20" y="16" width="680" height="408" rx="8" fill="url(#s16-dot-grid)" />
               <g clip-path="url(#sys-clip)">
                 <g id="grid-layer"></g>
                 <g id="lines-layer"></g>
@@ -70,12 +69,12 @@
           <div class="lab2d-stats">
             <div class="lab2d-stat">
               <span class="lab2d-stat-label">Determinante <span class="tex" data-tex="\Delta">Δ</span></span>
-              <span class="lab2d-stat-val" id="stat-det" style="color:#60a5fa">3</span>
+              <span class="lab2d-stat-val" id="stat-det">3</span>
               <span class="lab2d-stat-sub" id="stat-dxy">Δx = 6 · Δy = 9</span>
             </div>
             <div class="lab2d-stat">
               <span class="lab2d-stat-label">Conjunto solución</span>
-              <span class="lab2d-stat-val" id="stat-sol" style="color:#f59e0b">(2; 3)</span>
+              <span class="lab2d-stat-val" id="stat-sol">(2; 3)</span>
               <span class="lab2d-stat-sub" id="stat-kind">Rectas secantes</span>
             </div>
           </div>
@@ -85,14 +84,14 @@
             <div class="lab2d-eq-list">
               <div class="lab2d-eq-row">
                 <span class="lab2d-eq-left">
-                  <i class="lab2d-leg-line" style="--c:#60a5fa"></i>
+                  <i class="lab2d-leg-line" style="--c:#67c8f8"></i>
                   <span class="lab2d-eq-math" id="eq-l1">2x − y = 1</span>
                 </span>
                 <span class="lab2d-eq-tag">fija</span>
               </div>
               <div class="lab2d-eq-row">
                 <span class="lab2d-eq-left">
-                  <i class="lab2d-leg-line" style="--c:#34d399"></i>
+                  <i class="lab2d-leg-line" style="--c:#e59843"></i>
                   <span class="lab2d-eq-math" id="eq-l2">x + y = 5</span>
                 </span>
                 <span class="lab2d-eq-tag" id="eq-l2-tag">secante</span>
@@ -103,21 +102,21 @@
           <div class="lab2d-section">
             <span class="lab2d-section-title">Coeficientes de <span class="tex" data-tex="L_2: a_2x + b_2y = c_2">L₂</span></span>
             <div class="lab2d-sliders">
-              <div class="lab2d-slider-row" style="--c:#60a5fa">
+              <div class="lab2d-slider-row">
                 <div class="lab2d-slider-top">
                   <span>Coeficiente <span class="tex" data-tex="a_2">a₂</span></span>
                   <span class="lab2d-slider-val" id="val-a2">1</span>
                 </div>
                 <input id="sl-a2" type="range" min="-4" max="4" step="0.5" value="1" aria-label="Coeficiente a2" />
               </div>
-              <div class="lab2d-slider-row" style="--c:#34d399">
+              <div class="lab2d-slider-row">
                 <div class="lab2d-slider-top">
                   <span>Coeficiente <span class="tex" data-tex="b_2">b₂</span></span>
                   <span class="lab2d-slider-val" id="val-b2">1</span>
                 </div>
                 <input id="sl-b2" type="range" min="-4" max="4" step="0.5" value="1" aria-label="Coeficiente b2" />
               </div>
-              <div class="lab2d-slider-row" style="--c:#f59e0b">
+              <div class="lab2d-slider-row">
                 <div class="lab2d-slider-top">
                   <span>Término <span class="tex" data-tex="c_2">c₂</span></span>
                   <span class="lab2d-slider-val" id="val-c2">5</span>
@@ -156,7 +155,7 @@
   </div>
 
   <script src="./vendor/katex/katex.min.js"></script>
-  <script src="lab-core.js?v=10"></script>
+  <script src="lab-core.js?v=15"></script>
   <script>
     (function () {
       "use strict";
@@ -307,26 +306,26 @@
         LabKit.svgEl("text", { x: CX - 8, y: CY + 14, class: "svg-tick", "text-anchor": "end" }, gridLayer).textContent = "0";
       }
 
-      const lineL1 = LabKit.svgEl("line", { stroke: "#60a5fa", "stroke-linecap": "round" }, linesLayer);
-      const lineL2 = LabKit.svgEl("line", { stroke: "#34d399", "stroke-linecap": "round" }, linesLayer);
-      const guideX = LabKit.svgEl("line", { stroke: "#f59e0b", "stroke-width": 1.3, "stroke-dasharray": "4 3", opacity: 0 }, ptLayer);
-      const guideY = LabKit.svgEl("line", { stroke: "#f59e0b", "stroke-width": 1.3, "stroke-dasharray": "4 3", opacity: 0 }, ptLayer);
-      const ptHalo = LabKit.svgEl("circle", { r: 10, fill: "#f59e0b", "fill-opacity": 0.18, opacity: 0 }, ptLayer);
-      const ptDot = LabKit.svgEl("circle", { r: 5, fill: "#f59e0b", stroke: "#050508", "stroke-width": 1.8, opacity: 0 }, ptLayer);
+      const lineL1 = LabKit.svgEl("line", { stroke: "#67c8f8", "stroke-linecap": "round" }, linesLayer);
+      const lineL2 = LabKit.svgEl("line", { stroke: "#e59843", "stroke-linecap": "round" }, linesLayer);
+      const guideX = LabKit.svgEl("line", { stroke: "rgba(244,244,245,0.52)", "stroke-width": 1.25, "stroke-dasharray": "4 3", opacity: 0 }, ptLayer);
+      const guideY = LabKit.svgEl("line", { stroke: "rgba(244,244,245,0.52)", "stroke-width": 1.25, "stroke-dasharray": "4 3", opacity: 0 }, ptLayer);
+      const ptHalo = LabKit.svgEl("circle", { r: 10, fill: "#f4f4f5", "fill-opacity": 0.16, opacity: 0 }, ptLayer);
+      const ptDot = LabKit.svgEl("circle", { r: 5, fill: "#fafafa", stroke: "#0b0c0e", "stroke-width": 1.8, opacity: 0 }, ptLayer);
 
       // Elementos animados de 60 FPS (sin creación DOM dentro del loop)
-      const slideHalo = LabKit.svgEl("circle", { r: 9, fill: "#34d399", "fill-opacity": 0.22, opacity: 0 }, animLayer);
-      const slideDot = LabKit.svgEl("circle", { r: 4.2, fill: "#6ee7b7", stroke: "#050508", "stroke-width": 1.4, opacity: 0 }, animLayer);
-      const parBridge = LabKit.svgEl("line", { stroke: "#fbbf24", "stroke-width": 1.6, "stroke-dasharray": "3 3", opacity: 0 }, animLayer);
-      const parEnd1 = LabKit.svgEl("circle", { r: 3.2, fill: "#60a5fa", opacity: 0 }, animLayer);
-      const parEnd2 = LabKit.svgEl("circle", { r: 3.2, fill: "#34d399", opacity: 0 }, animLayer);
+      const slideHalo = LabKit.svgEl("circle", { r: 9, fill: "#f4f4f5", "fill-opacity": 0.2, opacity: 0 }, animLayer);
+      const slideDot = LabKit.svgEl("circle", { r: 4.2, fill: "#fafafa", stroke: "#0b0c0e", "stroke-width": 1.4, opacity: 0 }, animLayer);
+      const parBridge = LabKit.svgEl("line", { stroke: "#e8ba74", "stroke-width": 1.6, "stroke-dasharray": "3 3", opacity: 0 }, animLayer);
+      const parEnd1 = LabKit.svgEl("circle", { r: 3.2, fill: "#67c8f8", opacity: 0 }, animLayer);
+      const parEnd2 = LabKit.svgEl("circle", { r: 3.2, fill: "#e59843", opacity: 0 }, animLayer);
 
-      const pillL1Bg = LabKit.svgEl("rect", { rx: 5, fill: "rgba(5,5,8,0.86)", stroke: "rgba(96,165,250,0.45)", "stroke-width": 1 }, lblLayer);
-      const pillL1Txt = LabKit.svgEl("text", { class: "svg-eq-txt", fill: "#93c5fd", "text-anchor": "middle" }, lblLayer);
-      const pillL2Bg = LabKit.svgEl("rect", { rx: 5, fill: "rgba(5,5,8,0.86)", stroke: "rgba(52,211,153,0.45)", "stroke-width": 1 }, lblLayer);
-      const pillL2Txt = LabKit.svgEl("text", { class: "svg-eq-txt", fill: "#6ee7b7", "text-anchor": "middle" }, lblLayer);
-      const pillPtBg = LabKit.svgEl("rect", { rx: 5, fill: "rgba(5,5,8,0.9)", stroke: "rgba(245,158,11,0.55)", "stroke-width": 1 }, lblLayer);
-      const pillPtTxt = LabKit.svgEl("text", { class: "svg-pt-txt", fill: "#fbbf24", "text-anchor": "middle" }, lblLayer);
+      const pillL1Bg = LabKit.svgEl("rect", { rx: 5, fill: "rgba(11,12,14,0.88)", stroke: "rgba(103,200,248,0.42)", "stroke-width": 1 }, lblLayer);
+      const pillL1Txt = LabKit.svgEl("text", { class: "svg-eq-txt", fill: "#89cdf2", "text-anchor": "middle" }, lblLayer);
+      const pillL2Bg = LabKit.svgEl("rect", { rx: 5, fill: "rgba(11,12,14,0.88)", stroke: "rgba(229,152,67,0.42)", "stroke-width": 1 }, lblLayer);
+      const pillL2Txt = LabKit.svgEl("text", { class: "svg-eq-txt", fill: "#e8ba74", "text-anchor": "middle" }, lblLayer);
+      const pillPtBg = LabKit.svgEl("rect", { rx: 5, fill: "rgba(11,12,14,0.92)", stroke: "rgba(244,244,245,0.42)", "stroke-width": 1 }, lblLayer);
+      const pillPtTxt = LabKit.svgEl("text", { class: "svg-pt-txt", fill: "#fafafa", "text-anchor": "middle" }, lblLayer);
       const bannerTxt = LabKit.svgEl("text", { x: 360, y: 408, "text-anchor": "middle", "font-size": 12.5, "font-weight": 600, class: "svg-lbl" }, lblLayer);
 
       function placePill(bg, txt, cx, cy, label, show) {
@@ -400,7 +399,6 @@
         const dS = fmtNum(det), dxS = fmtNum(dx), dyS = fmtNum(dy);
         const dT = fmtTexNum(det), dxT = fmtTexNum(dx), dyT = fmtTexNum(dy);
         statDet.textContent = dS;
-        statDet.style.color = kind === "det" ? "#60a5fa" : (kind === "ind" ? "#34d399" : "#f59e0b");
         statDxy.textContent = `Δx = ${dxS} · Δy = ${dyS}`;
 
         const eq2Tex = formatEqTex(a2, b2, c2);
@@ -408,7 +406,6 @@
 
         if (kind === "det") {
           statSol.textContent = `(${fmtNum(x0)}; ${fmtNum(y0)})`;
-          statSol.style.color = "#f59e0b";
           statKind.textContent = "Solución única";
           eqL2Tag.textContent = "secante";
           captionEl.innerHTML =
@@ -417,7 +414,6 @@
             `<span class="tex" data-tex="y = \\dfrac{${dyT}}{${dT}} = ${fmtTexNum(y0)}"></span>.`;
         } else if (kind === "ind") {
           statSol.textContent = "∞ sol.";
-          statSol.style.color = "#34d399";
           statKind.textContent = isZeroL2 ? "Fila trivial 0 = 0" : "Rectas coincidentes";
           eqL2Tag.textContent = "coincidente";
           captionEl.innerHTML = isZeroL2
@@ -425,7 +421,6 @@
             : `<strong>Compatible indeterminado (<span class="tex" data-tex="\\Delta = \\Delta_x = \\Delta_y = 0"></span>):</strong> <span class="tex" data-tex="L_1"></span> y <span class="tex" data-tex="L_2"></span> coinciden en todos sus puntos.`;
         } else {
           statSol.textContent = "∅";
-          statSol.style.color = "#fb7185";
           statKind.textContent = isZeroL2 ? `Absurdo 0 = ${fmtNum(c2)}` : "Rectas paralelas";
           eqL2Tag.textContent = isZeroL2 ? "absurda" : "paralela";
           captionEl.innerHTML = isZeroL2
@@ -546,13 +541,13 @@
         }
 
         if (activeKind === "det" && !inBox) {
-          bannerTxt.setAttribute("fill", "#fbbf24");
+          bannerTxt.setAttribute("fill", "#e8ba74");
           bannerTxt.textContent = `Corte fuera de la vista: (${fmtNum(x0)}; ${fmtNum(y0)})`;
         } else if (activeKind === "inc" && !isZeroL2) {
-          bannerTxt.setAttribute("fill", "#fbbf24");
+          bannerTxt.setAttribute("fill", "#e8ba74");
           bannerTxt.textContent = "Rectas paralelas distintas · C.S. = ∅";
         } else if (activeKind === "ind" && !isZeroL2) {
-          bannerTxt.setAttribute("fill", "#34d399");
+          bannerTxt.setAttribute("fill", "#e4e4e7");
           bannerTxt.textContent = "Rectas coincidentes · infinitas soluciones";
         } else {
           bannerTxt.textContent = "";
