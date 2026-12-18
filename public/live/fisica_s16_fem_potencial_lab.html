@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>UNI • Física S16 — Fuerza Electromotriz (FEM), Resistencia Interna y Potencial</title>
   <link rel="stylesheet" href="./vendor/katex/katex.min.css" />
-  <link rel="stylesheet" href="lab-core.css?v=10" />
+  <link rel="stylesheet" href="lab-core.css?v=12" />
 </head>
 <body>
   <div class="wrap">
@@ -76,7 +76,7 @@
             </span>
           </div>
 
-          <svg id="svg-stage" viewBox="0 0 600 356" role="img" aria-label="Circuito con fuente real, resistores cerámicos neutros R1 y R2 con ventana microscópica donde los electrones pierden energía al colisionar, y amperímetro digital">
+          <svg id="svg-stage" viewBox="16 14 568 340" role="img" aria-label="Circuito con fuente real, resistores cerámicos neutros R1 y R2 con ventana microscópica donde los electrones pierden energía al colisionar, y amperímetro digital">
             <defs>
               <pattern id="stage-grid" width="30" height="30" patternUnits="userSpaceOnUse">
                 <path d="M 30 0 L 0 0 0 30" fill="none" stroke="rgba(255,255,255,0.025)" stroke-width="1" />
@@ -116,35 +116,37 @@
               </marker>
 
               <clipPath id="stage-clip">
-                <rect x="0" y="0" width="600" height="356" rx="8" />
+                <rect id="stage-clip-rect" x="0" y="0" width="600" height="364" rx="8" />
               </clipPath>
             </defs>
 
-            <rect x="0" y="0" width="600" height="356" rx="8" fill="#07090f" />
-            <rect x="0" y="0" width="600" height="356" rx="8" fill="url(#stage-grid)" />
+            <rect id="stage-bg" x="0" y="0" width="600" height="364" rx="8" fill="#07090f" />
+            <rect id="stage-grid-bg" x="0" y="0" width="600" height="364" rx="8" fill="url(#stage-grid)" />
 
             <g clip-path="url(#stage-clip)">
               <!-- CONDUCTORES PRINCIPALES (luminancia indica potencial V: más claro = mayor V) -->
-              <path id="wire-hi-1" d="M 84 286 L 46 286 L 46 76 L 94 76" fill="none" stroke="#cbd5e1" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
-              <path id="wire-hi-2" d="M 138 76 L 180 76" fill="none" stroke="#cbd5e1" stroke-width="3" stroke-linecap="round" />
-              <path id="wire-mid" d="M 294 76 L 386 76" fill="none" stroke="#7c8aa0" stroke-width="3" stroke-linecap="round" />
-              <path id="wire-lo-1" d="M 500 76 L 554 76 L 554 286 L 524 286" fill="none" stroke="#475569" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
-              <path id="wire-lo-2" d="M 382 286 L 342 286" fill="none" stroke="#475569" stroke-width="3" stroke-linecap="round" />
+              <path id="wire-hi-1" d="M 84 286 L 46 286 L 46 76 L 94 76" fill="none" stroke="#cbd5e1" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+              <path id="wire-hi-2" d="M 138 76 L 180 76" fill="none" stroke="#cbd5e1" stroke-width="3.2" stroke-linecap="round" />
+              <path id="wire-mid" d="M 294 76 L 386 76" fill="none" stroke="#7c8aa0" stroke-width="3.2" stroke-linecap="round" />
+              <path id="wire-lo-1" d="M 500 76 L 554 76 L 554 286 L 524 286" fill="none" stroke="#475569" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+              <path id="wire-lo-2" d="M 382 286 L 342 286" fill="none" stroke="#475569" stroke-width="3.2" stroke-linecap="round" />
 
               <!-- PUENTE DE CORTOCIRCUITO (solo Modo 3) -->
               <g id="short-shunt" opacity="0">
-                <line x1="46" y1="182" x2="554" y2="182" stroke="#f59e0b" stroke-width="2.8" stroke-dasharray="7 5" />
-                <circle cx="46" cy="182" r="4.2" fill="#f59e0b" stroke="#07090f" stroke-width="1.3" />
-                <circle cx="554" cy="182" r="4.2" fill="#f59e0b" stroke="#07090f" stroke-width="1.3" />
-                <text x="300" y="166" text-anchor="middle" font-size="11.8" fill="#fde68a" class="svg-lbl">Cortocircuito (R_ext = 0 · toda ε cae en r)</text>
+                <line id="shunt-line" x1="46" y1="182" x2="554" y2="182" stroke="#f59e0b" stroke-width="2.8" stroke-dasharray="7 5" />
+                <circle id="shunt-dot-l" cx="46" cy="182" r="4.4" fill="#f59e0b" stroke="#07090f" stroke-width="1.3" />
+                <circle id="shunt-dot-r" cx="554" cy="182" r="4.4" fill="#f59e0b" stroke="#07090f" stroke-width="1.3" />
+                <text id="shunt-lbl" x="300" y="166" text-anchor="middle" font-size="12.8" fill="#fde68a" class="svg-lbl">Cortocircuito (R_ext = 0 · toda ε cae en r)</text>
               </g>
 
-              <!-- INTERRUPTOR MECÁNICO S -->
-              <circle cx="94" cy="76" r="4" fill="#07090f" stroke="#cbd5e1" stroke-width="1.5" />
-              <circle cx="138" cy="76" r="4" fill="#07090f" stroke="#cbd5e1" stroke-width="1.5" />
-              <line id="sw-arm" x1="98" y1="76" x2="134" y2="76" stroke="#cbd5e1" stroke-width="3" stroke-linecap="round" />
-              <circle id="sw-handle" cx="134" cy="76" r="3" fill="#f8fafc" />
-              <text id="sw-lbl" x="116" y="48" text-anchor="middle" font-size="11.5" fill="#94a3b8" class="svg-lbl">S cerrado</text>
+              <!-- INTERRUPTOR MECÁNICO S (origen local en borne izquierdo) -->
+              <g id="sw-group" transform="translate(94, 76)">
+                <circle cx="0" cy="0" r="4.2" fill="#07090f" stroke="#cbd5e1" stroke-width="1.5" />
+                <circle id="sw-dot-r" cx="44" cy="0" r="4.2" fill="#07090f" stroke="#cbd5e1" stroke-width="1.5" />
+                <line id="sw-arm" x1="4" y1="0" x2="40" y2="0" stroke="#cbd5e1" stroke-width="3.2" stroke-linecap="round" />
+                <circle id="sw-handle" cx="40" cy="0" r="3.2" fill="#f8fafc" />
+                <text id="sw-lbl" x="22" y="-27" text-anchor="middle" font-size="12.2" fill="#94a3b8" class="svg-lbl">S cerrado</text>
+              </g>
 
               <!-- RESISTOR EXTERNO R1 (neutro, ventana amplia para ver la caída de energía de e⁻) -->
               <g id="grp-r1">
@@ -161,7 +163,7 @@
               </g>
 
               <!-- NODO INTERMEDIO C -->
-              <circle id="node-c-dot" cx="340" cy="76" r="4.6" fill="#94a3b8" stroke="#07090f" stroke-width="1.5" />
+              <circle id="node-c-dot" cx="340" cy="76" r="4.8" fill="#94a3b8" stroke="#07090f" stroke-width="1.5" />
 
               <!-- RESISTOR EXTERNO R2 (neutro, ventana amplia) -->
               <g id="grp-r2">
@@ -184,11 +186,11 @@
                 <!-- Bornes A (+) y B (−) -->
                 <rect x="78" y="278" width="6" height="16" rx="2" fill="#cbd5e1" />
                 <rect x="342" y="278" width="6" height="16" rx="2" fill="#475569" />
-                <text x="95" y="291" text-anchor="middle" font-size="13" fill="#e2e8f0" class="svg-sign">+</text>
-                <text x="331" y="291" text-anchor="middle" font-size="13" fill="#94a3b8" class="svg-sign">−</text>
+                <text x="95" y="291" text-anchor="middle" font-size="14" fill="#e2e8f0" class="svg-sign">+</text>
+                <text x="331" y="291" text-anchor="middle" font-size="14" fill="#94a3b8" class="svg-sign">−</text>
 
-                <text x="98" y="261" font-size="10.2" fill="#7c879b" letter-spacing="0.06em" class="svg-tick">FUENTE (ε, r)</text>
-                <text id="vm-read" x="328" y="262" text-anchor="end" font-size="12.8" fill="#f8fafc" class="svg-num">V_AB = 10,50 V</text>
+                <text x="98" y="261" font-size="11.2" fill="#7c879b" letter-spacing="0.06em" class="svg-tick">FUENTE (ε, r)</text>
+                <text id="vm-read" x="328" y="262" text-anchor="end" font-size="13.5" fill="#f8fafc" class="svg-num">V_AB = 10,50 V</text>
 
                 <!-- Riel interno -->
                 <line x1="104" y1="286" x2="122" y2="286" stroke="#94a3b8" stroke-width="2.2" />
@@ -209,8 +211,8 @@
                 <line x1="279" y1="272" x2="279" y2="300" stroke="#e2e8f0" stroke-width="2.6" stroke-linecap="round" />
                 <line x1="294" y1="278" x2="294" y2="294" stroke="#64748b" stroke-width="3.6" stroke-linecap="round" />
 
-                <text id="lbl-ri" x="159" y="318" text-anchor="middle" font-size="11.2" fill="#cbd5e1" class="svg-num">r: −1,50 V</text>
-                <text id="lbl-fem-val" x="269" y="318" text-anchor="middle" font-size="11.2" fill="#f8fafc" class="svg-num">ε = 12,0 V</text>
+                <text id="lbl-ri" x="159" y="319" text-anchor="middle" font-size="12" fill="#cbd5e1" class="svg-num">r: −1,50 V</text>
+                <text id="lbl-fem-val" x="269" y="319" text-anchor="middle" font-size="12" fill="#f8fafc" class="svg-num">ε = 12,0 V</text>
               </g>
 
               <!-- CHISPAS JOULE + ELECTRONES CON HALO DE ENERGÍA DINÁMICO -->
@@ -224,40 +226,40 @@
                 <rect x="376" y="278" width="6" height="16" rx="2" fill="#475569" />
                 <rect x="524" y="278" width="6" height="16" rx="2" fill="#475569" />
 
-                <text x="453" y="273" text-anchor="middle" font-size="10.2" fill="#7c879b" letter-spacing="0.06em" class="svg-tick">CORRIENTE</text>
-                <text id="am-read" x="453" y="298" text-anchor="middle" font-size="18" fill="#f8fafc" class="svg-num">1,50 A</text>
+                <text x="453" y="273" text-anchor="middle" font-size="11.2" fill="#7c879b" letter-spacing="0.06em" class="svg-tick">CORRIENTE</text>
+                <text id="am-read" x="453" y="299" text-anchor="middle" font-size="19" fill="#f8fafc" class="svg-num">1,50 A</text>
                 <rect x="398" y="307" width="110" height="3.5" rx="2" fill="rgba(255,255,255,0.09)" />
                 <rect id="am-bar" x="398" y="307" width="18" height="3.5" rx="2" fill="#38bdf8" />
               </g>
 
               <!-- ETIQUETAS GRANDES Y NÍTIDAS EN PRIMER PLANO (solo lo esencial) -->
-              <text id="lbl-r1" x="237" y="46" text-anchor="middle" font-size="12.5" fill="#f1f5f9" class="svg-num">R₁ = 4,0 Ω</text>
-              <text id="lbl-drop-r1" x="237" y="114" text-anchor="middle" font-size="12.4" fill="#fde68a" class="svg-num">−6,00 V</text>
+              <text id="lbl-r1" x="237" y="45" text-anchor="middle" font-size="13.5" fill="#f1f5f9" class="svg-num">R₁ = 4,0 Ω</text>
+              <text id="lbl-drop-r1" x="237" y="115" text-anchor="middle" font-size="13.2" fill="#fde68a" class="svg-num">−6,00 V</text>
 
-              <text id="lbl-node-c" x="340" y="46" text-anchor="middle" font-size="12.2" fill="#cbd5e1" class="svg-num">C: 4,50 V</text>
+              <text id="lbl-node-c" x="340" y="45" text-anchor="middle" font-size="13" fill="#cbd5e1" class="svg-num">C: 4,50 V</text>
 
-              <text id="lbl-r2" x="443" y="46" text-anchor="middle" font-size="12.5" fill="#f1f5f9" class="svg-num">R₂ = 3,0 Ω</text>
-              <text id="lbl-drop-r2" x="443" y="114" text-anchor="middle" font-size="12.4" fill="#fde68a" class="svg-num">−4,50 V</text>
+              <text id="lbl-r2" x="443" y="45" text-anchor="middle" font-size="13.5" fill="#f1f5f9" class="svg-num">R₂ = 3,0 Ω</text>
+              <text id="lbl-drop-r2" x="443" y="115" text-anchor="middle" font-size="13.2" fill="#fde68a" class="svg-num">−4,50 V</text>
 
               <!-- Potencial en bornes laterales -->
-              <circle id="node-a-dot" cx="46" cy="182" r="4.5" fill="#e2e8f0" stroke="#07090f" stroke-width="1.4" />
-              <text id="lbl-node-a" x="60" y="186" font-size="12.8" fill="#f8fafc" class="svg-num">V_A = 10,50 V</text>
+              <circle id="node-a-dot" cx="46" cy="182" r="4.8" fill="#e2e8f0" stroke="#07090f" stroke-width="1.4" />
+              <text id="lbl-node-a" x="60" y="186" font-size="13.6" fill="#f8fafc" class="svg-num">V_A = 10,50 V</text>
 
-              <circle cx="554" cy="182" r="4.5" fill="#64748b" stroke="#07090f" stroke-width="1.4" />
-              <text x="540" y="186" text-anchor="end" font-size="12.8" fill="#94a3b8" class="svg-num">V_B = 0 V</text>
+              <circle id="node-b-dot" cx="554" cy="182" r="4.8" fill="#64748b" stroke="#07090f" stroke-width="1.4" />
+              <text id="lbl-node-b" x="540" y="186" text-anchor="end" font-size="13.6" fill="#94a3b8" class="svg-num">V_B = 0 V</text>
 
               <!-- Dos flechas limpias en el centro abierto -->
               <g id="flow-cues">
-                <line x1="212" y1="168" x2="254" y2="168" stroke="#cbd5e1" stroke-width="1.8" marker-end="url(#arr-i)" />
-                <text id="cue-i" x="264" y="172" font-size="12" fill="#cbd5e1" class="svg-lbl">Corriente I (+ → −)</text>
+                <line id="arr-i-line" x1="208" y1="168" x2="250" y2="168" stroke="#cbd5e1" stroke-width="1.9" marker-end="url(#arr-i)" />
+                <text id="cue-i" x="260" y="172" font-size="13" fill="#cbd5e1" class="svg-lbl">Corriente I (+ → −)</text>
 
-                <line x1="254" y1="196" x2="212" y2="196" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arr-e)" />
-                <text id="cue-e" x="264" y="200" font-size="12" fill="#bae6fd" class="svg-lbl">Electrones e⁻ (− → +)</text>
+                <line id="arr-e-line" x1="250" y1="196" x2="208" y2="196" stroke="#38bdf8" stroke-width="1.9" marker-end="url(#arr-e)" />
+                <text id="cue-e" x="260" y="200" font-size="13" fill="#bae6fd" class="svg-lbl">Electrones e⁻ (− → +)</text>
               </g>
 
               <!-- Etiquetas de bornes A y B -->
-              <text x="84" y="346" text-anchor="middle" font-size="11.5" fill="#cbd5e1" class="svg-lbl">Borne A (+)</text>
-              <text x="342" y="346" text-anchor="middle" font-size="11.5" fill="#94a3b8" class="svg-lbl">Borne B (−)</text>
+              <text id="lbl-borne-a" x="84" y="346" text-anchor="middle" font-size="12.2" fill="#cbd5e1" class="svg-lbl">Borne A (+)</text>
+              <text id="lbl-borne-b" x="342" y="346" text-anchor="middle" font-size="12.2" fill="#94a3b8" class="svg-lbl">Borne B (−)</text>
             </g>
           </svg>
         </section>
@@ -382,28 +384,28 @@
                 </g>
                 <line x1="46" y1="14" x2="46" y2="138" stroke="rgba(255,255,255,0.16)" stroke-width="1" />
                 <line x1="46" y1="138" x2="442" y2="138" stroke="rgba(255,255,255,0.16)" stroke-width="1" />
-                <text x="38" y="22" font-size="11" class="svg-tick" text-anchor="end">V</text>
-                <text x="38" y="141" font-size="11" class="svg-tick" text-anchor="end">0</text>
-                <text id="prof-ymax" x="38" y="38" font-size="10.8" class="svg-tick" text-anchor="end">12 V</text>
+                <text x="38" y="23" font-size="12.4" class="svg-tick" text-anchor="end">V</text>
+                <text x="38" y="141" font-size="12.4" class="svg-tick" text-anchor="end">0</text>
+                <text id="prof-ymax" x="38" y="39" font-size="12.2" class="svg-tick" text-anchor="end">12 V</text>
 
                 <line id="prof-fem-line" x1="46" y1="30" x2="442" y2="30" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4 3" opacity="0.45" />
                 <path id="prof-area" d="" fill="url(#prof-area-grad)" />
-                <path id="prof-path" d="" fill="none" stroke="#f59e0b" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" />
+                <path id="prof-path" d="" fill="none" stroke="#f59e0b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
 
-                <circle id="pt-b1" cx="62" cy="138" r="3.6" fill="#64748b" stroke="#07090f" stroke-width="1.3" />
-                <circle id="pt-m" cx="114" cy="30" r="3.8" fill="#f8fafc" stroke="#07090f" stroke-width="1.3" />
-                <circle id="pt-a" cx="186" cy="44" r="4" fill="#f59e0b" stroke="#07090f" stroke-width="1.3" />
-                <circle id="pt-c" cx="306" cy="96" r="3.8" fill="#f59e0b" stroke="#07090f" stroke-width="1.3" />
-                <circle id="pt-b2" cx="424" cy="138" r="3.6" fill="#64748b" stroke="#07090f" stroke-width="1.3" />
+                <circle id="pt-b1" cx="62" cy="138" r="3.8" fill="#64748b" stroke="#07090f" stroke-width="1.3" />
+                <circle id="pt-m" cx="114" cy="30" r="4" fill="#f8fafc" stroke="#07090f" stroke-width="1.3" />
+                <circle id="pt-a" cx="186" cy="44" r="4.2" fill="#f59e0b" stroke="#07090f" stroke-width="1.3" />
+                <circle id="pt-c" cx="306" cy="96" r="4" fill="#f59e0b" stroke="#07090f" stroke-width="1.3" />
+                <circle id="pt-b2" cx="424" cy="138" r="3.8" fill="#64748b" stroke="#07090f" stroke-width="1.3" />
 
-                <text x="62" y="156" text-anchor="middle" font-size="11" fill="#94a3b8" class="svg-tick">B</text>
-                <text x="114" y="156" text-anchor="middle" font-size="11" fill="#cbd5e1" class="svg-tick">+ε</text>
-                <text x="186" y="156" text-anchor="middle" font-size="11" fill="#e2e8f0" class="svg-tick">A (+)</text>
-                <text x="306" y="156" text-anchor="middle" font-size="11" fill="#cbd5e1" class="svg-tick">C</text>
-                <text x="424" y="156" text-anchor="middle" font-size="11" fill="#94a3b8" class="svg-tick">B (0 V)</text>
+                <text x="62" y="157" text-anchor="middle" font-size="12.2" fill="#94a3b8" class="svg-tick">B</text>
+                <text x="114" y="157" text-anchor="middle" font-size="12.2" fill="#cbd5e1" class="svg-tick">+ε</text>
+                <text x="186" y="157" text-anchor="middle" font-size="12.2" fill="#e2e8f0" class="svg-tick">A (+)</text>
+                <text x="306" y="157" text-anchor="middle" font-size="12.2" fill="#cbd5e1" class="svg-tick">C</text>
+                <text x="424" y="157" text-anchor="middle" font-size="12.2" fill="#94a3b8" class="svg-tick">B (0 V)</text>
 
-                <text id="prof-lbl-a" x="186" y="30" text-anchor="middle" font-size="11.2" fill="#f8fafc" class="svg-num">10,5 V</text>
-                <text id="prof-lbl-c" x="306" y="84" text-anchor="middle" font-size="11.2" fill="#cbd5e1" class="svg-num">4,5 V</text>
+                <text id="prof-lbl-a" x="186" y="30" text-anchor="middle" font-size="12.5" fill="#f8fafc" class="svg-num">10,5 V</text>
+                <text id="prof-lbl-c" x="306" y="84" text-anchor="middle" font-size="12.5" fill="#cbd5e1" class="svg-num">4,5 V</text>
               </svg>
             </div>
 
@@ -425,17 +427,17 @@
                 </g>
                 <line x1="46" y1="14" x2="46" y2="104" stroke="rgba(255,255,255,0.16)" stroke-width="1" />
                 <line x1="46" y1="104" x2="438" y2="104" stroke="rgba(255,255,255,0.16)" stroke-width="1" />
-                <text x="38" y="23" font-size="11" class="svg-tick" text-anchor="end">V</text>
-                <text id="vi-icc-lbl" x="434" y="122" font-size="10.8" class="svg-tick" text-anchor="end">I_cc = 12,0 A</text>
-                <text id="vi-fem-lbl" x="438" y="24" text-anchor="end" font-size="10.8" fill="#94a3b8" class="svg-tick">Abierto: ε = 12,0 V</text>
+                <text x="38" y="23" font-size="12.4" class="svg-tick" text-anchor="end">V</text>
+                <text id="vi-icc-lbl" x="434" y="123" font-size="12.2" class="svg-tick" text-anchor="end">I_cc = 12,0 A</text>
+                <text id="vi-fem-lbl" x="438" y="24" text-anchor="end" font-size="12.2" fill="#94a3b8" class="svg-tick">Abierto: ε = 12,0 V</text>
 
                 <path id="vi-area" d="M 46 104 L 46 24 L 418 104 Z" fill="url(#vi-area-grad)" />
-                <line id="vi-line" x1="46" y1="24" x2="418" y2="104" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" />
+                <line id="vi-line" x1="46" y1="24" x2="418" y2="104" stroke="#38bdf8" stroke-width="2.4" stroke-linecap="round" />
                 <line id="vi-proj-x" x1="92" y1="34" x2="92" y2="104" stroke="rgba(255,255,255,0.22)" stroke-width="1" stroke-dasharray="3 3" />
                 <line id="vi-proj-y" x1="46" y1="34" x2="92" y2="34" stroke="rgba(255,255,255,0.22)" stroke-width="1" stroke-dasharray="3 3" />
                 <circle id="vi-dot-halo" cx="92" cy="34" r="9" fill="#f59e0b" fill-opacity="0.24" />
-                <circle id="vi-dot" cx="92" cy="34" r="4.5" fill="#f59e0b" stroke="#07090f" stroke-width="1.4" />
-                <text id="vi-dot-lbl" x="104" y="30" font-size="11" fill="#f8fafc" class="svg-num">1,5 A · 10,5 V</text>
+                <circle id="vi-dot" cx="92" cy="34" r="4.8" fill="#f59e0b" stroke="#07090f" stroke-width="1.4" />
+                <text id="vi-dot-lbl" x="104" y="30" font-size="12.5" fill="#f8fafc" class="svg-num">1,5 A · 10,5 V</text>
               </svg>
             </div>
 
@@ -460,7 +462,7 @@
   </div>
 
   <script src="./vendor/katex/katex.min.js"></script>
-  <script src="lab-core.js?v=10"></script>
+  <script src="lab-core.js?v=12"></script>
   <script>
     (function () {
       "use strict";
@@ -491,16 +493,26 @@
       const statusBox = document.getElementById("status-box");
 
       // Stage elements
+      const svgStage = document.getElementById("svg-stage");
       const wireHi1 = document.getElementById("wire-hi-1");
       const wireHi2 = document.getElementById("wire-hi-2");
       const wireMid = document.getElementById("wire-mid");
       const wireLo1 = document.getElementById("wire-lo-1");
+      const wireLo2 = document.getElementById("wire-lo-2");
       const shortShunt = document.getElementById("short-shunt");
+      const shuntLine = document.getElementById("shunt-line");
+      const shuntDotL = document.getElementById("shunt-dot-l");
+      const shuntDotR = document.getElementById("shunt-dot-r");
+      const shuntLbl = document.getElementById("shunt-lbl");
+      const swGroup = document.getElementById("sw-group");
+      const swDotR = document.getElementById("sw-dot-r");
       const swArm = document.getElementById("sw-arm");
       const swHandle = document.getElementById("sw-handle");
       const swLbl = document.getElementById("sw-lbl");
       const grpR1 = document.getElementById("grp-r1");
       const grpR2 = document.getElementById("grp-r2");
+      const sourceUnit = document.getElementById("source-unit");
+      const ampUnit = document.getElementById("amp-unit");
       const r1Heat = document.getElementById("r1-heat");
       const r2Heat = document.getElementById("r2-heat");
       const riHeat = document.getElementById("ri-heat");
@@ -511,11 +523,17 @@
       const lblDropR2 = document.getElementById("lbl-drop-r2");
       const lblNodeA = document.getElementById("lbl-node-a");
       const nodeADot = document.getElementById("node-a-dot");
+      const lblNodeB = document.getElementById("lbl-node-b");
+      const nodeBDot = document.getElementById("node-b-dot");
       const lblNodeC = document.getElementById("lbl-node-c");
       const nodeCDot = document.getElementById("node-c-dot");
       const flowCues = document.getElementById("flow-cues");
+      const arrILine = document.getElementById("arr-i-line");
+      const arrELine = document.getElementById("arr-e-line");
       const cueI = document.getElementById("cue-i");
       const cueE = document.getElementById("cue-e");
+      const lblBorneA = document.getElementById("lbl-borne-a");
+      const lblBorneB = document.getElementById("lbl-borne-b");
 
       const srcAccent = document.getElementById("src-accent");
       const vmRead = document.getElementById("vm-read");
@@ -565,25 +583,6 @@
       const viDot = document.getElementById("vi-dot");
       const viDotLbl = document.getElementById("vi-dot-lbl");
 
-      // Trayectoria cerrada de electrones e⁻ (antihorario):
-      // B(−) -> Amperímetro -> sube derecha -> cruza R2 (pierde ΔV2) -> C -> cruza R1 (pierde ΔV1) -> baja izquierda -> A(+) -> cruza r -> bomba FEM ε -> B(−)
-      const MAIN_LOOP = [
-        { x: 342, y: 286 },
-        { x: 554, y: 286 },
-        { x: 554, y: 76 },
-        { x: 46, y: 76 },
-        { x: 46, y: 286 },
-        { x: 342, y: 286 }
-      ];
-      const SHORT_LOOP = [
-        { x: 342, y: 286 },
-        { x: 554, y: 286 },
-        { x: 554, y: 182 },
-        { x: 46, y: 182 },
-        { x: 46, y: 286 },
-        { x: 342, y: 286 }
-      ];
-
       function buildPolyline(pts) {
         const segs = [];
         let total = 0;
@@ -597,8 +596,63 @@
         return { segs, total };
       }
 
-      const mainPoly = buildPolyline(MAIN_LOOP);
-      const shortPoly = buildPolyline(SHORT_LOOP);
+      const DESKTOP_LAYOUT = {
+        mobile: false,
+        vb: "16 14 568 340",
+        mainPoly: buildPolyline([
+          { x: 342, y: 286 },
+          { x: 554, y: 286 },
+          { x: 554, y: 76 },
+          { x: 46, y: 76 },
+          { x: 46, y: 286 },
+          { x: 342, y: 286 }
+        ]),
+        shortPoly: buildPolyline([
+          { x: 342, y: 286 },
+          { x: 554, y: 286 },
+          { x: 554, y: 182 },
+          { x: 46, y: 182 },
+          { x: 46, y: 286 },
+          { x: 342, y: 286 }
+        ]),
+        r1dx: 0, r1dy: 0, r2dx: 0, r2dy: 0, srcdx: 0, ampdx: 0,
+        r2WireMax: 500, r2WireMin: 386, r2BodyMax: 488, r2BodyMin: 398,
+        r1WireMax: 294, r1WireMin: 180, r1BodyMax: 282, r1BodyMin: 192,
+        riStart: 122, riEnd: 196, riBodyMin: 130, riBodyMax: 188,
+        femStart: 240, femEnd: 298,
+        ampMin: 380, ampMax: 526,
+        swSpan: 44
+      };
+
+      const MOBILE_LAYOUT = {
+        mobile: true,
+        vb: "0 0 480 364",
+        mainPoly: buildPolyline([
+          { x: 290, y: 286 },
+          { x: 464, y: 286 },
+          { x: 464, y: 68 },
+          { x: 20, y: 68 },
+          { x: 20, y: 286 },
+          { x: 290, y: 286 }
+        ]),
+        shortPoly: buildPolyline([
+          { x: 290, y: 286 },
+          { x: 464, y: 286 },
+          { x: 464, y: 186 },
+          { x: 20, y: 186 },
+          { x: 20, y: 286 },
+          { x: 290, y: 286 }
+        ]),
+        r1dx: -64, r1dy: -8, r2dx: -92, r2dy: -8, srcdx: -52, ampdx: -74,
+        r2WireMax: 408, r2WireMin: 294, r2BodyMax: 396, r2BodyMin: 306,
+        r1WireMax: 230, r1WireMin: 116, r1BodyMax: 218, r1BodyMin: 128,
+        riStart: 70, riEnd: 144, riBodyMin: 78, riBodyMax: 136,
+        femStart: 188, femEnd: 246,
+        ampMin: 306, ampMax: 452,
+        swSpan: 40
+      };
+
+      let layout = DESKTOP_LAYOUT;
 
       function samplePolyline(poly, s) {
         let d = ((s % poly.total) + poly.total) % poly.total;
@@ -610,7 +664,7 @@
           }
           d -= seg.len;
         }
-        return { x: 342, y: 286, segIdx: 0 };
+        return { x: poly.segs[0].x0, y: poly.segs[0].y0, segIdx: 0 };
       }
 
       // 20 electrones grandes y nítidos con halo dinámico de energía eléctrica
@@ -618,9 +672,9 @@
       const eNodes = [];
       for (let i = 0; i < N_ELECTRONS; i++) {
         const g = LabKit.svgEl("g", {}, elElectrons);
-        const aura = LabKit.svgEl("circle", { cx: 0, cy: 0, r: 12, fill: "url(#e-aura-grad)", opacity: 0.75 }, g);
-        const core = LabKit.svgEl("circle", { cx: 0, cy: 0, r: 4.5, fill: "#e0f2fe", stroke: "#07090f", "stroke-width": 0.9 }, g);
-        const sign = LabKit.svgEl("text", { x: 0, y: 2.3, "text-anchor": "middle", "font-size": 7.5, fill: "#071521", class: "svg-sign" }, g);
+        const aura = LabKit.svgEl("circle", { cx: 0, cy: 0, r: 12.5, fill: "url(#e-aura-grad)", opacity: 0.75 }, g);
+        const core = LabKit.svgEl("circle", { cx: 0, cy: 0, r: 5.0, fill: "#e0f2fe", stroke: "#07090f", "stroke-width": 0.9 }, g);
+        const sign = LabKit.svgEl("text", { x: 0, y: 2.5, "text-anchor": "middle", "font-size": 8.2, fill: "#071521", class: "svg-sign" }, g);
         sign.textContent = "−";
         eNodes.push({ g, aura, core });
       }
@@ -643,6 +697,102 @@
         const c = LabKit.svgEl("circle", { cx: sp.x, cy: sp.y, r: 5.5, fill: "url(#joule-glow)", opacity: 0 }, elSparks);
         return { ...sp, el: c };
       });
+
+      function applyStageLayout() {
+        const mob = window.innerWidth <= 760;
+        const next = mob ? MOBILE_LAYOUT : DESKTOP_LAYOUT;
+        layout = next;
+        svgStage.setAttribute("viewBox", next.vb);
+
+        if (mob) {
+          wireHi1.setAttribute("d", "M 32 286 L 20 286 L 20 68 L 44 68");
+          wireHi2.setAttribute("d", "M 84 68 L 116 68");
+          wireMid.setAttribute("d", "M 230 68 L 294 68");
+          wireLo1.setAttribute("d", "M 408 68 L 464 68 L 464 286 L 450 286");
+          wireLo2.setAttribute("d", "M 308 286 L 290 286");
+
+          LabKit.setAttrs(shuntLine, { x1: 20, y1: 186, x2: 464, y2: 186 });
+          LabKit.setAttrs(shuntDotL, { cx: 20, cy: 186 });
+          LabKit.setAttrs(shuntDotR, { cx: 464, cy: 186 });
+          LabKit.setAttrs(shuntLbl, { x: 242, y: 171 });
+
+          swGroup.setAttribute("transform", "translate(44, 68)");
+          swDotR.setAttribute("cx", "40");
+          swLbl.setAttribute("x", "20");
+
+          grpR1.setAttribute("transform", "translate(-64, -8)");
+          grpR2.setAttribute("transform", "translate(-92, -8)");
+          sourceUnit.setAttribute("transform", "translate(-52, 0)");
+          ampUnit.setAttribute("transform", "translate(-74, 0)");
+
+          LabKit.setAttrs(nodeCDot, { cx: 262, cy: 68 });
+          LabKit.setAttrs(lblR1, { x: 173, y: 38 });
+          LabKit.setAttrs(lblDropR1, { x: 173, y: 108 });
+          LabKit.setAttrs(lblNodeC, { x: 262, y: 38 });
+          LabKit.setAttrs(lblR2, { x: 351, y: 38 });
+          LabKit.setAttrs(lblDropR2, { x: 351, y: 108 });
+
+          LabKit.setAttrs(nodeADot, { cx: 20, cy: 146 });
+          LabKit.setAttrs(lblNodeA, { x: 34, y: 150 });
+          LabKit.setAttrs(nodeBDot, { cx: 464, cy: 146 });
+          LabKit.setAttrs(lblNodeB, { x: 450, y: 150 });
+
+          LabKit.setAttrs(arrILine, { x1: 120, y1: 176, x2: 160, y2: 176 });
+          LabKit.setAttrs(cueI, { x: 170, y: 180 });
+          LabKit.setAttrs(arrELine, { x1: 160, y1: 204, x2: 120, y2: 204 });
+          LabKit.setAttrs(cueE, { x: 170, y: 208 });
+
+          LabKit.setAttrs(lblBorneA, { x: 64, y: 348 });
+          LabKit.setAttrs(lblBorneB, { x: 282, y: 348 });
+        } else {
+          wireHi1.setAttribute("d", "M 84 286 L 46 286 L 46 76 L 94 76");
+          wireHi2.setAttribute("d", "M 138 76 L 180 76");
+          wireMid.setAttribute("d", "M 294 76 L 386 76");
+          wireLo1.setAttribute("d", "M 500 76 L 554 76 L 554 286 L 524 286");
+          wireLo2.setAttribute("d", "M 382 286 L 342 286");
+
+          LabKit.setAttrs(shuntLine, { x1: 46, y1: 182, x2: 554, y2: 182 });
+          LabKit.setAttrs(shuntDotL, { cx: 46, cy: 182 });
+          LabKit.setAttrs(shuntDotR, { cx: 554, cy: 182 });
+          LabKit.setAttrs(shuntLbl, { x: 300, y: 166 });
+
+          swGroup.setAttribute("transform", "translate(94, 76)");
+          swDotR.setAttribute("cx", "44");
+          swLbl.setAttribute("x", "22");
+
+          grpR1.removeAttribute("transform");
+          grpR2.removeAttribute("transform");
+          sourceUnit.removeAttribute("transform");
+          ampUnit.removeAttribute("transform");
+
+          LabKit.setAttrs(nodeCDot, { cx: 340, cy: 76 });
+          LabKit.setAttrs(lblR1, { x: 237, y: 45 });
+          LabKit.setAttrs(lblDropR1, { x: 237, y: 115 });
+          LabKit.setAttrs(lblNodeC, { x: 340, y: 45 });
+          LabKit.setAttrs(lblR2, { x: 443, y: 45 });
+          LabKit.setAttrs(lblDropR2, { x: 443, y: 115 });
+
+          LabKit.setAttrs(nodeADot, { cx: 46, cy: 182 });
+          LabKit.setAttrs(lblNodeA, { x: 60, y: 186 });
+          LabKit.setAttrs(nodeBDot, { cx: 554, cy: 182 });
+          LabKit.setAttrs(lblNodeB, { x: 540, y: 186 });
+
+          LabKit.setAttrs(arrILine, { x1: 208, y1: 168, x2: 250, y2: 168 });
+          LabKit.setAttrs(cueI, { x: 260, y: 172 });
+          LabKit.setAttrs(arrELine, { x1: 250, y1: 196, x2: 208, y2: 196 });
+          LabKit.setAttrs(cueE, { x: 260, y: 200 });
+
+          LabKit.setAttrs(lblBorneA, { x: 84, y: 346 });
+          LabKit.setAttrs(lblBorneB, { x: 342, y: 346 });
+        }
+
+        for (let i = 0; i < sparkEls.length; i++) {
+          const sp = sparkEls[i];
+          const dx = sp.zone === "r1" ? next.r1dx : sp.zone === "r2" ? next.r2dx : next.srcdx;
+          const dy = sp.zone === "ri" ? 0 : next.r1dy;
+          LabKit.setAttrs(sp.el, { cx: sp.x + dx, cy: sp.y + dy });
+        }
+      }
 
       let currentSim = { fem: 12, I: 1.5, Icc: 12, dR: 1.5, dR1: 6, dR2: 4.5, pR: 2.25, pR1: 9, pR2: 6.75 };
       let phase = 0;
@@ -685,13 +835,14 @@
       // Energía eléctrica normalizada [0..1] del electrón según su posición en el circuito
       function electronEnergyAt(x, y, segIdx, sim) {
         const fem = Math.max(0.1, sim.fem);
+        const L = layout;
         if (state.mode === "open") return 0.35;
         if (state.mode === "short") {
           if (segIdx === 4 && y > 260) {
-            if (x < 122) return 1.0;
-            if (x <= 196) return LabKit.clamp(1.0 - (x - 122) / 74, 0, 1);
-            if (x < 240) return 0.0;
-            if (x <= 298) return LabKit.clamp((x - 240) / 58, 0, 1);
+            if (x < L.riStart) return 1.0;
+            if (x <= L.riEnd) return LabKit.clamp(1.0 - (x - L.riStart) / 74, 0, 1);
+            if (x < L.femStart) return 0.0;
+            if (x <= L.femEnd) return LabKit.clamp((x - L.femStart) / 58, 0, 1);
             return 1.0;
           }
           return 1.0;
@@ -706,16 +857,16 @@
         // Rama derecha saliendo de B(−): energía máxima
         if (segIdx === 0 || segIdx === 1) return 1.0;
 
-        // Riel superior (x = 554 -> 46): cae al cruzar R2 y cae al cruzar R1
+        // Riel superior: cae al cruzar R2 y cae al cruzar R1
         if (segIdx === 2) {
-          if (x >= 500) return 1.0;
-          if (x >= 386) {
-            const t = (500 - x) / (500 - 386);
+          if (x >= L.r2WireMax) return 1.0;
+          if (x >= L.r2WireMin) {
+            const t = (L.r2WireMax - x) / (L.r2WireMax - L.r2WireMin);
             return 1.0 - t * fR2;
           }
-          if (x >= 294) return eAfterR2;
-          if (x >= 180) {
-            const t = (294 - x) / (294 - 180);
+          if (x >= L.r1WireMax) return eAfterR2;
+          if (x >= L.r1WireMin) {
+            const t = (L.r1WireMax - x) / (L.r1WireMax - L.r1WireMin);
             return eAfterR2 - t * fR1;
           }
           return eAfterR1;
@@ -725,10 +876,10 @@
         if (segIdx === 3) return eAfterR1;
 
         // Interior de la Fuente Real: pierde Ir en r y se recarga a 1.0 en la bomba FEM ε
-        if (x < 122) return eAfterR1;
-        if (x <= 196) return eAfterR1 * LabKit.clamp(1 - (x - 122) / 74, 0, 1);
-        if (x < 240) return 0.0;
-        if (x <= 298) return LabKit.clamp((x - 240) / 58, 0, 1);
+        if (x < L.riStart) return eAfterR1;
+        if (x <= L.riEnd) return eAfterR1 * LabKit.clamp(1 - (x - L.riStart) / 74, 0, 1);
+        if (x < L.femStart) return 0.0;
+        if (x <= L.femEnd) return LabKit.clamp((x - L.femStart) / 58, 0, 1);
         return 1.0;
       }
 
@@ -754,9 +905,10 @@
         stepNote.textContent = `V_AB = ${LabKit.fmt(c.vA, 2)} V · I = ${LabKit.fmt(c.I, 2)} A`;
 
         // Interruptor, cables monocromos y visibilidad
+        const swEnd = layout.swSpan - 4;
         if (state.mode === "open") {
-          LabKit.setAttrs(swArm, { x2: "130", y2: "58", stroke: "#f59e0b" });
-          LabKit.setAttrs(swHandle, { cx: "130", cy: "58", fill: "#f59e0b" });
+          LabKit.setAttrs(swArm, { x2: String(swEnd - 4), y2: "-18", stroke: "#f59e0b" });
+          LabKit.setAttrs(swHandle, { cx: String(swEnd - 4), cy: "-18", fill: "#f59e0b" });
           swLbl.textContent = "S abierto";
           swLbl.setAttribute("fill", "#fbbf24");
           wireHi1.setAttribute("stroke", "#e2e8f0");
@@ -770,8 +922,8 @@
           cueI.textContent = "Sin corriente (I = 0)";
           cueE.textContent = "Bornes miden V_AB = ε";
         } else if (state.mode === "short") {
-          LabKit.setAttrs(swArm, { x2: "134", y2: "76", stroke: "#64748b" });
-          LabKit.setAttrs(swHandle, { cx: "134", cy: "76", fill: "#64748b" });
+          LabKit.setAttrs(swArm, { x2: String(swEnd), y2: "0", stroke: "#64748b" });
+          LabKit.setAttrs(swHandle, { cx: String(swEnd), cy: "0", fill: "#64748b" });
           swLbl.textContent = "S cerrado";
           swLbl.setAttribute("fill", "#64748b");
           wireHi1.setAttribute("stroke", "#64748b");
@@ -783,8 +935,8 @@
           shortShunt.setAttribute("opacity", "1");
           flowCues.setAttribute("opacity", "0");
         } else {
-          LabKit.setAttrs(swArm, { x2: "134", y2: "76", stroke: "#cbd5e1" });
-          LabKit.setAttrs(swHandle, { cx: "134", cy: "76", fill: "#f8fafc" });
+          LabKit.setAttrs(swArm, { x2: String(swEnd), y2: "0", stroke: "#cbd5e1" });
+          LabKit.setAttrs(swHandle, { cx: String(swEnd), cy: "0", fill: "#f8fafc" });
           swLbl.textContent = "S cerrado";
           swLbl.setAttribute("fill", "#94a3b8");
           wireHi1.setAttribute("stroke", "#cbd5e1");
@@ -930,7 +1082,8 @@
       function animate(dt) {
         elapsed += dt;
         const speedScale = state.slowMo ? 0.34 : 1.0;
-        const poly = state.mode === "short" ? shortPoly : mainPoly;
+        const L = layout;
+        const poly = state.mode === "short" ? L.shortPoly : L.mainPoly;
         const speedPx = currentSim.I > 0.001
           ? LabKit.clamp(38 + currentSim.I * 28, 42, 225) * speedScale
           : 0;
@@ -942,15 +1095,15 @@
           const p = samplePolyline(poly, s);
 
           // Ocultar suavemente detrás de la carcasa del amperímetro
-          if (p.y > 252 && p.x > 380 && p.x < 526) {
+          if (p.y > 252 && p.x > L.ampMin && p.x < L.ampMax) {
             eNodes[i].g.setAttribute("opacity", "0");
             continue;
           }
 
           // Dispersión microscópica al atravesar R2, R1 o r
-          const inR2 = state.mode === "closed" && p.segIdx === 2 && p.x <= 488 && p.x >= 398;
-          const inR1 = state.mode === "closed" && p.segIdx === 2 && p.x <= 282 && p.x >= 192;
-          const inRi = state.mode !== "open" && p.segIdx === 4 && p.x >= 130 && p.x <= 188;
+          const inR2 = state.mode === "closed" && p.segIdx === 2 && p.x <= L.r2BodyMax && p.x >= L.r2BodyMin;
+          const inR1 = state.mode === "closed" && p.segIdx === 2 && p.x <= L.r1BodyMax && p.x >= L.r1BodyMin;
+          const inRi = state.mode !== "open" && p.segIdx === 4 && p.x >= L.riBodyMin && p.x <= L.riBodyMax;
           let jy = 0;
           if ((inR1 || inR2 || inRi) && currentSim.I > 0.01) {
             jy = Math.sin(elapsed * 24 + i * 2.2) * 2.6;
@@ -1025,6 +1178,16 @@
         });
         lastCaptionMode = "";
         updateUI();
+      });
+
+      applyStageLayout();
+      window.addEventListener("resize", () => {
+        const wasMob = layout.mobile;
+        const nowMob = window.innerWidth <= 760;
+        if (wasMob !== nowMob) {
+          applyStageLayout();
+          updateUI();
+        }
       });
 
       LabKit.initInspectorTabs(".inspector-panel");

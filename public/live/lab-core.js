@@ -543,10 +543,11 @@
         return;
       }
       // Pantallas medianas y móviles: garantizar legibilidad real sin inflar títulos grandes
-      const targetRealPx = fs0 <= 10.2 ? 11.4 : Math.max(fs0 * 0.96, 12.4);
+      const targetRealPx = fs0 <= 10.2 ? 11.6 : Math.max(fs0 * 0.98, 12.6);
       const neededFs = targetRealPx / Math.max(scale, 0.48);
-      const maxBoost = fs0 <= 10 ? fs0 * 1.48 : fs0 * 1.32;
-      const nextFs = Math.max(fs0, Math.min(maxBoost, Math.min(neededFs, 16.5)));
+      const maxBoost = fs0 <= 10.5 ? fs0 * 1.52 : (scale < 0.82 ? fs0 * 1.42 : fs0 * 1.32);
+      const capFs = scale < 0.82 ? 18.5 : 16.5;
+      const nextFs = Math.max(fs0, Math.min(maxBoost, Math.min(neededFs, capFs)));
       t.setAttribute("font-size", nextFs.toFixed(2));
     });
   }
@@ -571,12 +572,13 @@
     if (typeof MutationObserver !== "undefined") {
       svgs.forEach((svg) => {
         const mo = new MutationObserver((mutations) => {
+          const hasViewBoxChange = mutations.some((m) => m.type === "attributes" && m.attributeName === "viewBox");
           const hasNewText = mutations.some((m) =>
-            Array.from(m.addedNodes).some((n) => n.nodeType === 1 && (n.nodeName.toLowerCase() === "text" || n.querySelector?.("text")))
+            m.type === "childList" && Array.from(m.addedNodes).some((n) => n.nodeType === 1 && (n.nodeName.toLowerCase() === "text" || n.querySelector?.("text")))
           );
-          if (hasNewText) compensateSvgText(svg);
+          if (hasViewBoxChange || hasNewText) compensateSvgText(svg);
         });
-        mo.observe(svg, { childList: true, subtree: true });
+        mo.observe(svg, { childList: true, subtree: true, attributes: true, attributeFilter: ["viewBox"] });
       });
     }
 
