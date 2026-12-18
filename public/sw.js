@@ -1,5 +1,5 @@
 /* sw.js — Service Worker offline para UNI 2027-1 Labs (solo HTTPS producción) */
-const CACHE_NAME = 'uni-labs-preview-v5';
+const CACHE_NAME = 'uni-labs-preview-v6';
 const CORE_ASSETS = [
   '/',
   '/index.html',

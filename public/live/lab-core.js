@@ -1104,20 +1104,42 @@
 
   function syncSliderGridParity() {
     document.querySelectorAll(".sliders").forEach((grid) => {
+      let syncing = false;
       const update = () => {
-        const boxes = Array.from(grid.children).filter((el) => el.classList && el.classList.contains("slider-box"));
-        const visible = boxes.filter((el) => !el.hidden && el.style.display !== "none");
-        boxes.forEach((el) => el.classList.remove("slider-span-full"));
-        const isOdd = visible.length % 2 === 1;
-        grid.classList.toggle("sliders-odd", isOdd);
-        if (isOdd && visible.length > 0) {
-          visible[0].classList.add("slider-span-full");
+        if (syncing) return;
+        syncing = true;
+        try {
+          const boxes = Array.from(grid.children).filter((el) => el.classList && el.classList.contains("slider-box"));
+          const visible = boxes.filter((el) => !el.hidden && el.style.display !== "none");
+          const isOdd = visible.length % 2 === 1;
+          const fullTarget = isOdd && visible.length > 0 ? visible[0] : null;
+          if (grid.classList.contains("sliders-odd") !== isOdd) {
+            grid.classList.toggle("sliders-odd", isOdd);
+          }
+          boxes.forEach((el) => {
+            const shouldFull = el === fullTarget;
+            if (el.classList.contains("slider-span-full") !== shouldFull) {
+              el.classList.toggle("slider-span-full", shouldFull);
+            }
+          });
+        } finally {
+          syncing = false;
         }
       };
       update();
       if (typeof MutationObserver !== "undefined") {
-        const mo = new MutationObserver(update);
-        mo.observe(grid, { attributes: true, subtree: true, attributeFilter: ["style", "hidden", "class"] });
+        const mo = new MutationObserver((mutations) => {
+          const relevant = mutations.some((m) => {
+            if (m.type === "childList") return true;
+            const t = m.target;
+            if (!t || t.parentElement !== grid) return false;
+            if (m.attributeName === "class") return false;
+            return t.classList && t.classList.contains("slider-box");
+          });
+          if (!relevant) return;
+          update();
+        });
+        mo.observe(grid, { attributes: true, subtree: true, childList: true, attributeFilter: ["style", "hidden"] });
       }
     });
   }

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>UNI • Química S15 — Escala pH/pOH y Titulación Ácido–Base</title>
   <link rel="stylesheet" href="./vendor/katex/katex.min.css" />
-  <link rel="stylesheet" href="lab-core.css?v=15" />
+  <link rel="stylesheet" href="lab-core.css?v=16" />
 </head>
 <body>
   <div class="wrap">
@@ -90,18 +90,19 @@
               </clipPath>
 
               <clipPath id="stage-clip">
-                <rect x="0" y="0" width="700" height="404" />
+                <rect id="stage-clip-rect" x="0" y="0" width="700" height="404" />
               </clipPath>
             </defs>
 
-            <rect width="700" height="404" fill="#0b0c0e" />
-            <rect width="700" height="404" fill="url(#stage-grid)" />
+            <rect id="stage-bg" width="700" height="404" fill="#0b0c0e" />
+            <rect id="stage-grid-bg" width="700" height="404" fill="url(#stage-grid)" />
 
             <g clip-path="url(#stage-clip)">
               <!-- Mesa arquitectónica del laboratorio -->
-              <rect x="0" y="354" width="700" height="50" fill="#0f1013" />
-              <line x1="0" y1="354" x2="700" y2="354" stroke="rgba(255,255,255,0.09)" stroke-width="1" />
+              <rect id="table-rect" x="0" y="354" width="700" height="50" fill="#0f1013" />
+              <line id="table-line" x1="0" y1="354" x2="700" y2="354" stroke="rgba(255,255,255,0.09)" stroke-width="1" />
 
+              <g id="station-group">
               <!-- SOPORTE UNIVERSAL ANODIZADO -->
               <rect x="56" y="344" width="104" height="10" rx="3" fill="#18191e" stroke="rgba(255,255,255,0.12)" stroke-width="1" />
               <rect x="86" y="24" width="7" height="320" rx="2.5" fill="url(#anodized-rod)" />
@@ -179,13 +180,14 @@
                 <!-- Aforos del matraz -->
                 <line x1="258" y1="296" x2="266" y2="296" stroke="rgba(255,255,255,0.24)" stroke-width="1" />
                 <line x1="248" y1="274" x2="256" y2="274" stroke="rgba(255,255,255,0.24)" stroke-width="1" />
-                <text x="150" y="302" text-anchor="end" font-size="10.7" fill="#a1a1aa" class="svg-tick">25 mL HCl</text>
+                <text id="hcl-lbl" x="164" y="262" text-anchor="end" font-size="10.7" fill="#a1a1aa" class="svg-tick">25 mL HCl</text>
+              </g>
               </g>
 
               <!-- Cable coaxial blindado desde la sonda hasta el conector BNC del pH-metro -->
-              <path d="M 235.5 182 C 242 136, 316 112, 372 100" fill="none" stroke="#52525b" stroke-width="2.4" stroke-linecap="round" />
-              <path d="M 235.5 182 C 242 136, 316 112, 372 100" fill="none" stroke="#a1a1aa" stroke-width="0.7" stroke-opacity="0.4" stroke-linecap="round" />
-              <rect x="370" y="95" width="8" height="10" rx="2" fill="#3f3f46" stroke="#a1a1aa" stroke-width="0.8" />
+              <path id="coax-cable-1" d="M 235.5 182 C 242 136, 316 112, 372 100" fill="none" stroke="#52525b" stroke-width="2.4" stroke-linecap="round" />
+              <path id="coax-cable-2" d="M 235.5 182 C 242 136, 316 112, 372 100" fill="none" stroke="#a1a1aa" stroke-width="0.7" stroke-opacity="0.4" stroke-linecap="round" />
+              <rect id="bnc-plug" x="370" y="95" width="8" height="10" rx="2" fill="#3f3f46" stroke="#a1a1aa" stroke-width="0.8" />
 
               <!-- PH-METRO DIGITAL MODERNO (flat precision, x=378..680, w=302, CERO colisión de etiquetas) -->
               <g id="phmeter-box">
@@ -252,7 +254,7 @@
               </g>
 
               <!-- Pie de mesa -->
-              <text x="350" y="380" text-anchor="middle" font-size="10.8" fill="#8b8e98" class="svg-tick">Pulsa «Titular» o cambia el volumen para observar el salto brusco en V = 25,0 mL (pH = 7,00)</text>
+              <text id="bench-hint" x="350" y="380" text-anchor="middle" font-size="10.8" fill="#8b8e98" class="svg-tick">Pulsa «Titular» o cambia el volumen para observar el salto brusco en V = 25,0 mL (pH = 7,00)</text>
             </g>
           </svg>
         </section>
@@ -428,7 +430,7 @@
   </div>
 
   <script src="./vendor/katex/katex.min.js"></script>
-  <script src="lab-core.js?v=15"></script>
+  <script src="lab-core.js?v=16"></script>
   <script>
     (function () {
       "use strict";
@@ -937,6 +939,64 @@
       document.addEventListener("keydown", (ev) => {
         if (ev.key === "ArrowRight") setZone(ORDER[(ORDER.indexOf(currentZone) + 1) % ORDER.length]);
         else if (ev.key === "ArrowLeft") setZone(ORDER[(ORDER.indexOf(currentZone) - 1 + ORDER.length) % ORDER.length]);
+      });
+
+      const svgBench = document.getElementById("svg-bench");
+      const stageClipRect = document.getElementById("stage-clip-rect");
+      const stageBg = document.getElementById("stage-bg");
+      const stageGridBg = document.getElementById("stage-grid-bg");
+      const tableRect = document.getElementById("table-rect");
+      const tableLine = document.getElementById("table-line");
+      const stationGroup = document.getElementById("station-group");
+      const coaxCable1 = document.getElementById("coax-cable-1");
+      const coaxCable2 = document.getElementById("coax-cable-2");
+      const bncPlug = document.getElementById("bnc-plug");
+      const phmeterBox = document.getElementById("phmeter-box");
+      const rackGroup = document.getElementById("rack-group");
+      const benchHint = document.getElementById("bench-hint");
+
+      let isMobileLayout = false;
+      function applyStageLayout() {
+        const mob = window.innerWidth <= 760;
+        isMobileLayout = mob;
+        if (mob) {
+          svgBench.setAttribute("viewBox", "0 0 328 686");
+          LabKit.setAttrs(stageClipRect, { width: 328, height: 686 });
+          LabKit.setAttrs(stageBg, { width: 328, height: 686 });
+          LabKit.setAttrs(stageGridBg, { width: 328, height: 686 });
+          LabKit.setAttrs(tableRect, { y: 334, width: 328, height: 12 });
+          LabKit.setAttrs(tableLine, { x2: 328, y1: 334, y2: 334 });
+          stationGroup.setAttribute("transform", "translate(-24, -20)");
+          const mobCable = "M 211.5 162 C 296 154, 322 220, 322 352 C 322 368, 321 376, 315 378";
+          coaxCable1.setAttribute("d", mobCable);
+          coaxCable2.setAttribute("d", mobCable);
+          LabKit.setAttrs(bncPlug, { x: 313, y: 373 });
+          phmeterBox.setAttribute("transform", "translate(-365, 330)");
+          rackGroup.setAttribute("transform", "translate(-365, 320)");
+          benchHint.setAttribute("opacity", "0");
+        } else {
+          svgBench.setAttribute("viewBox", "0 0 700 404");
+          LabKit.setAttrs(stageClipRect, { width: 700, height: 404 });
+          LabKit.setAttrs(stageBg, { width: 700, height: 404 });
+          LabKit.setAttrs(stageGridBg, { width: 700, height: 404 });
+          LabKit.setAttrs(tableRect, { y: 354, width: 700, height: 50 });
+          LabKit.setAttrs(tableLine, { x2: 700, y1: 354, y2: 354 });
+          stationGroup.removeAttribute("transform");
+          const deskCable = "M 235.5 182 C 242 136, 316 112, 372 100";
+          coaxCable1.setAttribute("d", deskCable);
+          coaxCable2.setAttribute("d", deskCable);
+          LabKit.setAttrs(bncPlug, { x: 370, y: 95 });
+          phmeterBox.removeAttribute("transform");
+          rackGroup.removeAttribute("transform");
+          benchHint.setAttribute("opacity", "1");
+        }
+      }
+
+      applyStageLayout();
+      window.addEventListener("resize", () => {
+        if ((window.innerWidth <= 760) !== isMobileLayout) {
+          applyStageLayout();
+        }
       });
 
       LabKit.renderStaticTex(document.body);

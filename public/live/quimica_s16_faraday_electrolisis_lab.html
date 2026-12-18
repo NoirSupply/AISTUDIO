@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>UNI • Química S16 — Electrólisis y Leyes de Faraday</title>
   <link rel="stylesheet" href="./vendor/katex/katex.min.css" />
-  <link rel="stylesheet" href="lab-core.css?v=15" />
+  <link rel="stylesheet" href="lab-core.css?v=16" />
 </head>
 <body>
   <div class="wrap">
@@ -398,7 +398,7 @@
   </div>
 
   <script src="./vendor/katex/katex.min.js"></script>
-  <script src="lab-core.js?v=15"></script>
+  <script src="lab-core.js?v=16"></script>
   <script>
     (function () {
       "use strict";
@@ -684,6 +684,7 @@
         grpSingle.style.display = isSerie ? "none" : "";
         grpSerie.style.display = isSerie ? "" : "none";
         moltenHeater.style.display = state.mode === "nacl_l" ? "" : "none";
+        applyStageLayout();
 
         singleLiquid.setAttribute("fill", m.liqFill);
         singleProdL.textContent = `Cátodo: ${m.catName} = ${LabKit.fmt(res.mCat, 2)} g`;
@@ -856,6 +857,20 @@
         inspPanes.forEach((p) => { p.hidden = p.dataset.inspPane !== key; });
       }
       inspTabs.forEach((b) => b.addEventListener("click", () => selectInspector(b.dataset.insp)));
+
+      const svgStage = document.getElementById("svg-stage");
+      let lastAppliedVb = "";
+      function applyStageLayout() {
+        const mob = window.innerWidth <= 760;
+        const vb = mob
+          ? (state.mode === "serie" ? "64 6 572 396" : "98 6 504 396")
+          : "0 0 700 404";
+        if (vb !== lastAppliedVb) {
+          lastAppliedVb = vb;
+          svgStage.setAttribute("viewBox", vb);
+        }
+      }
+      window.addEventListener("resize", applyStageLayout);
 
       LabKit.bindModes("#mode-group", (mode) => {
         state.mode = mode;

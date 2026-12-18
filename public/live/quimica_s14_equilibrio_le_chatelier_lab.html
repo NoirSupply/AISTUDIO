@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>UNI • Química S14 — Equilibrio Químico y Principio de Le Chatelier</title>
   <link rel="stylesheet" href="./vendor/katex/katex.min.css" />
-  <link rel="stylesheet" href="lab-core.css?v=15" />
+  <link rel="stylesheet" href="lab-core.css?v=16" />
 </head>
 <body>
   <div class="wrap">
@@ -138,17 +138,17 @@
                 <rect id="clip-rect" x="54" y="108" width="244" height="206" rx="5" />
               </clipPath>
               <clipPath id="stage-clip">
-                <rect x="0" y="0" width="700" height="404" />
+                <rect id="stage-clip-rect" x="0" y="0" width="700" height="404" />
               </clipPath>
             </defs>
 
-            <rect width="700" height="404" fill="#0b0c0e" />
-            <rect width="700" height="404" fill="url(#stage-grid)" />
+            <rect id="stage-bg" width="700" height="404" fill="#0b0c0e" />
+            <rect id="stage-grid-bg" width="700" height="404" fill="url(#stage-grid)" />
 
             <g clip-path="url(#stage-clip)">
               <!-- INSTRUMENTACIÓN SUPERIOR DEL REACTOR -->
               <!-- Tubo conector del manómetro -->
-              <rect x="114" y="78" width="10" height="22" fill="url(#piston-metal)" stroke="rgba(255,255,255,0.12)" stroke-width="0.9" />
+              <rect id="gauge-pipe" x="114" y="78" width="10" height="22" fill="url(#piston-metal)" stroke="rgba(255,255,255,0.12)" stroke-width="0.9" />
 
               <!-- Manómetro flat-precision (arco radial + lectura digital amplia) -->
               <g id="pressure-gauge">
@@ -172,27 +172,29 @@
 
               <!-- Controlador digital flat-precision (T, V, Kc, desplazamiento) -->
               <g id="controller-unit">
-                <rect x="224" y="14" width="448" height="64" rx="6" fill="#121316" stroke="rgba(255,255,255,0.12)" stroke-width="1" />
+                <rect id="ctrl-box" x="224" y="14" width="448" height="64" rx="6" fill="#121316" stroke="rgba(255,255,255,0.12)" stroke-width="1" />
                 <rect id="ctrl-accent" x="224" y="14" width="448" height="1.5" rx="0.75" fill="#d4d4d8" opacity="0.45" />
-                <text x="240" y="33" font-size="9.6" fill="#8b8e98" letter-spacing="0.08em" class="svg-tick">CONTROLADOR · HABER-BOSCH</text>
-                <text x="656" y="33" text-anchor="end" font-size="9.6" fill="#8b8e98" letter-spacing="0.08em" class="svg-tick">ESTADO</text>
+                <text id="ctrl-title" x="240" y="33" font-size="9.6" fill="#8b8e98" letter-spacing="0.08em" class="svg-tick">CONTROLADOR · HABER-BOSCH</text>
+                <text id="ctrl-status-hdr" x="656" y="33" text-anchor="end" font-size="9.6" fill="#8b8e98" letter-spacing="0.08em" class="svg-tick">ESTADO</text>
                 <text id="hud-reactor" x="240" y="57" font-size="12.2" fill="#e4e4e7" class="svg-num">V = 2,0 L · T = 500 K · Kc = 1,00</text>
                 <text id="hud-shift" x="656" y="57" text-anchor="end" font-size="11.8" fill="#f4f4f5" class="svg-lbl">Equilibrio (Qc = Kc)</text>
               </g>
 
               <!-- CUERPO DEL REACTOR PRESURIZADO (x = 54..542 -> 488 px = 4,0 L; pistón 542..564 despejado de tapa x=570) -->
               <!-- Brida izquierda atornillada -->
-              <rect x="30" y="96" width="22" height="230" rx="5" fill="url(#vessel-steel)" stroke="rgba(255,255,255,0.14)" stroke-width="1" />
-              <circle cx="41" cy="112" r="2.8" fill="#0b0c0e" stroke="#71717a" stroke-width="1" />
-              <circle cx="41" cy="211" r="2.8" fill="#0b0c0e" stroke="#71717a" stroke-width="1" />
-              <circle cx="41" cy="310" r="2.8" fill="#0b0c0e" stroke="#71717a" stroke-width="1" />
+              <g id="flange-left">
+                <rect x="30" y="96" width="22" height="230" rx="5" fill="url(#vessel-steel)" stroke="rgba(255,255,255,0.14)" stroke-width="1" />
+                <circle cx="41" cy="112" r="2.8" fill="#0b0c0e" stroke="#71717a" stroke-width="1" />
+                <circle cx="41" cy="211" r="2.8" fill="#0b0c0e" stroke="#71717a" stroke-width="1" />
+                <circle cx="41" cy="310" r="2.8" fill="#0b0c0e" stroke="#71717a" stroke-width="1" />
+              </g>
 
               <!-- Carcasa cilíndrica del reactor -->
-              <rect x="52" y="100" width="522" height="222" rx="6" fill="#08090b" stroke="rgba(255,255,255,0.14)" stroke-width="1.4" />
-              <rect x="52" y="98" width="522" height="8" rx="2" fill="url(#vessel-steel)" />
-              <rect x="52" y="316" width="522" height="8" rx="2" fill="url(#vessel-steel)" />
+              <rect id="vessel-body" x="52" y="100" width="522" height="222" rx="6" fill="#08090b" stroke="rgba(255,255,255,0.14)" stroke-width="1.4" />
+              <rect id="vessel-top" x="52" y="98" width="522" height="8" rx="2" fill="url(#vessel-steel)" />
+              <rect id="vessel-bot" x="52" y="316" width="522" height="8" rx="2" fill="url(#vessel-steel)" />
               <!-- Tapa derecha guía del vástago -->
-              <rect x="570" y="96" width="16" height="230" rx="4" fill="url(#vessel-steel)" stroke="rgba(255,255,255,0.13)" stroke-width="1" />
+              <rect id="flange-right" x="570" y="96" width="16" height="230" rx="4" fill="url(#vessel-steel)" stroke="rgba(255,255,255,0.13)" stroke-width="1" />
 
               <!-- Tinte térmico dentro de la cámara activa -->
               <rect id="chamber-tint" x="54" y="108" width="244" height="206" rx="4" fill="#e59843" fill-opacity="0.04" />
@@ -201,15 +203,15 @@
               <g clip-path="url(#chamber-clip)">
                 <!-- Malla catalítica de Fe/Pt (siempre contenida dentro de V = 1,0 L -> 122 px) -->
                 <g id="catalyst-bed" opacity="0.12">
-                  <rect x="56" y="298" width="484" height="14" rx="3" fill="#d4d4d8" fill-opacity="0.14" stroke="#d4d4d8" stroke-width="1" stroke-dasharray="4 3" />
-                  <text x="64" y="308.5" font-size="10.1" fill="#f4f4f5" class="svg-tick">Catalizador Fe/Pt</text>
+                  <rect id="catalyst-rect" x="56" y="298" width="484" height="14" rx="3" fill="#d4d4d8" fill-opacity="0.14" stroke="#d4d4d8" stroke-width="1" stroke-dasharray="4 3" />
+                  <text id="catalyst-lbl" x="64" y="308.5" font-size="10.1" fill="#f4f4f5" class="svg-tick">Catalizador Fe/Pt</text>
                 </g>
                 <g id="flash-layer"></g>
                 <g id="mol-layer"></g>
               </g>
 
               <!-- Reflejo de vidrio de la mirilla -->
-              <rect x="54" y="108" width="510" height="206" rx="4" fill="url(#sight-glass)" pointer-events="none" />
+              <rect id="sight-glass-rect" x="54" y="108" width="510" height="206" rx="4" fill="url(#sight-glass)" pointer-events="none" />
 
               <!-- Pistón hidráulico metálico + doble sello O-ring + vástago -->
               <g id="piston-group">
@@ -221,7 +223,7 @@
 
               <!-- CHAQUETA TÉRMICA INFERIOR (serpentines que cambian de azul hielo a ámbar según T) -->
               <g id="thermal-jacket">
-                <rect x="64" y="328" width="496" height="22" rx="5" fill="#121316" stroke="rgba(255,255,255,0.10)" stroke-width="1" />
+                <rect id="jacket-box" x="64" y="328" width="496" height="22" rx="5" fill="#121316" stroke="rgba(255,255,255,0.10)" stroke-width="1" />
                 <g id="jacket-coils">
                   <rect x="82" y="334" width="44" height="10" rx="3" fill="#e59843" fill-opacity="0.42" stroke="#e8ba74" stroke-width="0.9" />
                   <rect x="140" y="334" width="44" height="10" rx="3" fill="#e59843" fill-opacity="0.42" stroke="#e8ba74" stroke-width="0.9" />
@@ -236,14 +238,14 @@
 
               <!-- Marcas de escala de volumen (1,0 a 4,0 L alineadas a x = 54 + 122·V) -->
               <g id="vol-ticks">
-                <line x1="176" y1="358" x2="176" y2="365" stroke="#71717a" stroke-width="1" />
-                <text x="176" y="378" class="svg-tick" text-anchor="middle">1,0 L</text>
-                <line x1="298" y1="358" x2="298" y2="365" stroke="#71717a" stroke-width="1" />
-                <text x="298" y="378" class="svg-tick" text-anchor="middle">2,0 L</text>
-                <line x1="420" y1="358" x2="420" y2="365" stroke="#71717a" stroke-width="1" />
-                <text x="420" y="378" class="svg-tick" text-anchor="middle">3,0 L</text>
-                <line x1="542" y1="358" x2="542" y2="365" stroke="#71717a" stroke-width="1" />
-                <text x="542" y="378" class="svg-tick" text-anchor="middle">4,0 L</text>
+                <line id="vt-l1" x1="176" y1="358" x2="176" y2="365" stroke="#71717a" stroke-width="1" />
+                <text id="vt-t1" x="176" y="378" class="svg-tick" text-anchor="middle">1,0 L</text>
+                <line id="vt-l2" x1="298" y1="358" x2="298" y2="365" stroke="#71717a" stroke-width="1" />
+                <text id="vt-t2" x="298" y="378" class="svg-tick" text-anchor="middle">2,0 L</text>
+                <line id="vt-l3" x1="420" y1="358" x2="420" y2="365" stroke="#71717a" stroke-width="1" />
+                <text id="vt-t3" x="420" y="378" class="svg-tick" text-anchor="middle">3,0 L</text>
+                <line id="vt-l4" x1="542" y1="358" x2="542" y2="365" stroke="#71717a" stroke-width="1" />
+                <text id="vt-t4" x="542" y="378" class="svg-tick" text-anchor="middle">4,0 L</text>
                 <text id="jacket-lbl" x="672" y="378" text-anchor="end" font-size="10.8" fill="#e8ba74" class="svg-tick">Térmica · 500 K</text>
               </g>
             </g>
@@ -425,16 +427,17 @@
   </div>
 
   <script src="./vendor/katex/katex.min.js"></script>
-  <script src="lab-core.js?v=15"></script>
+  <script src="lab-core.js?v=16"></script>
   <script>
     (function () {
       "use strict";
 
       const R_GAS = 0.08206;
-      const CH_X0 = 54;
+      let CH_X0 = 54;
       const CH_Y0 = 108;
       const CH_H = 206;
-      const CH_W_MAX = 488; // V = 4.0 L -> x = 542 (pistón 542..564, libre de tapa en x = 570)
+      let CH_W_MAX = 488;
+      let ROD_END_X = 672;
 
       const state = {
         n2: 1.0,
@@ -682,7 +685,7 @@
 
         elPistonHead.setAttribute("x", px.toFixed(1));
         elPistonRod.setAttribute("x", (px + 20).toFixed(1));
-        elPistonRod.setAttribute("width", Math.max(20, 672 - px).toFixed(1));
+        elPistonRod.setAttribute("width", Math.max(16, ROD_END_X - px).toFixed(1));
         elPistonSeal1.setAttribute("x1", (px + 4).toFixed(1));
         elPistonSeal1.setAttribute("x2", (px + 4).toFixed(1));
         elPistonSeal2.setAttribute("x1", (px + 18).toFixed(1));
@@ -987,6 +990,120 @@
         velHist.length = 0;
         selectInspector("metrics");
         updateUI(0.25, 0.25);
+      });
+
+      const svgReactor = document.getElementById("svg-reactor");
+      const stageClipRect = document.getElementById("stage-clip-rect");
+      const stageBg = document.getElementById("stage-bg");
+      const stageGridBg = document.getElementById("stage-grid-bg");
+      const gaugePipe = document.getElementById("gauge-pipe");
+      const pressureGauge = document.getElementById("pressure-gauge");
+      const ctrlBox = document.getElementById("ctrl-box");
+      const ctrlTitle = document.getElementById("ctrl-title");
+      const ctrlStatusHdr = document.getElementById("ctrl-status-hdr");
+      const flangeLeft = document.getElementById("flange-left");
+      const vesselBody = document.getElementById("vessel-body");
+      const vesselTop = document.getElementById("vessel-top");
+      const vesselBot = document.getElementById("vessel-bot");
+      const flangeRight = document.getElementById("flange-right");
+      const catalystRect = document.getElementById("catalyst-rect");
+      const catalystLbl = document.getElementById("catalyst-lbl");
+      const sightGlassRect = document.getElementById("sight-glass-rect");
+      const jacketBox = document.getElementById("jacket-box");
+
+      let isMobileLayout = false;
+      function applyStageLayout() {
+        const mob = window.innerWidth <= 760;
+        isMobileLayout = mob;
+        if (mob) {
+          CH_X0 = 38;
+          CH_W_MAX = 368;
+          ROD_END_X = 462;
+          svgReactor.setAttribute("viewBox", "0 0 476 392");
+          LabKit.setAttrs(stageClipRect, { width: 476, height: 392 });
+          LabKit.setAttrs(stageBg, { width: 476, height: 392 });
+          LabKit.setAttrs(stageGridBg, { width: 476, height: 392 });
+          LabKit.setAttrs(gaugePipe, { x: 96, y: 76 });
+          pressureGauge.setAttribute("transform", "translate(-16, -2)");
+          LabKit.setAttrs(ctrlBox, { x: 206, y: 12, width: 256 });
+          LabKit.setAttrs(elCtrlAccent, { x: 206, y: 12, width: 256 });
+          LabKit.setAttrs(ctrlTitle, { x: 220, y: 29 });
+          ctrlTitle.textContent = "HABER-BOSCH";
+          ctrlStatusHdr.setAttribute("opacity", "0");
+          LabKit.setAttrs(elHudReactor, { x: 220, y: 47, "font-size": "10.6" });
+          LabKit.setAttrs(elHudShift, { x: 220, y: 66, "text-anchor": "start", "font-size": "10.8" });
+          flangeLeft.setAttribute("transform", "translate(-16, 0)");
+          LabKit.setAttrs(vesselBody, { x: 36, width: 400 });
+          LabKit.setAttrs(vesselTop, { x: 36, width: 400 });
+          LabKit.setAttrs(vesselBot, { x: 36, width: 400 });
+          LabKit.setAttrs(flangeRight, { x: 432 });
+          LabKit.setAttrs(elClipRect, { x: 38 });
+          LabKit.setAttrs(elTint, { x: 38 });
+          LabKit.setAttrs(catalystRect, { x: 40, width: 364 });
+          LabKit.setAttrs(catalystLbl, { x: 48 });
+          LabKit.setAttrs(sightGlassRect, { x: 38, width: 392 });
+          LabKit.setAttrs(jacketBox, { x: 46, width: 368 });
+          for (let i = 0; i < elJacketCoils.length; i++) {
+            LabKit.setAttrs(elJacketCoils[i], { x: (58 + i * 44).toFixed(1), width: 36 });
+          }
+          for (let k = 1; k <= 4; k++) {
+            const tx = CH_X0 + (CH_W_MAX / 4) * k;
+            LabKit.setAttrs(document.getElementById("vt-l" + k), { x1: tx.toFixed(1), x2: tx.toFixed(1) });
+            LabKit.setAttrs(document.getElementById("vt-t" + k), { x: tx.toFixed(1) });
+          }
+          LabKit.setAttrs(elJacketLbl, { x: 462, y: 378 });
+        } else {
+          CH_X0 = 54;
+          CH_W_MAX = 488;
+          ROD_END_X = 672;
+          svgReactor.setAttribute("viewBox", "0 0 700 404");
+          LabKit.setAttrs(stageClipRect, { width: 700, height: 404 });
+          LabKit.setAttrs(stageBg, { width: 700, height: 404 });
+          LabKit.setAttrs(stageGridBg, { width: 700, height: 404 });
+          LabKit.setAttrs(gaugePipe, { x: 114, y: 78 });
+          pressureGauge.removeAttribute("transform");
+          LabKit.setAttrs(ctrlBox, { x: 224, y: 14, width: 448 });
+          LabKit.setAttrs(elCtrlAccent, { x: 224, y: 14, width: 448 });
+          LabKit.setAttrs(ctrlTitle, { x: 240, y: 33 });
+          ctrlTitle.textContent = "CONTROLADOR · HABER-BOSCH";
+          ctrlStatusHdr.setAttribute("opacity", "1");
+          LabKit.setAttrs(elHudReactor, { x: 240, y: 57, "font-size": "12.2" });
+          LabKit.setAttrs(elHudShift, { x: 656, y: 57, "text-anchor": "end", "font-size": "11.8" });
+          flangeLeft.removeAttribute("transform");
+          LabKit.setAttrs(vesselBody, { x: 52, width: 522 });
+          LabKit.setAttrs(vesselTop, { x: 52, width: 522 });
+          LabKit.setAttrs(vesselBot, { x: 52, width: 522 });
+          LabKit.setAttrs(flangeRight, { x: 570 });
+          LabKit.setAttrs(elClipRect, { x: 54 });
+          LabKit.setAttrs(elTint, { x: 54 });
+          LabKit.setAttrs(catalystRect, { x: 56, width: 484 });
+          LabKit.setAttrs(catalystLbl, { x: 64 });
+          LabKit.setAttrs(sightGlassRect, { x: 54, width: 510 });
+          LabKit.setAttrs(jacketBox, { x: 64, width: 496 });
+          for (let i = 0; i < elJacketCoils.length; i++) {
+            LabKit.setAttrs(elJacketCoils[i], { x: (82 + i * 58).toFixed(1), width: 44 });
+          }
+          for (let k = 1; k <= 4; k++) {
+            const tx = CH_X0 + (CH_W_MAX / 4) * k;
+            LabKit.setAttrs(document.getElementById("vt-l" + k), { x1: tx.toFixed(1), x2: tx.toFixed(1) });
+            LabKit.setAttrs(document.getElementById("vt-t" + k), { x: tx.toFixed(1) });
+          }
+          LabKit.setAttrs(elJacketLbl, { x: 672, y: 378 });
+        }
+        const xMax = CH_X0 + getChamberWidth();
+        for (let i = 0; i < molecules.length; i++) {
+          const m = molecules[i];
+          if (m.x < CH_X0 + m.r) m.x = CH_X0 + m.r;
+          if (m.x > xMax - m.r) m.x = xMax - m.r;
+        }
+      }
+
+      applyStageLayout();
+      window.addEventListener("resize", () => {
+        if ((window.innerWidth <= 760) !== isMobileLayout) {
+          applyStageLayout();
+          updateUI(0.25, 0.25);
+        }
       });
 
       LabKit.renderStaticTex(document.body);

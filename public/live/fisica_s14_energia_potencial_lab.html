@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>UNI • Física S14 — Energía Potencial Eléctrica y Conservación</title>
   <link rel="stylesheet" href="./vendor/katex/katex.min.css" />
-  <link rel="stylesheet" href="lab-core.css?v=15" />
+  <link rel="stylesheet" href="lab-core.css?v=16" />
 </head>
 <body>
   <div class="wrap">
@@ -338,7 +338,7 @@
   </div>
 
   <script src="./vendor/katex/katex.min.js"></script>
-  <script src="lab-core.js?v=15"></script>
+  <script src="lab-core.js?v=16"></script>
   <script>
     (function () {
       "use strict";
@@ -1284,7 +1284,7 @@
         } else if (state.mode === "system") {
           state.d12 = v;
         } else {
-          state.route = Math.round(v);
+          state.route = LabKit.clamp(Math.round(v), 1, 3);
           state.pathT = 0;
           const p0 = getPathPoint(state.route, 0);
           state.mx = p0.x;
