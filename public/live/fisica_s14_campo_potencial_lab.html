@@ -5,21 +5,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>UNI • Física S14 — Campo Eléctrico, Potencial y Trabajo</title>
   <link rel="stylesheet" href="./vendor/katex/katex.min.css" />
-  <link rel="stylesheet" href="lab-core.css?v=10" />
+  <link rel="stylesheet" href="lab-core.css?v=14" />
 </head>
 <body>
   <div class="wrap">
     <!-- Barra superior de controles + estado en vivo -->
     <div class="control-row">
       <div class="btn-group" id="mode-group" role="group" aria-label="Configuración del campo eléctrico">
-        <button type="button" class="step-btn active" data-mode="radial" aria-pressed="true">1. Carga puntual</button>
-        <button type="button" class="step-btn" data-mode="dipole" aria-pressed="false">2. Dipolo <span class="tex" data-tex="+Q/-Q">+Q/−Q</span></button>
-        <button type="button" class="step-btn" data-mode="uniform" aria-pressed="false">3. Campo uniforme</button>
+        <button type="button" class="step-btn active" data-mode="radial" aria-pressed="true">1. Puntual</button>
+        <button type="button" class="step-btn" data-mode="dipole" aria-pressed="false">2. Dipolo</button>
+        <button type="button" class="step-btn" data-mode="uniform" aria-pressed="false">3. Uniforme</button>
       </div>
       <div class="btn-group">
-        <button type="button" class="step-btn" id="btn-play" aria-pressed="false">Soltar <span class="tex" data-tex="q_0">q₀</span></button>
-        <button type="button" class="step-btn" id="btn-slow" aria-pressed="false">Cámara lenta</button>
-        <button type="button" class="step-btn" id="btn-set-A">Fijar A aquí</button>
+        <button type="button" class="step-btn" id="btn-play" aria-pressed="false">Soltar <span class="tex" data-tex="q_0">q<sub>0</sub></span></button>
+        <button type="button" class="step-btn" id="btn-slow" aria-pressed="false">Lento</button>
+        <button type="button" class="step-btn" id="btn-set-A">Fijar A</button>
         <button type="button" class="step-btn" id="btn-reset">Reiniciar</button>
       </div>
       <div class="cockpit-meta" aria-live="polite">
@@ -31,8 +31,8 @@
 
     <!-- Franja horizontal de sliders directos -->
     <div class="sliders-wrap">
-      <div class="sliders">
-        <div class="slider-box" style="--c:#f59e0b">
+      <div class="sliders" id="sliders-grid">
+        <div class="slider-box">
           <div class="slider-top">
             <span id="lbl-sl-Q">Fuente (<span class="tex" data-tex="Q">Q</span>)</span>
             <span class="val tabnum" id="val-Q">+4,0 µC</span>
@@ -40,15 +40,15 @@
           <input id="sl-Q" type="range" min="-6" max="6" step="0.5" value="4" aria-label="Carga fuente Q en microcoulombs" />
         </div>
 
-        <div class="slider-box" style="--c:#34d399">
+        <div class="slider-box">
           <div class="slider-top">
-            <span>Carga de prueba (<span class="tex" data-tex="q_0">q₀</span>)</span>
+            <span>Carga de prueba (<span class="tex" data-tex="q_0">q<sub>0</sub></span>)</span>
             <span class="val tabnum" id="val-q0">+1,0 µC</span>
           </div>
           <input id="sl-q0" type="range" min="-3" max="3" step="0.5" value="1" aria-label="Carga de prueba q0 en microcoulombs" />
         </div>
 
-        <div class="slider-box" style="--c:#38bdf8">
+        <div class="slider-box">
           <div class="slider-top">
             <span id="lbl-sl-r">Distancia (<span class="tex" data-tex="r">r</span>)</span>
             <span class="val tabnum" id="val-r">3,0 m</span>
@@ -56,7 +56,7 @@
           <input id="sl-r" type="range" min="1.0" max="12.0" step="0.1" value="3.0" aria-label="Distancia o posición horizontal de q0" />
         </div>
 
-        <div class="slider-box" id="box-ang" style="--c:#a78bfa">
+        <div class="slider-box" id="box-ang">
           <div class="slider-top">
             <span>Ángulo (<span class="tex" data-tex="\theta">θ</span>)</span>
             <span class="val tabnum" id="val-ang">0°</span>
@@ -71,62 +71,58 @@
       <div class="stage-col">
         <section class="panel panel-reactor" aria-label="Simulador interactivo de campo eléctrico, potencial y trabajo">
           <div class="panel-head">
-            <span class="panel-title" id="stage-title">Campo <span class="tex" data-tex="\vec{E}">E</span> y equipotenciales · arrastra <span class="tex" data-tex="q_0">q₀</span></span>
+            <span class="panel-title" id="stage-title">Campo <span class="tex" data-tex="\vec{E}">E</span> y equipotenciales · arrastra <span class="tex" data-tex="q_0">q<sub>0</sub></span></span>
             <span class="legend">
-              <span class="lab2d-leg-item"><i class="lab2d-leg-line" style="background:#f59e0b"></i><span><span class="tex" data-tex="\vec{E}">E</span></span></span>
-              <span class="lab2d-leg-item"><i class="lab2d-leg-line" style="background:#34d399"></i><span><span class="tex" data-tex="\vec{F}_E">F_E</span></span></span>
-              <span class="lab2d-leg-item"><i class="lab2d-leg-line dashed" style="--c:#94a3b8"></i><span>Equipotenciales</span></span>
+              <span class="lab2d-leg-item"><i class="lab2d-leg-line" style="background:#e59843"></i><span><span class="tex" data-tex="\vec{E}">E</span></span></span>
+              <span class="lab2d-leg-item"><i class="lab2d-leg-line" style="background:#f4f4f5"></i><span><span class="tex" data-tex="\vec{F}_E">F<sub>E</sub></span></span></span>
+              <span class="lab2d-leg-item"><i class="lab2d-leg-line dashed" style="--c:#71717a"></i><span>Equipotenciales</span></span>
             </span>
           </div>
 
           <svg id="svg-field" class="is-draggable" viewBox="0 0 700 404" role="img" aria-label="Campo eléctrico, líneas equipotenciales y carga de prueba arrastrable">
             <defs>
-              <pattern id="stage-grid" width="28" height="28" patternUnits="userSpaceOnUse">
-                <path d="M 28 0 L 0 0 0 28" fill="none" stroke="rgba(255,255,255,0.032)" stroke-width="1" />
+              <pattern id="stage-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+                <circle cx="12" cy="12" r="0.75" fill="rgba(255,255,255,0.068)" />
               </pattern>
-              <radialGradient id="stage-glow" cx="50%" cy="50%" r="55%">
-                <stop offset="0%" stop-color="#131926" stop-opacity="0.72" />
-                <stop offset="100%" stop-color="#07090f" stop-opacity="0" />
+              <radialGradient id="q-pos-g" cx="35%" cy="30%" r="70%">
+                <stop offset="0%" stop-color="#fde8d7" />
+                <stop offset="48%" stop-color="#c98548" />
+                <stop offset="100%" stop-color="#5c3114" />
               </radialGradient>
-              <radialGradient id="q-pos-g" cx="34%" cy="28%" r="70%">
-                <stop offset="0%" stop-color="#fef3c7" />
-                <stop offset="48%" stop-color="#f59e0b" />
-                <stop offset="100%" stop-color="#b45309" />
+              <radialGradient id="q-neg-g" cx="35%" cy="30%" r="70%">
+                <stop offset="0%" stop-color="#e6f6ff" />
+                <stop offset="52%" stop-color="#67c8f8" />
+                <stop offset="100%" stop-color="#1d6fa0" />
               </radialGradient>
-              <radialGradient id="q-neg-g" cx="34%" cy="28%" r="70%">
-                <stop offset="0%" stop-color="#e0f2fe" />
-                <stop offset="48%" stop-color="#38bdf8" />
-                <stop offset="100%" stop-color="#1d4ed8" />
+              <radialGradient id="q-zero-g" cx="35%" cy="30%" r="70%">
+                <stop offset="0%" stop-color="#a1a1aa" />
+                <stop offset="55%" stop-color="#52525b" />
+                <stop offset="100%" stop-color="#27272a" />
               </radialGradient>
-              <radialGradient id="q-zero-g" cx="34%" cy="28%" r="70%">
-                <stop offset="0%" stop-color="#94a3b8" />
-                <stop offset="55%" stop-color="#475569" />
-                <stop offset="100%" stop-color="#1e293b" />
-              </radialGradient>
+              <!-- Placas metálicas grafito-titanio estilo S16 con canto polarizado -->
               <linearGradient id="plate-pos-v" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stop-color="#92400e" />
-                <stop offset="45%" stop-color="#f59e0b" />
-                <stop offset="100%" stop-color="#b45309" />
+                <stop offset="0%" stop-color="#1b1917" />
+                <stop offset="68%" stop-color="#2e2823" />
+                <stop offset="100%" stop-color="#e59843" />
               </linearGradient>
               <linearGradient id="plate-neg-v" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stop-color="#1e3a8a" />
-                <stop offset="45%" stop-color="#38bdf8" />
-                <stop offset="100%" stop-color="#1d4ed8" />
+                <stop offset="0%" stop-color="#67c8f8" />
+                <stop offset="32%" stop-color="#222a32" />
+                <stop offset="100%" stop-color="#14161a" />
               </linearGradient>
-              <marker id="arr-E" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.2" markerHeight="6.2" orient="auto-start-reverse">
-                <path d="M0,1.4 L8.6,5 L0,8.6 z" fill="#f59e0b" />
+              <marker id="arr-E" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.0" markerHeight="6.0" orient="auto-start-reverse">
+                <path d="M0,1.4 L8.6,5 L0,8.6 z" fill="#e59843" />
               </marker>
-              <marker id="arr-F" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.2" markerHeight="6.2" orient="auto-start-reverse">
-                <path d="M0,1.4 L8.6,5 L0,8.6 z" fill="#34d399" />
+              <marker id="arr-F" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.0" markerHeight="6.0" orient="auto-start-reverse">
+                <path d="M0,1.4 L8.6,5 L0,8.6 z" fill="#f4f4f5" />
               </marker>
               <clipPath id="stage-clip">
-                <rect x="0" y="0" width="700" height="404" />
+                <rect x="0" y="0" width="700" height="404" rx="6" />
               </clipPath>
             </defs>
 
-            <rect width="700" height="404" fill="#07090f" />
-            <rect width="700" height="404" fill="url(#stage-glow)" />
-            <rect width="700" height="404" fill="url(#stage-grid)" />
+            <rect width="700" height="404" rx="6" fill="#0b0c0e" />
+            <rect width="700" height="404" rx="6" fill="url(#stage-grid)" />
 
             <g clip-path="url(#stage-clip)">
               <!-- Ejes graduados del banco electrostático -->
@@ -152,43 +148,43 @@
               <g id="layer-flow"></g>
 
               <!-- Segmento radial de distancia r (modo radial) -->
-              <line id="dist-seg" x1="350" y1="202" x2="416" y2="202" stroke="rgba(255,255,255,0.22)" stroke-width="1.2" stroke-dasharray="4 4" />
-              <text id="dist-lbl" x="383" y="189" font-size="10.8" fill="#cbd5e1" text-anchor="middle" class="svg-num">r = 3,0 m</text>
+              <line id="dist-seg" x1="350" y1="202" x2="416" y2="202" stroke="rgba(255,255,255,0.2)" stroke-width="1.15" stroke-dasharray="4 4" />
+              <text id="dist-lbl" x="383" y="189" font-size="10.8" fill="#d4d4d8" text-anchor="middle" class="svg-num">r = 3,0 m</text>
 
               <g id="layer-sources"></g>
               <g id="layer-flashes"></g>
 
               <!-- Trayectoria A -> B -->
-              <polyline id="probe-trail" points="" fill="none" stroke="#a78bfa" stroke-width="2" stroke-opacity="0.62" stroke-linecap="round" stroke-linejoin="round" />
+              <polyline id="probe-trail" points="" fill="none" stroke="#d4d4d8" stroke-width="1.6" stroke-opacity="0.52" stroke-dasharray="4 3" stroke-linecap="round" stroke-linejoin="round" />
 
               <!-- Punto de referencia A -->
-              <circle id="pt-A-ring" cx="416" cy="202" r="8.5" fill="none" stroke="#e2e8f0" stroke-opacity="0.28" stroke-width="1.2" />
-              <circle id="pt-A" cx="416" cy="202" r="4.5" fill="#07090f" stroke="#e2e8f0" stroke-width="1.8" />
-              <text id="lbl-A" x="416" y="184" font-size="11" fill="#e2e8f0" text-anchor="middle" class="svg-lbl">A</text>
+              <circle id="pt-A-ring" cx="416" cy="202" r="8.5" fill="none" stroke="#e4e4e7" stroke-opacity="0.28" stroke-width="1.1" />
+              <circle id="pt-A" cx="416" cy="202" r="4.4" fill="#0b0c0e" stroke="#e4e4e7" stroke-width="1.7" />
+              <text id="lbl-A" x="416" y="184" font-size="11" fill="#e4e4e7" text-anchor="middle" class="svg-lbl">A</text>
 
               <!-- Vectores E y F_E en la carga de prueba -->
-              <line id="vec-E" x1="416" y1="202" x2="478" y2="202" stroke="#f59e0b" stroke-width="2.4" stroke-linecap="round" marker-end="url(#arr-E)" />
-              <text id="lbl-E" x="488" y="195" font-size="11.5" fill="#fbbf24" class="svg-lbl">E</text>
+              <line id="vec-E" x1="416" y1="202" x2="478" y2="202" stroke="#e59843" stroke-width="2.1" stroke-linecap="round" marker-end="url(#arr-E)" />
+              <text id="lbl-E" x="488" y="195" font-size="11.4" fill="#e8ba74" class="svg-lbl">E</text>
 
-              <line id="vec-F" x1="416" y1="202" x2="478" y2="202" stroke="#34d399" stroke-width="2.4" stroke-linecap="round" marker-end="url(#arr-F)" />
-              <text id="lbl-F" x="488" y="216" font-size="11.5" fill="#34d399" class="svg-lbl">F<tspan dy="3" font-size="8.5">E</tspan></text>
+              <line id="vec-F" x1="416" y1="202" x2="478" y2="202" stroke="#f4f4f5" stroke-width="2.1" stroke-linecap="round" marker-end="url(#arr-F)" />
+              <text id="lbl-F" x="488" y="216" font-size="11.4" fill="#f4f4f5" class="svg-lbl">F<tspan baseline-shift="sub" font-size="8.2">E</tspan></text>
 
               <!-- Carga de prueba q0 (punto B) -->
               <g id="probe-group" style="cursor:grab">
-                <circle id="probe-halo" cx="416" cy="202" r="21" fill="#34d399" fill-opacity="0.16" />
-                <circle id="probe-body" cx="416" cy="202" r="11.5" fill="url(#q-pos-g)" stroke="#ffffff" stroke-width="1.6" />
-                <text id="probe-sign" x="416" y="206.5" font-size="13.5" fill="#050508" text-anchor="middle" class="svg-sign">+</text>
-                <text id="probe-lbl" x="406" y="229" font-size="11" fill="#f8fafc" text-anchor="start" class="svg-lbl">q₀ (+1,0 µC)</text>
+                <circle id="probe-halo" cx="416" cy="202" r="19" fill="#e59843" fill-opacity="0.11" />
+                <circle id="probe-body" cx="416" cy="202" r="11.5" fill="url(#q-pos-g)" stroke="#f4f4f5" stroke-width="1.5" />
+                <text id="probe-sign" x="416" y="206.5" font-size="13.5" fill="#09090b" text-anchor="middle" class="svg-sign">+</text>
+                <text id="probe-lbl" x="406" y="229" font-size="11" fill="#f4f4f5" text-anchor="start" class="svg-lbl">q<tspan baseline-shift="sub" font-size="8">0</tspan> (+1,0 µC)</text>
               </g>
 
               <!-- Barra de escala calibrada (2,0 m = 44 px a PPM = 22) -->
               <g id="scale-bar" aria-hidden="true">
-                <line x1="22" y1="384" x2="66" y2="384" stroke="rgba(226,232,240,0.42)" stroke-width="1.2" />
-                <line x1="22" y1="380" x2="22" y2="388" stroke="rgba(226,232,240,0.42)" stroke-width="1.2" />
-                <line x1="66" y1="380" x2="66" y2="388" stroke="rgba(226,232,240,0.42)" stroke-width="1.2" />
-                <text x="44" y="376" text-anchor="middle" fill="#94a3b8" font-size="10.3" class="svg-tick">2,0 m</text>
+                <line x1="22" y1="384" x2="66" y2="384" stroke="rgba(228,228,231,0.38)" stroke-width="1.15" />
+                <line x1="22" y1="380" x2="22" y2="388" stroke="rgba(228,228,231,0.38)" stroke-width="1.15" />
+                <line x1="66" y1="380" x2="66" y2="388" stroke="rgba(228,228,231,0.38)" stroke-width="1.15" />
+                <text x="44" y="376" text-anchor="middle" fill="#a1a1aa" font-size="10.2" class="svg-tick">2,0 m</text>
               </g>
-              <text id="scale-lbl" x="680" y="386" text-anchor="end" fill="#64748b" font-size="10.8" class="svg-tick">Escala radial: hasta 14,5 m</text>
+              <text id="scale-lbl" x="680" y="386" text-anchor="end" fill="#71717a" font-size="10.6" class="svg-tick">Escala radial: hasta 14,5 m</text>
             </g>
           </svg>
         </section>
@@ -210,49 +206,49 @@
             <div class="kpi-grid">
               <div class="kpi-card">
                 <span class="kpi-lbl">Campo (<span class="tex" data-tex="|\vec{E}(B)|">|E(B)|</span>)</span>
-                <span class="kpi-val" id="kpi-E" style="color:#f59e0b">4,0 kV/m</span>
-                <span class="kpi-sub is-ok" id="kpi-sub-E">r = 3,0 m</span>
+                <span class="kpi-val" id="kpi-E">4,0 kV/m</span>
+                <span class="kpi-sub" id="kpi-sub-E">r = 3,0 m</span>
               </div>
               <div class="kpi-card">
                 <span class="kpi-lbl">Potencial (<span class="tex" data-tex="V(B)">V(B)</span>)</span>
-                <span class="kpi-val" id="kpi-V" style="color:#f59e0b">+12,0 kV</span>
-                <span class="kpi-sub is-blue" id="kpi-sub-V">V(A) = +12,0 kV</span>
+                <span class="kpi-val" id="kpi-V">+12,0 kV</span>
+                <span class="kpi-sub" id="kpi-sub-V">V(A) = +12,0 kV</span>
               </div>
             </div>
 
             <div class="metrics-list">
               <div class="metric-row">
                 <div class="metric-top">
-                  <span class="metric-name">Fuerza (<span class="tex" data-tex="|\vec{F}_E| = |q_0|E">|Fₑ| = |q₀|E</span>)</span>
-                  <span class="metric-val" id="m-F" style="color:#34d399">4,0 mN</span>
+                  <span class="metric-name">Fuerza (<span class="tex" data-tex="|\vec{F}_E| = |q_0|E">|F<sub>E</sub>| = |q<sub>0</sub>|E</span>)</span>
+                  <span class="metric-val" id="m-F">4,0 mN</span>
                 </div>
-                <div class="metric-track"><div class="metric-fill" id="bar-F" style="width:14%; background:#34d399"></div></div>
+                <div class="metric-track"><div class="metric-fill" id="bar-F" style="width:14%; background:#d4d4d8"></div></div>
               </div>
               <div class="metric-row">
                 <div class="metric-top">
-                  <span class="metric-name">Energía en <span class="tex" data-tex="B">B</span> (<span class="tex" data-tex="U_B = q_0 V(B)">U(B) = q₀V(B)</span>)</span>
-                  <span class="metric-val" id="m-UB" style="color:#f59e0b">+12,0 mJ</span>
+                  <span class="metric-name">Energía en <span class="tex" data-tex="B">B</span> (<span class="tex" data-tex="U_B = q_0 V(B)">U<sub>B</sub> = q<sub>0</sub>V(B)</span>)</span>
+                  <span class="metric-val" id="m-UB">+12,0 mJ</span>
                 </div>
-                <div class="metric-track"><div class="metric-fill" id="bar-UB" style="width:24%; background:#f59e0b"></div></div>
+                <div class="metric-track"><div class="metric-fill" id="bar-UB" style="width:24%; background:#e59843"></div></div>
               </div>
               <div class="metric-row">
                 <div class="metric-top">
-                  <span class="metric-name">Diferencia (<span class="tex" data-tex="\Delta V = V_A - V_B">ΔV = V(A) − V(B)</span>)</span>
-                  <span class="metric-val" id="m-dV" style="color:#38bdf8">0,0 kV</span>
+                  <span class="metric-name">Diferencia (<span class="tex" data-tex="\Delta V = V_A - V_B">ΔV = V<sub>A</sub> − V<sub>B</sub></span>)</span>
+                  <span class="metric-val" id="m-dV">0,0 kV</span>
                 </div>
-                <div class="metric-track"><div class="metric-fill" id="bar-dV" style="width:3%; background:#38bdf8"></div></div>
+                <div class="metric-track"><div class="metric-fill" id="bar-dV" style="width:3%; background:#67c8f8"></div></div>
               </div>
               <div class="metric-row">
                 <div class="metric-top">
-                  <span class="metric-name">Trabajo (<span class="tex" data-tex="W_{A\to B} = q_0(V_A - V_B)">W = q₀ΔV</span>)</span>
-                  <span class="metric-val" id="m-W" style="color:#a78bfa">0,0 mJ</span>
+                  <span class="metric-name">Trabajo (<span class="tex" data-tex="W_{A\to B} = q_0(V_A - V_B)">W = q<sub>0</sub>ΔV</span>)</span>
+                  <span class="metric-val" id="m-W">0,0 mJ</span>
                 </div>
-                <div class="metric-track"><div class="metric-fill" id="bar-W" style="width:4%; background:#a78bfa"></div></div>
+                <div class="metric-track"><div class="metric-fill" id="bar-W" style="width:4%; background:#a1a1aa"></div></div>
               </div>
             </div>
 
             <div class="status-banner" id="status-box">
-              <span class="tex" data-tex="U_A = +12{,}0\text{ mJ} \;\cdot\; U_B = +12{,}0\text{ mJ} \;\cdot\; \text{equipotencial}">U(A) = +12,0 mJ · U(B) = +12,0 mJ · equipotencial</span>
+              <span class="tex" data-tex="U_A = +12{,}0\text{ mJ} \;\cdot\; U_B = +12{,}0\text{ mJ} \;\cdot\; \text{equipotencial}">U<sub>A</sub> = +12,0 mJ · U<sub>B</sub> = +12,0 mJ · equipotencial</span>
             </div>
           </div>
 
@@ -262,40 +258,40 @@
               <div class="inspector-chart-head">
                 <span class="inspector-chart-title" id="prof-title">Perfil radial de potencial <span class="tex" data-tex="V(r)">V(r)</span></span>
                 <span class="legend">
-                  <span class="lab2d-leg-item"><i class="lab2d-leg-dot" style="--c:#e4e4e7"></i><span>Ref. A</span></span>
-                  <span class="lab2d-leg-item"><i class="lab2d-leg-dot" style="--c:#34d399"></i><span>Sonda B</span></span>
+                  <span class="lab2d-leg-item"><i class="lab2d-leg-dot open" style="--c:#a1a1aa"></i><span>Ref. A</span></span>
+                  <span class="lab2d-leg-item"><i class="lab2d-leg-dot" style="--c:#f4f4f5"></i><span>Sonda B</span></span>
                 </span>
               </div>
               <svg id="svg-profile" viewBox="0 0 540 198" role="img" aria-label="Gráfica del perfil de potencial eléctrico y posición de los puntos A y B">
                 <defs>
                   <linearGradient id="prof-area-pos" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.28" />
-                    <stop offset="100%" stop-color="#f59e0b" stop-opacity="0.01" />
+                    <stop offset="0%" stop-color="#e59843" stop-opacity="0.16" />
+                    <stop offset="100%" stop-color="#e59843" stop-opacity="0.0" />
                   </linearGradient>
                   <linearGradient id="prof-area-neg" x1="0" y1="1" x2="0" y2="0">
-                    <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.28" />
-                    <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.01" />
+                    <stop offset="0%" stop-color="#67c8f8" stop-opacity="0.16" />
+                    <stop offset="100%" stop-color="#67c8f8" stop-opacity="0.0" />
                   </linearGradient>
                 </defs>
-                <rect width="540" height="198" fill="#080a10" />
+                <rect width="540" height="198" rx="4" fill="#0b0c0e" />
                 <line x1="56" y1="20" x2="56" y2="170" stroke="rgba(255,255,255,0.18)" stroke-width="1.1" />
-                <line id="prof-zero" x1="56" y1="96" x2="520" y2="96" stroke="rgba(255,255,255,0.22)" stroke-width="1" stroke-dasharray="4 3" />
+                <line id="prof-zero" x1="56" y1="96" x2="520" y2="96" stroke="rgba(255,255,255,0.2)" stroke-width="1" stroke-dasharray="4 3" />
                 <line x1="56" y1="48" x2="520" y2="48" stroke="rgba(255,255,255,0.055)" stroke-width="1" />
                 <line x1="56" y1="144" x2="520" y2="144" stroke="rgba(255,255,255,0.055)" stroke-width="1" />
 
-                <text x="48" y="27" text-anchor="end" fill="#e2e8f0" font-size="10.5" class="svg-tick">V</text>
-                <text x="48" y="99" text-anchor="end" fill="#64748b" font-size="10.8" class="svg-tick">0</text>
-                <text id="prof-vmax-lbl" x="48" y="51" text-anchor="end" fill="#94a3b8" font-size="10.5" class="svg-tick">+V</text>
-                <text id="prof-vmin-lbl" x="48" y="147" text-anchor="end" fill="#94a3b8" font-size="10.5" class="svg-tick">−V</text>
-                <text id="prof-xaxis" x="518" y="188" text-anchor="end" fill="#94a3b8" font-size="10.8" class="svg-tick">distancia r (1 a 14 m) →</text>
+                <text x="48" y="27" text-anchor="end" fill="#e4e4e7" font-size="10.5" class="svg-tick">V</text>
+                <text x="48" y="99" text-anchor="end" fill="#71717a" font-size="10.8" class="svg-tick">0</text>
+                <text id="prof-vmax-lbl" x="48" y="51" text-anchor="end" fill="#a1a1aa" font-size="10.5" class="svg-tick">+V</text>
+                <text id="prof-vmin-lbl" x="48" y="147" text-anchor="end" fill="#a1a1aa" font-size="10.5" class="svg-tick">−V</text>
+                <text id="prof-xaxis" x="518" y="188" text-anchor="end" fill="#a1a1aa" font-size="10.8" class="svg-tick">distancia r (1 a 14 m) →</text>
 
                 <path id="prof-area" d="" fill="url(#prof-area-pos)" />
-                <path id="prof-curve" d="" fill="none" stroke="#f59e0b" stroke-width="2.3" stroke-linecap="round" />
-                <line id="prof-guide-B" x1="160" y1="96" x2="160" y2="60" stroke="rgba(52,211,153,0.38)" stroke-width="1.1" stroke-dasharray="3 3" />
-                <circle id="prof-dot-B-halo" cx="160" cy="60" r="10" fill="#34d399" fill-opacity="0.18" />
-                <circle id="prof-dot-A" cx="160" cy="60" r="4.4" fill="#080a10" stroke="#e2e8f0" stroke-width="1.8" />
-                <circle id="prof-dot-B" cx="160" cy="60" r="4.8" fill="#34d399" stroke="#080a10" stroke-width="1.8" />
-                <text id="prof-lbl-B" x="172" y="54" font-size="11" fill="#6ee7b7" class="svg-num">V(B) = +12,0 kV</text>
+                <path id="prof-curve" d="" fill="none" stroke="#e59843" stroke-width="2.1" stroke-linecap="round" />
+                <line id="prof-guide-B" x1="160" y1="96" x2="160" y2="60" stroke="rgba(244,244,245,0.28)" stroke-width="1.1" stroke-dasharray="3 3" />
+                <circle id="prof-dot-B-halo" cx="160" cy="60" r="9" fill="#f4f4f5" fill-opacity="0.14" />
+                <circle id="prof-dot-A" cx="160" cy="60" r="4.3" fill="#0b0c0e" stroke="#a1a1aa" stroke-width="1.7" />
+                <circle id="prof-dot-B" cx="160" cy="60" r="4.5" fill="#f4f4f5" stroke="#0b0c0e" stroke-width="1.6" />
+                <text id="prof-lbl-B" x="172" y="54" font-size="11" fill="#f4f4f5" class="svg-num">V(B) = +12,0 kV</text>
               </svg>
             </div>
 
@@ -310,7 +306,7 @@
               </div>
               <div class="rule-card">
                 <span class="rule-title">Trabajo del campo eléctrico</span>
-                <span class="rule-math"><span class="tex" data-tex="W_{A\to B}(F_E) = q_0(V_A - V_B) = -\Delta U_E">W = q₀(V_A − V_B)</span></span>
+                <span class="rule-math"><span class="tex" data-tex="W_{A\to B}(F_E) = q_0(V_A - V_B) = -\Delta U_E">W = q<sub>0</sub>(V<sub>A</sub> − V<sub>B</sub>)</span></span>
               </div>
             </div>
           </div>
@@ -320,7 +316,7 @@
   </div>
 
   <script src="./vendor/katex/katex.min.js"></script>
-  <script src="lab-core.js?v=10"></script>
+  <script src="lab-core.js?v=14"></script>
   <script>
     (function () {
       "use strict";
@@ -379,6 +375,7 @@
       const slR = document.getElementById("sl-r");
       const slAng = document.getElementById("sl-ang");
       const boxAng = document.getElementById("box-ang");
+      const slidersGrid = document.getElementById("sliders-grid");
       const lblSlQ = document.getElementById("lbl-sl-Q");
       const lblSlR = document.getElementById("lbl-sl-r");
 
@@ -430,7 +427,7 @@
       const FLOW_COUNT = 28;
       const flowPulses = [];
       for (let i = 0; i < FLOW_COUNT; i++) {
-        const c = LabKit.svgEl("circle", { cx: -20, cy: -20, r: 2.3, fill: "#fbbf24", opacity: 0 }, layerFlow);
+        const c = LabKit.svgEl("circle", { cx: -20, cy: -20, r: 2.3, fill: "#e8ba74", opacity: 0 }, layerFlow);
         flowPulses.push(c);
       }
 
@@ -499,14 +496,14 @@
 
         if (state.mode === "radial") {
           hideFlowPulses();
-          const eqCol = Math.abs(state.Q) < 0.05 ? "#71717a" : state.Q > 0 ? "#f59e0b" : "#38bdf8";
+          const eqCol = "rgba(228,228,231,0.20)";
           // Anillos equipotenciales estandarizados (3 m, 6 m, 9 m, 12 m)
           [3, 6, 9, 12].forEach((r) => {
             const rad = r * PPM;
             LabKit.svgEl("circle", {
               cx: CX, cy: CY, r: rad.toFixed(1),
-              fill: "none", stroke: eqCol, "stroke-opacity": "0.22",
-              "stroke-width": "1.1", "stroke-dasharray": "4 4"
+              fill: "none", stroke: eqCol,
+              "stroke-width": "1", "stroke-dasharray": "4 4"
             }, layerEquipot);
             const vVal = (K_E * state.Q) / r;
             const lbl = Math.abs(state.Q) >= 0.05
@@ -515,26 +512,26 @@
             if (rad <= 176) {
               LabKit.svgEl("text", {
                 x: CX, y: (CY - rad - 4).toFixed(1),
-                "font-size": "9.6", fill: "#94a3b8", "text-anchor": "middle", class: "svg-tick"
+                "font-size": "9.6", fill: "#8b8e98", "text-anchor": "middle", class: "svg-tick"
               }, layerEquipot).textContent = lbl;
             } else {
               LabKit.svgEl("text", {
                 x: (CX - rad + 4).toFixed(1), y: (CY + 14).toFixed(1),
-                "font-size": "9.4", fill: "#94a3b8", "text-anchor": "start", class: "svg-tick"
+                "font-size": "9.4", fill: "#8b8e98", "text-anchor": "start", class: "svg-tick"
               }, layerEquipot).textContent = `${r} m`;
             }
           });
 
           if (Math.abs(state.Q) >= 0.05) {
             LabKit.svgEl("circle", {
-              cx: CX, cy: CY, r: 27,
-              fill: state.Q > 0 ? "#f59e0b" : "#38bdf8", "fill-opacity": "0.14"
+              cx: CX, cy: CY, r: 26,
+              fill: state.Q > 0 ? "#e59843" : "#67c8f8", "fill-opacity": "0.10"
             }, layerSources);
           }
           LabKit.svgEl("circle", {
             cx: CX, cy: CY, r: 16,
             fill: Math.abs(state.Q) < 0.05 ? "url(#q-zero-g)" : state.Q > 0 ? "url(#q-pos-g)" : "url(#q-neg-g)",
-            stroke: "#ffffff", "stroke-width": "1.65"
+            stroke: "#f4f4f5", "stroke-width": "1.5"
           }, layerSources);
           LabKit.svgEl("text", {
             x: CX, y: CY + 5, "font-size": "14.5", fill: "#050508",
@@ -550,39 +547,37 @@
 
           LabKit.svgEl("line", {
             x1: CX, y1: 22, x2: CX, y2: H - 22,
-            stroke: "#94a3b8", "stroke-width": "1.25", "stroke-dasharray": "5 4", opacity: "0.55"
+            stroke: "#a1a1aa", "stroke-width": "1.15", "stroke-dasharray": "5 4", opacity: "0.45"
           }, layerEquipot);
           LabKit.svgEl("text", {
-            x: CX + 8, y: 36, "font-size": "11", fill: "#cbd5e1", class: "svg-lbl"
+            x: CX + 8, y: 36, "font-size": "11", fill: "#d4d4d8", class: "svg-lbl"
           }, layerEquipot).textContent = "V = 0";
 
-          const leftCol = state.Q >= 0 ? "#f59e0b" : "#38bdf8";
-          const rightCol = state.Q >= 0 ? "#38bdf8" : "#f59e0b";
           [1.8, 3.1, 4.4].forEach((rr) => {
             const rad = rr * PPM;
-            LabKit.svgEl("circle", { cx: (x1 - rr * 0.14 * PPM).toFixed(1), cy: CY, r: rad.toFixed(1), fill: "none", stroke: leftCol, "stroke-opacity": "0.24", "stroke-width": "1.1", "stroke-dasharray": "4 4" }, layerEquipot);
-            LabKit.svgEl("circle", { cx: (x2 + rr * 0.14 * PPM).toFixed(1), cy: CY, r: rad.toFixed(1), fill: "none", stroke: rightCol, "stroke-opacity": "0.24", "stroke-width": "1.1", "stroke-dasharray": "4 4" }, layerEquipot);
+            LabKit.svgEl("circle", { cx: (x1 - rr * 0.14 * PPM).toFixed(1), cy: CY, r: rad.toFixed(1), fill: "none", stroke: "rgba(228,228,231,0.18)", "stroke-width": "1", "stroke-dasharray": "4 4" }, layerEquipot);
+            LabKit.svgEl("circle", { cx: (x2 + rr * 0.14 * PPM).toFixed(1), cy: CY, r: rad.toFixed(1), fill: "none", stroke: "rgba(228,228,231,0.18)", "stroke-width": "1", "stroke-dasharray": "4 4" }, layerEquipot);
           });
 
           if (Math.abs(state.Q) >= 0.05) {
-            const lineCol = state.Q > 0 ? "#f59e0b" : "#38bdf8";
+            const lineCol = state.Q > 0 ? "#e59843" : "#67c8f8";
             [-135, -82, -38, 0, 38, 82, 135].forEach((bend) => {
               const dStr = `M ${x1.toFixed(1)} ${CY} Q ${CX} ${(CY + bend * 1.48).toFixed(1)} ${x2.toFixed(1)} ${CY}`;
-              LabKit.svgEl("path", { d: dStr, fill: "none", stroke: lineCol, "stroke-width": "1.25", opacity: "0.34" }, layerField);
+              LabKit.svgEl("path", { d: dStr, fill: "none", stroke: lineCol, "stroke-width": "1.15", opacity: "0.26" }, layerField);
             });
           }
 
           const drawDipoleCharge = (sx, qVal, tag) => {
             if (Math.abs(qVal) >= 0.05) {
               LabKit.svgEl("circle", {
-                cx: sx.toFixed(1), cy: CY, r: 25,
-                fill: qVal > 0 ? "#f59e0b" : "#38bdf8", "fill-opacity": "0.14"
+                cx: sx.toFixed(1), cy: CY, r: 24,
+                fill: qVal > 0 ? "#e59843" : "#67c8f8", "fill-opacity": "0.10"
               }, layerSources);
             }
             LabKit.svgEl("circle", {
               cx: sx.toFixed(1), cy: CY, r: 15,
               fill: Math.abs(qVal) < 0.05 ? "url(#q-zero-g)" : qVal > 0 ? "url(#q-pos-g)" : "url(#q-neg-g)",
-              stroke: "#ffffff", "stroke-width": "1.65"
+              stroke: "#f4f4f5", "stroke-width": "1.5"
             }, layerSources);
             LabKit.svgEl("text", {
               x: sx.toFixed(1), y: CY + 4.8, "font-size": "14", fill: "#050508",
@@ -602,40 +597,40 @@
           const posLeft = state.Q >= 0;
 
           if (!zeroQ) {
-            LabKit.svgEl("rect", { x: leftX - 18, y: 36, width: 24, height: H - 72, rx: 8, fill: posLeft ? "#f59e0b" : "#38bdf8", "fill-opacity": "0.13" }, layerSources);
-            LabKit.svgEl("rect", { x: rightX - 6, y: 36, width: 24, height: H - 72, rx: 8, fill: posLeft ? "#38bdf8" : "#f59e0b", "fill-opacity": "0.13" }, layerSources);
+            LabKit.svgEl("rect", { x: leftX - 16, y: 38, width: 20, height: H - 76, rx: 6, fill: posLeft ? "#e59843" : "#67c8f8", "fill-opacity": "0.06" }, layerSources);
+            LabKit.svgEl("rect", { x: rightX - 4, y: 38, width: 20, height: H - 76, rx: 6, fill: posLeft ? "#67c8f8" : "#e59843", "fill-opacity": "0.06" }, layerSources);
           }
           LabKit.svgEl("rect", {
-            x: leftX - 14, y: 40, width: 14, height: H - 80, rx: 4,
-            fill: zeroQ ? "#3f3f46" : posLeft ? "url(#plate-pos-v)" : "url(#plate-neg-v)",
-            stroke: "rgba(255,255,255,0.28)", "stroke-width": "1"
+            x: leftX - 14, y: 40, width: 14, height: H - 80, rx: 3,
+            fill: zeroQ ? "#27272a" : posLeft ? "url(#plate-pos-v)" : "url(#plate-neg-v)",
+            stroke: "rgba(255,255,255,0.20)", "stroke-width": "1"
           }, layerSources);
           LabKit.svgEl("rect", {
-            x: rightX, y: 40, width: 14, height: H - 80, rx: 4,
-            fill: zeroQ ? "#3f3f46" : posLeft ? "url(#plate-neg-v)" : "url(#plate-pos-v)",
-            stroke: "rgba(255,255,255,0.28)", "stroke-width": "1"
+            x: rightX, y: 40, width: 14, height: H - 80, rx: 3,
+            fill: zeroQ ? "#27272a" : posLeft ? "url(#plate-neg-v)" : "url(#plate-pos-v)",
+            stroke: "rgba(255,255,255,0.20)", "stroke-width": "1"
           }, layerSources);
 
           if (!zeroQ) {
             for (let i = 0; i < 6; i++) {
               const y = 72 + i * 52;
-              LabKit.svgEl("text", { x: leftX - 7, y: y + 4.5, "font-size": "12", fill: "#050508", "text-anchor": "middle", class: "svg-sign" }, layerSources).textContent = posLeft ? "+" : "−";
-              LabKit.svgEl("text", { x: rightX + 7, y: y + 4.5, "font-size": "12", fill: "#050508", "text-anchor": "middle", class: "svg-sign" }, layerSources).textContent = posLeft ? "−" : "+";
+              LabKit.svgEl("text", { x: leftX - 7, y: y + 4.5, "font-size": "12", fill: posLeft ? "#f3d299" : "#bae6fd", "text-anchor": "middle", class: "svg-sign" }, layerSources).textContent = posLeft ? "+" : "−";
+              LabKit.svgEl("text", { x: rightX + 7, y: y + 4.5, "font-size": "12", fill: posLeft ? "#bae6fd" : "#f3d299", "text-anchor": "middle", class: "svg-sign" }, layerSources).textContent = posLeft ? "−" : "+";
             }
           }
-          LabKit.svgEl("text", { x: leftX - 7, y: 31, "font-size": "11", fill: zeroQ ? "#a1a1aa" : posLeft ? "#fbbf24" : "#7dd3fc", "text-anchor": "middle", class: "svg-lbl" }, layerSources).textContent = zeroQ ? "0 V" : posLeft ? "Placa +" : "Placa −";
-          LabKit.svgEl("text", { x: rightX + 7, y: 31, "font-size": "11", fill: zeroQ ? "#a1a1aa" : posLeft ? "#7dd3fc" : "#fbbf24", "text-anchor": "middle", class: "svg-lbl" }, layerSources).textContent = zeroQ ? "0 V" : posLeft ? "Placa −" : "Placa +";
+          LabKit.svgEl("text", { x: leftX - 7, y: 31, "font-size": "11", fill: zeroQ ? "#a1a1aa" : posLeft ? "#e8ba74" : "#bae6fd", "text-anchor": "middle", class: "svg-lbl" }, layerSources).textContent = zeroQ ? "0 V" : posLeft ? "Placa +" : "Placa −";
+          LabKit.svgEl("text", { x: rightX + 7, y: 31, "font-size": "11", fill: zeroQ ? "#a1a1aa" : posLeft ? "#bae6fd" : "#e8ba74", "text-anchor": "middle", class: "svg-lbl" }, layerSources).textContent = zeroQ ? "0 V" : posLeft ? "Placa −" : "Placa +";
 
           [-8, -4, 0, 4, 8].forEach((wx) => {
             const x = w2sx(wx);
             const vLine = -1.2 * state.Q * wx;
             LabKit.svgEl("line", {
               x1: x.toFixed(1), y1: 42, x2: x.toFixed(1), y2: H - 42,
-              stroke: "#94a3b8", "stroke-width": "1.1", "stroke-dasharray": "4 4", opacity: "0.32"
+              stroke: "rgba(228,228,231,0.20)", "stroke-width": "1", "stroke-dasharray": "4 4"
             }, layerEquipot);
             if (!zeroQ) {
               LabKit.svgEl("text", {
-                x: x.toFixed(1), y: H - 25, "font-size": "9.8", fill: "#94a3b8", "text-anchor": "middle", class: "svg-tick"
+                x: x.toFixed(1), y: H - 25, "font-size": "9.8", fill: "#8b8e98", "text-anchor": "middle", class: "svg-tick"
               }, layerEquipot).textContent = `${LabKit.fmtSigned(vLine, 0)} kV`;
             }
           });
@@ -645,7 +640,7 @@
               const y = 72 + row * 52;
               LabKit.svgEl("line", {
                 x1: leftX + 10, y1: y, x2: rightX - 10, y2: y,
-                stroke: "#f59e0b", "stroke-width": "1.2", opacity: "0.28"
+                stroke: "#e59843", "stroke-width": "1.1", opacity: "0.22"
               }, layerField);
             }
           }
@@ -676,7 +671,7 @@
               const fade = Math.sin(t * Math.PI);
               LabKit.setAttrs(flowPulses[idx], {
                 cx: px.toFixed(1), cy: py.toFixed(1), r: "2.3",
-                fill: state.Q > 0 ? "#fbbf24" : "#7dd3fc",
+                fill: state.Q > 0 ? "#e59843" : "#67c8f8",
                 opacity: (fade * 0.78).toFixed(2)
               });
             }
@@ -697,7 +692,7 @@
             const fade = Math.sin(t * Math.PI);
             LabKit.setAttrs(flowPulses[i], {
               cx: px.toFixed(1), cy: y.toFixed(1), r: "2.3",
-              fill: "#fbbf24", opacity: (fade * 0.8).toFixed(2)
+              fill: "#e59843", opacity: (fade * 0.8).toFixed(2)
             });
           }
         }
@@ -707,7 +702,7 @@
         if (flashes.length > 6) return;
         const c = LabKit.svgEl("circle", {
           cx: sx.toFixed(1), cy: sy.toFixed(1), r: "9",
-          fill: "none", stroke: "#7dd3fc", "stroke-width": "1.8"
+          fill: "none", stroke: "#67c8f8", "stroke-width": "1.8"
         }, layerFlashes);
         flashes.push({ life: 0.36, max: 0.36, el: c });
       }
@@ -739,7 +734,7 @@
         }
         const curveD = pts.join(" ");
         elProfCurve.setAttribute("d", curveD);
-        elProfCurve.setAttribute("stroke", state.Q >= 0 ? "#f59e0b" : "#38bdf8");
+        elProfCurve.setAttribute("stroke", state.Q >= 0 ? "#e59843" : "#67c8f8");
         elProfArea.setAttribute("d", `${curveD} L${x1} ${zeroY} L${x0} ${zeroY} Z`);
         elProfArea.setAttribute("fill", state.Q >= 0 ? "url(#prof-area-pos)" : "url(#prof-area-neg)");
 
@@ -813,7 +808,7 @@
 
         LabKit.setAttrs(elProbeHalo, {
           cx: bsx.toFixed(1), cy: bsy.toFixed(1),
-          fill: Math.abs(state.q0) < 0.05 ? "#71717a" : state.q0 > 0 ? "#34d399" : "#38bdf8"
+          fill: Math.abs(state.q0) < 0.05 ? "#71717a" : state.q0 > 0 ? "#e59843" : "#67c8f8"
         });
         LabKit.setAttrs(elProbeBody, {
           cx: bsx.toFixed(1), cy: bsy.toFixed(1),
@@ -837,7 +832,7 @@
             y: LabKit.clamp(bsy + 26, 22, H - 14).toFixed(1)
           });
         }
-        elProbeLbl.textContent = `q₀ (${LabKit.fmtSigned(state.q0, 1)} µC)`;
+        elProbeLbl.innerHTML = `q<tspan baseline-shift="sub" font-size="8">0</tspan> (${LabKit.fmtSigned(state.q0, 1)} µC)`;
 
         const drawVec = (line, lbl, vx, vy, maxLen, offsetY) => {
           const m = Math.hypot(vx, vy);
@@ -888,34 +883,29 @@
         elRegimeTxt.textContent = modeTag;
         elStepNote.textContent = `|E| = ${LabKit.fmt(eMag, 1)} kV/m · V(B) = ${LabKit.fmtSigned(fB.V, 1)} kV · W = ${LabKit.fmtSigned(Wab, 1)} mJ`;
 
-        const vColor = fB.V > 0.05 ? "#f59e0b" : fB.V < -0.05 ? "#38bdf8" : "#a1a1aa";
-        const uColor = UB > 0.05 ? "#f59e0b" : UB < -0.05 ? "#38bdf8" : "#a1a1aa";
+        const uColor = UB > 0.05 ? "#e59843" : UB < -0.05 ? "#67c8f8" : "#a1a1aa";
         const dVab = fA.V - fB.V;
-        const dvColor = dVab > 0.05 ? "#34d399" : dVab < -0.05 ? "#38bdf8" : "#a1a1aa";
+        const dvColor = dVab > 0.05 ? "#d4d4d8" : dVab < -0.05 ? "#67c8f8" : "#71717a";
         kpiE.textContent = `${LabKit.fmt(eMag, 1)} kV/m`;
         kpiSubE.textContent = state.mode === "uniform"
           ? `x = ${LabKit.fmtSigned(state.bx, 1)} m`
           : `r = ${LabKit.fmt(rCur, 1)} m`;
         kpiV.textContent = `${LabKit.fmtSigned(fB.V, 1)} kV`;
-        kpiV.style.color = vColor;
         kpiSubV.textContent = `V(A) = ${LabKit.fmtSigned(fA.V, 1)} kV`;
 
         mF.textContent = `${LabKit.fmt(fMag, 1)} mN`;
         barF.style.width = `${LabKit.clamp((fMag / 45) * 100, 3, 100).toFixed(1)}%`;
 
         mUB.textContent = `${LabKit.fmtSigned(UB, 1)} mJ`;
-        mUB.style.color = uColor;
         barUB.style.background = uColor;
         barUB.style.width = `${LabKit.clamp((Math.abs(UB) / 55) * 100, 3, 100).toFixed(1)}%`;
 
         mDV.textContent = `${LabKit.fmtSigned(dVab, 1)} kV`;
-        mDV.style.color = dvColor;
         barDV.style.background = dvColor;
         barDV.style.width = `${LabKit.clamp((Math.abs(dVab) / 40) * 100, 3, 100).toFixed(1)}%`;
 
-        const wColor = Wab > 0.05 ? "#34d399" : Wab < -0.05 ? "#f59e0b" : "#a78bfa";
+        const wColor = Wab > 0.05 ? "#67c8f8" : Wab < -0.05 ? "#e59843" : "#a1a1aa";
         mW.textContent = `${LabKit.fmtSigned(Wab, 1)} mJ`;
-        mW.style.color = wColor;
         barW.style.background = wColor;
         barW.style.width = `${LabKit.clamp((Math.abs(Wab) / 50) * 100, 3, 100).toFixed(1)}%`;
 
@@ -931,13 +921,13 @@
         if (capKey !== lastCaptionKey) {
           lastCaptionKey = capKey;
           if (state.mode === "uniform") {
-            elCaption.innerHTML = `<strong>Campo uniforme:</strong> entre placas paralelas <span class="tex" data-tex="\\Delta V = -E\\,\\Delta x">ΔV = −E Δx</span>; mover <span class="tex" data-tex="q_0">q₀</span> verticalmente a lo largo de una equipotencial no realiza trabajo (<span class="tex" data-tex="W = 0">W = 0</span>).`;
+            elCaption.innerHTML = `<strong>Campo uniforme:</strong> entre placas paralelas <span class="tex" data-tex="\\Delta V = -E\\,\\Delta x">ΔV = −E Δx</span>; mover <span class="tex" data-tex="q_0">q<sub>0</sub></span> verticalmente a lo largo de una equipotencial no realiza trabajo (<span class="tex" data-tex="W = 0">W = 0</span>).`;
           } else if (state.mode === "dipole") {
             elCaption.innerHTML = `<strong>Dipolo eléctrico:</strong> en el plano bisectriz el potencial es <span class="tex" data-tex="V = 0">V = 0</span>, aunque el campo <span class="tex" data-tex="\\vec{E} \\neq \\vec{0}">E ≠ 0</span> apunta de la carga positiva hacia la negativa.`;
           } else {
             const dirNote = state.q0 < 0
-              ? `como <span class="tex" data-tex="q_0 < 0">q₀ &lt; 0</span>, la fuerza <span class="tex" data-tex="\\vec{F}_E = q_0\\vec{E}">F_E = q₀E</span> es opuesta al campo y acelera hacia mayor potencial.`
-              : `el campo <span class="tex" data-tex="\\vec{E}">E</span> es perpendicular a las equipotenciales y el trabajo <span class="tex" data-tex="W_{A\\to B} = q_0(V_A - V_B)">W = q₀(V_A − V_B)</span> solo depende de los extremos.`;
+              ? `como <span class="tex" data-tex="q_0 < 0">q<sub>0</sub> &lt; 0</span>, la fuerza <span class="tex" data-tex="\\vec{F}_E = q_0\\vec{E}">F<sub>E</sub> = q<sub>0</sub>E</span> es opuesta al campo y acelera hacia mayor potencial.`
+              : `el campo <span class="tex" data-tex="\\vec{E}">E</span> es perpendicular a las equipotenciales y el trabajo <span class="tex" data-tex="W_{A\\to B} = q_0(V_A - V_B)">W = q<sub>0</sub>(V<sub>A</sub> − V<sub>B</sub>)</span> solo depende de los extremos.`;
             elCaption.innerHTML = `<strong>Carga puntual:</strong> ${dirNote}`;
           }
           LabKit.renderStaticTex(elCaption);
@@ -1078,6 +1068,7 @@
 
         if (m === "uniform") {
           boxAng.style.display = "none";
+          if (slidersGrid) slidersGrid.classList.add("is-3");
           slR.min = "-10.0";
           slR.max = "10.0";
           slR.step = "0.2";
@@ -1087,12 +1078,13 @@
           state.ay = 0;
           lblSlR.innerHTML = `Posición (<span class="tex" data-tex="x">x</span>)`;
           lblSlQ.innerHTML = `Intensidad (<span class="tex" data-tex="E">E</span>)`;
-          elStageTitle.innerHTML = `Campo uniforme entre placas · arrastra <span class="tex" data-tex="q_0">q₀</span>`;
+          elStageTitle.innerHTML = `Campo uniforme entre placas · arrastra <span class="tex" data-tex="q_0">q<sub>0</sub></span>`;
           elProfTitle.innerHTML = `Perfil lineal de potencial <span class="tex" data-tex="V(x) = -Ex">V(x) = −Ex</span>`;
           elProfXAxis.textContent = "posición x (−11 a +11 m) →";
           elScaleLbl.textContent = "Separación entre placas: 23 m";
         } else {
           boxAng.style.display = "";
+          if (slidersGrid) slidersGrid.classList.remove("is-3");
           slR.min = "1.0";
           slR.max = "12.0";
           slR.step = "0.1";

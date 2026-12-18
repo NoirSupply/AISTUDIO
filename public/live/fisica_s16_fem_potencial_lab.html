@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>UNI • Física S16 — Fuerza Electromotriz (FEM), Resistencia Interna y Potencial</title>
   <link rel="stylesheet" href="./vendor/katex/katex.min.css" />
-  <link rel="stylesheet" href="lab-core.css?v=12" />
+  <link rel="stylesheet" href="lab-core.css?v=13" />
 </head>
 <body>
   <div class="wrap">
@@ -13,8 +13,8 @@
     <div class="control-row">
       <div class="btn-group" id="mode-group" role="group" aria-label="Régimen del circuito">
         <button type="button" class="step-btn active" data-mode="closed" aria-pressed="true">1. Cerrado</button>
-        <button type="button" class="step-btn" data-mode="open" aria-pressed="false">2. Abierto (<span class="tex" data-tex="I=0">I=0</span>)</button>
-        <button type="button" class="step-btn" data-mode="short" aria-pressed="false">3. Cortocircuito</button>
+        <button type="button" class="step-btn" data-mode="open" aria-pressed="false">2. Abierto</button>
+        <button type="button" class="step-btn" data-mode="short" aria-pressed="false">3. Corto</button>
       </div>
       <div class="btn-group">
         <button type="button" class="step-btn" id="btn-slow" aria-pressed="false">Lento</button>
@@ -23,7 +23,7 @@
       <div class="cockpit-meta" aria-live="polite">
         <span class="meta-state" id="regime-txt">Bajo carga</span>
         <span class="meta-sep" aria-hidden="true">·</span>
-        <span class="meta-read" id="step-note">V_AB = 10,50 V · I = 1,50 A</span>
+        <span class="meta-read" id="step-note">V<sub>AB</sub> = 10,50 V · I = 1,50 A</span>
       </div>
     </div>
 
@@ -71,195 +71,208 @@
           <div class="panel-head">
             <span class="panel-title">Fuente real (<span class="tex" data-tex="\varepsilon,\;r">ε, r</span>) y caídas de potencial</span>
             <span class="legend">
-              <span class="lab2d-leg-item"><i class="lab2d-leg-dot" style="--c:#38bdf8"></i><span>Halo <span class="tex" data-tex="e^-">e⁻</span> = energía</span></span>
-              <span class="lab2d-leg-item"><i class="lab2d-leg-dot" style="--c:#f59e0b"></i><span>Calor Joule</span></span>
+              <span class="lab2d-leg-item"><i class="lab2d-leg-dot" style="--c:#67c8f8"></i><span>Halo <span class="tex" data-tex="e^-">e⁻</span> = energía</span></span>
+              <span class="lab2d-leg-item"><i class="lab2d-leg-dot" style="--c:#e59843"></i><span>Calor Joule</span></span>
             </span>
           </div>
 
           <svg id="svg-stage" viewBox="16 14 568 340" role="img" aria-label="Circuito con fuente real, resistores cerámicos neutros R1 y R2 con ventana microscópica donde los electrones pierden energía al colisionar, y amperímetro digital">
             <defs>
-              <pattern id="stage-grid" width="30" height="30" patternUnits="userSpaceOnUse">
-                <path d="M 30 0 L 0 0 0 30" fill="none" stroke="rgba(255,255,255,0.025)" stroke-width="1" />
+              <pattern id="stage-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+                <circle cx="12" cy="12" r="0.75" fill="rgba(255,255,255,0.068)" />
               </pattern>
 
               <!-- Cuerpo cerámico/grafito neutro (NO polarizado) -->
               <linearGradient id="res-body" x1="0%" y1="0%" x2="0%" y2="100%">
-                <stop offset="0%" stop-color="#303848" />
-                <stop offset="40%" stop-color="#1e2430" />
-                <stop offset="100%" stop-color="#12161f" />
+                <stop offset="0%" stop-color="#2c2e34" />
+                <stop offset="38%" stop-color="#1e2025" />
+                <stop offset="100%" stop-color="#131418" />
               </linearGradient>
               <linearGradient id="res-cap" x1="0%" y1="0%" x2="0%" y2="100%">
-                <stop offset="0%" stop-color="#94a3b8" />
-                <stop offset="55%" stop-color="#64748b" />
-                <stop offset="100%" stop-color="#334155" />
+                <stop offset="0%" stop-color="#a1a1aa" />
+                <stop offset="52%" stop-color="#71717a" />
+                <stop offset="100%" stop-color="#3f3f46" />
               </linearGradient>
 
               <!-- Halo luminoso de energía eléctrica del electrón -->
               <radialGradient id="e-aura-grad" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stop-color="#bae6fd" stop-opacity="0.95" />
-                <stop offset="45%" stop-color="#38bdf8" stop-opacity="0.38" />
-                <stop offset="100%" stop-color="#38bdf8" stop-opacity="0" />
+                <stop offset="0%" stop-color="#d4f1ff" stop-opacity="0.92" />
+                <stop offset="45%" stop-color="#67c8f8" stop-opacity="0.34" />
+                <stop offset="100%" stop-color="#67c8f8" stop-opacity="0" />
               </radialGradient>
 
               <!-- Chispa cálida Joule -->
               <radialGradient id="joule-glow" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stop-color="#fde68a" stop-opacity="0.95" />
-                <stop offset="45%" stop-color="#f59e0b" stop-opacity="0.42" />
-                <stop offset="100%" stop-color="#f59e0b" stop-opacity="0" />
+                <stop offset="0%" stop-color="#fde6b3" stop-opacity="0.92" />
+                <stop offset="45%" stop-color="#e59843" stop-opacity="0.40" />
+                <stop offset="100%" stop-color="#e59843" stop-opacity="0" />
               </radialGradient>
 
               <marker id="arr-i" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
-                <path d="M 1 2 L 8.5 5 L 1 8 Z" fill="#cbd5e1" />
+                <path d="M 1 2 L 8.5 5 L 1 8 Z" fill="#d4d4d8" />
               </marker>
               <marker id="arr-e" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
-                <path d="M 1 2 L 8.5 5 L 1 8 Z" fill="#38bdf8" />
+                <path d="M 1 2 L 8.5 5 L 1 8 Z" fill="#67c8f8" />
               </marker>
 
               <clipPath id="stage-clip">
-                <rect id="stage-clip-rect" x="0" y="0" width="600" height="364" rx="8" />
+                <rect id="stage-clip-rect" x="0" y="0" width="600" height="364" rx="6" />
               </clipPath>
             </defs>
 
-            <rect id="stage-bg" x="0" y="0" width="600" height="364" rx="8" fill="#07090f" />
-            <rect id="stage-grid-bg" x="0" y="0" width="600" height="364" rx="8" fill="url(#stage-grid)" />
+            <rect id="stage-bg" x="0" y="0" width="600" height="364" rx="6" fill="#0b0c0e" />
+            <rect id="stage-grid-bg" x="0" y="0" width="600" height="364" rx="6" fill="url(#stage-grid)" />
 
             <g clip-path="url(#stage-clip)">
               <!-- CONDUCTORES PRINCIPALES (luminancia indica potencial V: más claro = mayor V) -->
-              <path id="wire-hi-1" d="M 84 286 L 46 286 L 46 76 L 94 76" fill="none" stroke="#cbd5e1" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
-              <path id="wire-hi-2" d="M 138 76 L 180 76" fill="none" stroke="#cbd5e1" stroke-width="3.2" stroke-linecap="round" />
-              <path id="wire-mid" d="M 294 76 L 386 76" fill="none" stroke="#7c8aa0" stroke-width="3.2" stroke-linecap="round" />
-              <path id="wire-lo-1" d="M 500 76 L 554 76 L 554 286 L 524 286" fill="none" stroke="#475569" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
-              <path id="wire-lo-2" d="M 382 286 L 342 286" fill="none" stroke="#475569" stroke-width="3.2" stroke-linecap="round" />
+              <path id="wire-hi-1" d="M 84 286 L 46 286 L 46 76 L 94 76" fill="none" stroke="#d4d4d8" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
+              <path id="wire-hi-2" d="M 138 76 L 180 76" fill="none" stroke="#d4d4d8" stroke-width="2.8" stroke-linecap="round" />
+              <path id="wire-mid" d="M 294 76 L 386 76" fill="none" stroke="#8b8e98" stroke-width="2.8" stroke-linecap="round" />
+              <path id="wire-lo-1" d="M 500 76 L 554 76 L 554 286 L 524 286" fill="none" stroke="#52525b" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
+              <path id="wire-lo-2" d="M 382 286 L 342 286" fill="none" stroke="#52525b" stroke-width="2.8" stroke-linecap="round" />
 
               <!-- PUENTE DE CORTOCIRCUITO (solo Modo 3) -->
               <g id="short-shunt" opacity="0">
-                <line id="shunt-line" x1="46" y1="182" x2="554" y2="182" stroke="#f59e0b" stroke-width="2.8" stroke-dasharray="7 5" />
-                <circle id="shunt-dot-l" cx="46" cy="182" r="4.4" fill="#f59e0b" stroke="#07090f" stroke-width="1.3" />
-                <circle id="shunt-dot-r" cx="554" cy="182" r="4.4" fill="#f59e0b" stroke="#07090f" stroke-width="1.3" />
-                <text id="shunt-lbl" x="300" y="166" text-anchor="middle" font-size="12.8" fill="#fde68a" class="svg-lbl">Cortocircuito (R_ext = 0 · toda ε cae en r)</text>
+                <line id="shunt-line" x1="46" y1="182" x2="554" y2="182" stroke="#e59843" stroke-width="2.4" stroke-dasharray="6 4" />
+                <circle id="shunt-dot-l" cx="46" cy="182" r="4.2" fill="#0b0c0e" stroke="#e59843" stroke-width="1.8" />
+                <circle id="shunt-dot-r" cx="554" cy="182" r="4.2" fill="#0b0c0e" stroke="#e59843" stroke-width="1.8" />
+                <text id="shunt-lbl" x="300" y="166" text-anchor="middle" font-size="12.6" fill="#f3d299" class="svg-lbl">Cortocircuito · toda ε cae en r</text>
               </g>
 
               <!-- INTERRUPTOR MECÁNICO S (origen local en borne izquierdo) -->
               <g id="sw-group" transform="translate(94, 76)">
-                <circle cx="0" cy="0" r="4.2" fill="#07090f" stroke="#cbd5e1" stroke-width="1.5" />
-                <circle id="sw-dot-r" cx="44" cy="0" r="4.2" fill="#07090f" stroke="#cbd5e1" stroke-width="1.5" />
-                <line id="sw-arm" x1="4" y1="0" x2="40" y2="0" stroke="#cbd5e1" stroke-width="3.2" stroke-linecap="round" />
-                <circle id="sw-handle" cx="40" cy="0" r="3.2" fill="#f8fafc" />
-                <text id="sw-lbl" x="22" y="-27" text-anchor="middle" font-size="12.2" fill="#94a3b8" class="svg-lbl">S cerrado</text>
+                <circle cx="0" cy="0" r="4" fill="#0b0c0e" stroke="#d4d4d8" stroke-width="1.6" />
+                <circle id="sw-dot-r" cx="44" cy="0" r="4" fill="#0b0c0e" stroke="#d4d4d8" stroke-width="1.6" />
+                <line id="sw-arm" x1="4" y1="0" x2="40" y2="0" stroke="#d4d4d8" stroke-width="2.8" stroke-linecap="round" />
+                <circle id="sw-handle" cx="40" cy="0" r="3" fill="#fafafa" />
+                <text id="sw-lbl" x="22" y="-26" text-anchor="middle" font-size="12" fill="#a1a1aa" class="svg-lbl">S cerrado</text>
               </g>
 
-              <!-- RESISTOR EXTERNO R1 (neutro, ventana amplia para ver la caída de energía de e⁻) -->
+              <!-- RESISTOR EXTERNO R1 (cerámico neutro de precisión, ventana de inspección) -->
               <g id="grp-r1">
-                <rect id="r1-heat" x="176" y="53" width="122" height="46" rx="10" fill="#f59e0b" fill-opacity="0.05" />
-                <rect x="180" y="59" width="13" height="34" rx="3" fill="url(#res-cap)" />
-                <rect x="281" y="59" width="13" height="34" rx="3" fill="url(#res-cap)" />
-                <rect x="192" y="60" width="90" height="32" rx="3.5" fill="url(#res-body)" stroke="rgba(255,255,255,0.14)" stroke-width="1" />
-                <rect x="196" y="66" width="82" height="20" rx="2.5" fill="#060910" stroke="rgba(255,255,255,0.07)" stroke-width="0.8" />
-                <g fill="#475569" opacity="0.6">
+                <rect id="r1-heat" x="176" y="54" width="122" height="44" rx="8" fill="#e59843" fill-opacity="0.04" />
+                <rect x="180" y="59" width="12" height="34" rx="2" fill="url(#res-cap)" />
+                <rect x="282" y="59" width="12" height="34" rx="2" fill="url(#res-cap)" />
+                <rect x="191" y="60" width="92" height="32" rx="2.5" fill="url(#res-body)" stroke="rgba(255,255,255,0.14)" stroke-width="1" />
+                <rect x="196" y="66" width="82" height="20" rx="2" fill="#08090b" stroke="rgba(255,255,255,0.08)" stroke-width="0.8" />
+                <g fill="#52525b" opacity="0.65">
                   <circle cx="209" cy="72" r="1.4" /><circle cx="223" cy="80" r="1.4" />
                   <circle cx="237" cy="72" r="1.4" /><circle cx="251" cy="80" r="1.4" />
                   <circle cx="265" cy="72" r="1.4" />
                 </g>
               </g>
 
-              <!-- NODO INTERMEDIO C -->
-              <circle id="node-c-dot" cx="340" cy="76" r="4.8" fill="#94a3b8" stroke="#07090f" stroke-width="1.5" />
+              <!-- NODO INTERMEDIO C (anillo de ingeniería + línea guía solo en móvil) -->
+              <line id="node-c-leader" x1="262" y1="74" x2="262" y2="112" stroke="rgba(255,255,255,0.22)" stroke-width="1" stroke-dasharray="2 2" opacity="0" />
+              <circle id="node-c-dot" cx="340" cy="76" r="4.6" fill="#0b0c0e" stroke="#a1a1aa" stroke-width="1.8" />
 
-              <!-- RESISTOR EXTERNO R2 (neutro, ventana amplia) -->
+              <!-- RESISTOR EXTERNO R2 (cerámico neutro de precisión, ventana de inspección) -->
               <g id="grp-r2">
-                <rect id="r2-heat" x="382" y="53" width="122" height="46" rx="10" fill="#f59e0b" fill-opacity="0.05" />
-                <rect x="386" y="59" width="13" height="34" rx="3" fill="url(#res-cap)" />
-                <rect x="487" y="59" width="13" height="34" rx="3" fill="url(#res-cap)" />
-                <rect x="398" y="60" width="90" height="32" rx="3.5" fill="url(#res-body)" stroke="rgba(255,255,255,0.14)" stroke-width="1" />
-                <rect x="402" y="66" width="82" height="20" rx="2.5" fill="#060910" stroke="rgba(255,255,255,0.07)" stroke-width="0.8" />
-                <g fill="#475569" opacity="0.6">
+                <rect id="r2-heat" x="382" y="54" width="122" height="44" rx="8" fill="#e59843" fill-opacity="0.04" />
+                <rect x="386" y="59" width="12" height="34" rx="2" fill="url(#res-cap)" />
+                <rect x="488" y="59" width="12" height="34" rx="2" fill="url(#res-cap)" />
+                <rect x="397" y="60" width="92" height="32" rx="2.5" fill="url(#res-body)" stroke="rgba(255,255,255,0.14)" stroke-width="1" />
+                <rect x="402" y="66" width="82" height="20" rx="2" fill="#08090b" stroke="rgba(255,255,255,0.08)" stroke-width="0.8" />
+                <g fill="#52525b" opacity="0.65">
                   <circle cx="415" cy="72" r="1.4" /><circle cx="429" cy="80" r="1.4" />
                   <circle cx="443" cy="72" r="1.4" /><circle cx="457" cy="80" r="1.4" />
                   <circle cx="471" cy="72" r="1.4" />
                 </g>
               </g>
 
-              <!-- MÓDULO INFERIOR IZQUIERDO: FUENTE REAL (ε + r) -->
+              <!-- MÓDULO INFERIOR IZQUIERDO: CHASIS DE FUENTE REAL (ε + r) -->
               <g id="source-unit">
-                <rect x="84" y="242" width="258" height="86" rx="9" fill="#0c1018" stroke="rgba(255,255,255,0.11)" stroke-width="1" />
-                <rect id="src-accent" x="98" y="242" width="230" height="2" rx="1" fill="#cbd5e1" opacity="0.75" />
-                <!-- Bornes A (+) y B (−) -->
-                <rect x="78" y="278" width="6" height="16" rx="2" fill="#cbd5e1" />
-                <rect x="342" y="278" width="6" height="16" rx="2" fill="#475569" />
-                <text x="95" y="291" text-anchor="middle" font-size="14" fill="#e2e8f0" class="svg-sign">+</text>
-                <text x="331" y="291" text-anchor="middle" font-size="14" fill="#94a3b8" class="svg-sign">−</text>
+                <rect x="84" y="242" width="258" height="86" rx="5" fill="#121316" stroke="rgba(255,255,255,0.14)" stroke-width="1" />
+                <!-- Remaches técnicos de chasis -->
+                <g fill="rgba(255,255,255,0.18)">
+                  <circle cx="91" cy="249" r="1.15" /><circle cx="335" cy="249" r="1.15" />
+                  <circle cx="91" cy="321" r="1.15" /><circle cx="335" cy="321" r="1.15" />
+                </g>
+                <!-- Bornes metálicos A (+) y B (−) -->
+                <rect x="78" y="278" width="6" height="16" rx="1.5" fill="#d4d4d8" />
+                <rect x="342" y="278" width="6" height="16" rx="1.5" fill="#52525b" />
+                <text x="95" y="291" text-anchor="middle" font-size="13.5" fill="#e4e4e7" class="svg-sign">+</text>
+                <text x="331" y="291" text-anchor="middle" font-size="13.5" fill="#a1a1aa" class="svg-sign">−</text>
 
-                <text x="98" y="261" font-size="11.2" fill="#7c879b" letter-spacing="0.06em" class="svg-tick">FUENTE (ε, r)</text>
-                <text id="vm-read" x="328" y="262" text-anchor="end" font-size="13.5" fill="#f8fafc" class="svg-num">V_AB = 10,50 V</text>
+                <!-- Cabecera grabada + LED calibrado + lectura empotrada -->
+                <circle id="src-accent" cx="101" cy="257" r="2.5" fill="#d4d4d8" />
+                <text x="109" y="261" font-size="10.6" fill="#8b8e98" letter-spacing="0.06em" class="svg-tick">FUENTE (ε, r)</text>
+                <rect x="218" y="248" width="111" height="19" rx="3" fill="#08090b" stroke="rgba(255,255,255,0.08)" stroke-width="0.9" />
+                <text id="vm-read" x="323" y="261" text-anchor="end" font-size="12.5" fill="#f4f4f5" class="svg-num">V<tspan baseline-shift="sub" font-size="8.8">AB</tspan> = 10,50 V</text>
 
                 <!-- Riel interno -->
-                <line x1="104" y1="286" x2="122" y2="286" stroke="#94a3b8" stroke-width="2.2" />
-                <line x1="196" y1="286" x2="240" y2="286" stroke="#64748b" stroke-width="2.2" />
-                <line x1="298" y1="286" x2="322" y2="286" stroke="#475569" stroke-width="2.2" />
+                <line x1="104" y1="286" x2="122" y2="286" stroke="#a1a1aa" stroke-width="2" />
+                <line x1="196" y1="286" x2="240" y2="286" stroke="#71717a" stroke-width="2" />
+                <line x1="298" y1="286" x2="322" y2="286" stroke="#52525b" stroke-width="2" />
 
                 <!-- Resistor interno r -->
-                <rect id="ri-heat" x="118" y="272" width="82" height="28" rx="6" fill="#f59e0b" fill-opacity="0.08" />
-                <rect x="122" y="276" width="10" height="20" rx="2" fill="url(#res-cap)" />
-                <rect x="186" y="276" width="10" height="20" rx="2" fill="url(#res-cap)" />
-                <rect x="131" y="277" width="56" height="18" rx="2.5" fill="url(#res-body)" stroke="rgba(255,255,255,0.14)" stroke-width="0.9" />
-                <rect x="134" y="280" width="50" height="12" rx="1.5" fill="#060910" />
+                <rect id="ri-heat" x="118" y="272" width="82" height="28" rx="5" fill="#e59843" fill-opacity="0.06" />
+                <rect x="122" y="276" width="10" height="20" rx="1.5" fill="url(#res-cap)" />
+                <rect x="186" y="276" width="10" height="20" rx="1.5" fill="url(#res-cap)" />
+                <rect x="131" y="277" width="56" height="18" rx="2" fill="url(#res-body)" stroke="rgba(255,255,255,0.14)" stroke-width="0.9" />
+                <rect x="134" y="280" width="50" height="12" rx="1.5" fill="#08090b" />
 
                 <!-- Bomba FEM ideal ε -->
-                <rect id="fem-pump-glow" x="238" y="270" width="62" height="32" rx="6" fill="#38bdf8" fill-opacity="0.09" />
-                <line x1="244" y1="272" x2="244" y2="300" stroke="#e2e8f0" stroke-width="2.6" stroke-linecap="round" />
-                <line x1="259" y1="278" x2="259" y2="294" stroke="#64748b" stroke-width="3.6" stroke-linecap="round" />
-                <line x1="279" y1="272" x2="279" y2="300" stroke="#e2e8f0" stroke-width="2.6" stroke-linecap="round" />
-                <line x1="294" y1="278" x2="294" y2="294" stroke="#64748b" stroke-width="3.6" stroke-linecap="round" />
+                <rect id="fem-pump-glow" x="238" y="271" width="62" height="30" rx="4" fill="#67c8f8" fill-opacity="0.07" />
+                <line x1="244" y1="273" x2="244" y2="299" stroke="#f4f4f5" stroke-width="2.4" stroke-linecap="round" />
+                <line x1="259" y1="279" x2="259" y2="293" stroke="#71717a" stroke-width="3.4" stroke-linecap="round" />
+                <line x1="279" y1="273" x2="279" y2="299" stroke="#f4f4f5" stroke-width="2.4" stroke-linecap="round" />
+                <line x1="294" y1="279" x2="294" y2="293" stroke="#71717a" stroke-width="3.4" stroke-linecap="round" />
 
-                <text id="lbl-ri" x="159" y="319" text-anchor="middle" font-size="12" fill="#cbd5e1" class="svg-num">r: −1,50 V</text>
-                <text id="lbl-fem-val" x="269" y="319" text-anchor="middle" font-size="12" fill="#f8fafc" class="svg-num">ε = 12,0 V</text>
+                <text id="lbl-ri" x="159" y="319" text-anchor="middle" font-size="11.8" fill="#d4d4d8" class="svg-num">r: −1,50 V</text>
+                <text id="lbl-fem-val" x="269" y="319" text-anchor="middle" font-size="11.8" fill="#f4f4f5" class="svg-num">ε = 12,0 V</text>
               </g>
 
               <!-- CHISPAS JOULE + ELECTRONES CON HALO DE ENERGÍA DINÁMICO -->
               <g id="sparks-layer"></g>
               <g id="electrons-layer"></g>
 
-              <!-- MÓDULO INFERIOR DERECHO: AMPERÍMETRO MINIMALISTA -->
+              <!-- MÓDULO INFERIOR DERECHO: CHASIS DE AMPERÍMETRO DC -->
               <g id="amp-unit">
-                <rect x="382" y="254" width="142" height="64" rx="9" fill="#0c1018" stroke="rgba(255,255,255,0.11)" stroke-width="1" />
-                <rect id="am-accent" x="396" y="254" width="114" height="2" rx="1" fill="#38bdf8" opacity="0.80" />
-                <rect x="376" y="278" width="6" height="16" rx="2" fill="#475569" />
-                <rect x="524" y="278" width="6" height="16" rx="2" fill="#475569" />
+                <rect x="382" y="254" width="142" height="64" rx="5" fill="#121316" stroke="rgba(255,255,255,0.14)" stroke-width="1" />
+                <g fill="rgba(255,255,255,0.18)">
+                  <circle cx="389" cy="261" r="1.15" /><circle cx="517" cy="261" r="1.15" />
+                  <circle cx="389" cy="311" r="1.15" /><circle cx="517" cy="311" r="1.15" />
+                </g>
+                <rect x="376" y="278" width="6" height="16" rx="1.5" fill="#52525b" />
+                <rect x="524" y="278" width="6" height="16" rx="1.5" fill="#52525b" />
 
-                <text x="453" y="273" text-anchor="middle" font-size="11.2" fill="#7c879b" letter-spacing="0.06em" class="svg-tick">CORRIENTE</text>
-                <text id="am-read" x="453" y="299" text-anchor="middle" font-size="19" fill="#f8fafc" class="svg-num">1,50 A</text>
-                <rect x="398" y="307" width="110" height="3.5" rx="2" fill="rgba(255,255,255,0.09)" />
-                <rect id="am-bar" x="398" y="307" width="18" height="3.5" rx="2" fill="#38bdf8" />
+                <circle id="am-accent" cx="403" cy="268" r="2.4" fill="#67c8f8" />
+                <text x="411" y="272" font-size="10.4" fill="#8b8e98" letter-spacing="0.06em" class="svg-tick">AMPERÍMETRO</text>
+                <rect x="396" y="278" width="114" height="25" rx="3" fill="#08090b" stroke="rgba(255,255,255,0.08)" stroke-width="0.9" />
+                <text id="am-read" x="453" y="296" text-anchor="middle" font-size="17.5" fill="#fafafa" class="svg-num">1,50 A</text>
+                <rect x="398" y="308" width="110" height="3" rx="1.5" fill="rgba(255,255,255,0.09)" />
+                <rect id="am-bar" x="398" y="308" width="18" height="3" rx="1.5" fill="#67c8f8" />
               </g>
 
               <!-- ETIQUETAS GRANDES Y NÍTIDAS EN PRIMER PLANO (solo lo esencial) -->
-              <text id="lbl-r1" x="237" y="45" text-anchor="middle" font-size="13.5" fill="#f1f5f9" class="svg-num">R₁ = 4,0 Ω</text>
-              <text id="lbl-drop-r1" x="237" y="115" text-anchor="middle" font-size="13.2" fill="#fde68a" class="svg-num">−6,00 V</text>
+              <text id="lbl-r1" x="237" y="45" text-anchor="middle" font-size="13.2" fill="#f4f4f5" class="svg-num">R₁ = 4,0 Ω</text>
+              <text id="lbl-drop-r1" x="237" y="114" text-anchor="middle" font-size="13" fill="#e8ba74" class="svg-num">−6,00 V</text>
 
-              <text id="lbl-node-c" x="340" y="45" text-anchor="middle" font-size="13" fill="#cbd5e1" class="svg-num">C: 4,50 V</text>
+              <text id="lbl-node-c" x="340" y="45" text-anchor="middle" font-size="12.8" fill="#d4d4d8" class="svg-num">C: 4,50 V</text>
 
-              <text id="lbl-r2" x="443" y="45" text-anchor="middle" font-size="13.5" fill="#f1f5f9" class="svg-num">R₂ = 3,0 Ω</text>
-              <text id="lbl-drop-r2" x="443" y="115" text-anchor="middle" font-size="13.2" fill="#fde68a" class="svg-num">−4,50 V</text>
+              <text id="lbl-r2" x="443" y="45" text-anchor="middle" font-size="13.2" fill="#f4f4f5" class="svg-num">R₂ = 3,0 Ω</text>
+              <text id="lbl-drop-r2" x="443" y="114" text-anchor="middle" font-size="13" fill="#e8ba74" class="svg-num">−4,50 V</text>
 
-              <!-- Potencial en bornes laterales -->
-              <circle id="node-a-dot" cx="46" cy="182" r="4.8" fill="#e2e8f0" stroke="#07090f" stroke-width="1.4" />
-              <text id="lbl-node-a" x="60" y="186" font-size="13.6" fill="#f8fafc" class="svg-num">V_A = 10,50 V</text>
+              <!-- Potencial en bornes laterales (anillos de ingeniería) -->
+              <circle id="node-a-dot" cx="46" cy="182" r="4.6" fill="#0b0c0e" stroke="#e4e4e7" stroke-width="1.8" />
+              <text id="lbl-node-a" x="60" y="186" font-size="13.2" fill="#f4f4f5" class="svg-num">V<tspan baseline-shift="sub" font-size="9.2">A</tspan> = 10,50 V</text>
 
-              <circle id="node-b-dot" cx="554" cy="182" r="4.8" fill="#64748b" stroke="#07090f" stroke-width="1.4" />
-              <text id="lbl-node-b" x="540" y="186" text-anchor="end" font-size="13.6" fill="#94a3b8" class="svg-num">V_B = 0 V</text>
+              <circle id="node-b-dot" cx="554" cy="182" r="4.6" fill="#0b0c0e" stroke="#71717a" stroke-width="1.8" />
+              <text id="lbl-node-b" x="540" y="186" text-anchor="end" font-size="13.2" fill="#a1a1aa" class="svg-num">V<tspan baseline-shift="sub" font-size="9.2">B</tspan> = 0 V</text>
 
               <!-- Dos flechas limpias en el centro abierto -->
               <g id="flow-cues">
-                <line id="arr-i-line" x1="208" y1="168" x2="250" y2="168" stroke="#cbd5e1" stroke-width="1.9" marker-end="url(#arr-i)" />
-                <text id="cue-i" x="260" y="172" font-size="13" fill="#cbd5e1" class="svg-lbl">Corriente I (+ → −)</text>
+                <line id="arr-i-line" x1="208" y1="168" x2="250" y2="168" stroke="#d4d4d8" stroke-width="1.8" marker-end="url(#arr-i)" />
+                <text id="cue-i" x="260" y="172" font-size="12.8" fill="#d4d4d8" class="svg-lbl">Corriente I (+ → −)</text>
 
-                <line id="arr-e-line" x1="250" y1="196" x2="208" y2="196" stroke="#38bdf8" stroke-width="1.9" marker-end="url(#arr-e)" />
-                <text id="cue-e" x="260" y="200" font-size="13" fill="#bae6fd" class="svg-lbl">Electrones e⁻ (− → +)</text>
+                <line id="arr-e-line" x1="250" y1="196" x2="208" y2="196" stroke="#67c8f8" stroke-width="1.8" marker-end="url(#arr-e)" />
+                <text id="cue-e" x="260" y="200" font-size="12.8" fill="#bae6fd" class="svg-lbl">Electrones e⁻ (− → +)</text>
               </g>
 
               <!-- Etiquetas de bornes A y B -->
-              <text id="lbl-borne-a" x="84" y="346" text-anchor="middle" font-size="12.2" fill="#cbd5e1" class="svg-lbl">Borne A (+)</text>
-              <text id="lbl-borne-b" x="342" y="346" text-anchor="middle" font-size="12.2" fill="#94a3b8" class="svg-lbl">Borne B (−)</text>
+              <text id="lbl-borne-a" x="84" y="346" text-anchor="middle" font-size="12" fill="#d4d4d8" class="svg-lbl">Borne A (+)</text>
+              <text id="lbl-borne-b" x="342" y="346" text-anchor="middle" font-size="12" fill="#a1a1aa" class="svg-lbl">Borne B (−)</text>
             </g>
           </svg>
         </section>
@@ -281,45 +294,41 @@
           <div class="inspector-pane" data-insp-pane="metrics" role="tabpanel">
             <div class="kpi-grid">
               <div class="kpi-card">
-                <span class="kpi-lbl">Voltaje en bornes (<span class="tex" data-tex="V_{AB}">V_AB</span>)</span>
+                <span class="kpi-lbl">Voltaje en bornes (<span class="tex" data-tex="V_{AB}">V<sub>AB</sub></span>)</span>
                 <span class="kpi-val" id="kpi-vab">10,50 V</span>
                 <span class="kpi-sub is-blue" id="kpi-sub-vab">ε − Ir = 12,0 − 1,5 V</span>
               </div>
               <div class="kpi-card">
                 <span class="kpi-lbl">Corriente (<span class="tex" data-tex="I">I</span>)</span>
                 <span class="kpi-val" id="kpi-i">1,50 A</span>
-                <span class="kpi-sub is-ok" id="kpi-sub-i">R_tot = 8,00 Ω</span>
+                <span class="kpi-sub is-ok" id="kpi-sub-i">R<sub>tot</sub> = 8,00 Ω</span>
               </div>
             </div>
 
             <div class="eq-list">
               <div class="eq-row">
                 <span class="eq-left">
-                  <i class="lab2d-leg-dot" style="--c:#e2e8f0"></i>
                   <span>Elevación FEM (<span class="tex" data-tex="+\varepsilon">+ε</span>)</span>
                 </span>
                 <span class="eq-tag" id="tag-fem">+12,00 V</span>
               </div>
               <div class="eq-row">
                 <span class="eq-left">
-                  <i class="lab2d-leg-dot" style="--c:#f59e0b"></i>
                   <span>Caída interna (<span class="tex" data-tex="-Ir">−Ir</span>)</span>
                 </span>
-                <span class="eq-tag" id="tag-dr">−1,50 V</span>
+                <span class="eq-tag is-warm" id="tag-dr">−1,50 V</span>
               </div>
               <div class="eq-row">
                 <span class="eq-left">
-                  <i class="lab2d-leg-dot" style="--c:#94a3b8"></i>
                   <span>Caída en <span class="tex" data-tex="R_1">R₁</span> (<span class="tex" data-tex="-IR_1">−IR₁</span>)</span>
                 </span>
-                <span class="eq-tag" id="tag-dr1">−6,00 V</span>
+                <span class="eq-tag is-muted" id="tag-dr1">−6,00 V</span>
               </div>
               <div class="eq-row">
                 <span class="eq-left">
-                  <i class="lab2d-leg-dot" style="--c:#38bdf8"></i>
                   <span>Caída en <span class="tex" data-tex="R_2">R₂</span> (<span class="tex" data-tex="-IR_2">−IR₂</span>)</span>
                 </span>
-                <span class="eq-tag" id="tag-dr2">−4,50 V</span>
+                <span class="eq-tag is-muted" id="tag-dr2">−4,50 V</span>
               </div>
             </div>
 
@@ -329,28 +338,28 @@
                   <span class="metric-name">Potencial en borne <span class="tex" data-tex="A (+)">A (+)</span></span>
                   <span class="metric-val" id="m-va">10,50 V</span>
                 </div>
-                <div class="metric-track"><div class="metric-fill" id="bar-va" style="width:87.5%; background:#cbd5e1"></div></div>
+                <div class="metric-track"><div class="metric-fill" id="bar-va" style="width:87.5%; background:#d4d4d8"></div></div>
               </div>
               <div class="metric-row">
                 <div class="metric-top">
                   <span class="metric-name">Potencial en nodo <span class="tex" data-tex="C">C</span></span>
                   <span class="metric-val" id="m-vc">4,50 V</span>
                 </div>
-                <div class="metric-track"><div class="metric-fill" id="bar-vc" style="width:37.5%; background:#94a3b8"></div></div>
+                <div class="metric-track"><div class="metric-fill" id="bar-vc" style="width:37.5%; background:#a1a1aa"></div></div>
               </div>
               <div class="metric-row">
                 <div class="metric-top">
-                  <span class="metric-name">Eficiencia (<span class="tex" data-tex="\eta = V_{AB}/\varepsilon">η = V_AB/ε</span>)</span>
+                  <span class="metric-name">Eficiencia (<span class="tex" data-tex="\eta = V_{AB}/\varepsilon">η = V<sub>AB</sub>/ε</span>)</span>
                   <span class="metric-val" id="m-eff">87,5 %</span>
                 </div>
-                <div class="metric-track"><div class="metric-fill" id="bar-eff" style="width:87.5%; background:#38bdf8"></div></div>
+                <div class="metric-track"><div class="metric-fill" id="bar-eff" style="width:87.5%; background:#67c8f8"></div></div>
               </div>
               <div class="metric-row">
                 <div class="metric-top">
-                  <span class="metric-name">Calor perdido en fuente (<span class="tex" data-tex="P_r = I^2 r">P_r</span>)</span>
+                  <span class="metric-name">Calor perdido en fuente (<span class="tex" data-tex="P_r = I^2 r">P<sub>r</sub></span>)</span>
                   <span class="metric-val" id="m-pr">2,25 W</span>
                 </div>
-                <div class="metric-track"><div class="metric-fill" id="bar-pr" style="width:12.5%; background:#f59e0b"></div></div>
+                <div class="metric-track"><div class="metric-fill" id="bar-pr" style="width:12.5%; background:#e59843"></div></div>
               </div>
             </div>
 
@@ -365,86 +374,86 @@
               <div class="inspector-chart-head">
                 <span class="inspector-chart-title">Escalera de potencial <span class="tex" data-tex="V">V</span> en la malla</span>
                 <span class="legend">
-                  <span class="lab2d-leg-item"><i class="lab2d-leg-line" style="background:#f59e0b"></i><span><span class="tex" data-tex="V(s)">V(s)</span></span></span>
-                  <span class="lab2d-leg-item"><i class="lab2d-leg-line dashed" style="--c:#94a3b8"></i><span><span class="tex" data-tex="\varepsilon">ε</span></span></span>
+                  <span class="lab2d-leg-item"><i class="lab2d-leg-line" style="background:#e59843"></i><span><span class="tex" data-tex="V(s)">V(s)</span></span></span>
+                  <span class="lab2d-leg-item"><i class="lab2d-leg-line dashed" style="--c:#a1a1aa"></i><span><span class="tex" data-tex="\varepsilon">ε</span></span></span>
                 </span>
               </div>
               <svg id="svg-profile" viewBox="0 0 460 168" role="img" aria-label="Escalera de potencial eléctrico: sube en la FEM y baja al cruzar r, R1 y R2">
                 <defs>
                   <linearGradient id="prof-area-grad" x1="0%" y1="0%" x2="0%" y2="100%">
-                    <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.20" />
-                    <stop offset="100%" stop-color="#f59e0b" stop-opacity="0.01" />
+                    <stop offset="0%" stop-color="#e59843" stop-opacity="0.16" />
+                    <stop offset="100%" stop-color="#e59843" stop-opacity="0.01" />
                   </linearGradient>
                 </defs>
-                <rect width="460" height="168" fill="#07090f" />
-                <g stroke="rgba(255,255,255,0.045)" stroke-width="1">
+                <rect width="460" height="168" fill="#0b0c0e" />
+                <g stroke="rgba(255,255,255,0.048)" stroke-width="1">
                   <line x1="46" y1="38" x2="442" y2="38" />
                   <line x1="46" y1="72" x2="442" y2="72" />
                   <line x1="46" y1="106" x2="442" y2="106" />
                 </g>
                 <line x1="46" y1="14" x2="46" y2="138" stroke="rgba(255,255,255,0.16)" stroke-width="1" />
                 <line x1="46" y1="138" x2="442" y2="138" stroke="rgba(255,255,255,0.16)" stroke-width="1" />
-                <text x="38" y="23" font-size="12.4" class="svg-tick" text-anchor="end">V</text>
-                <text x="38" y="141" font-size="12.4" class="svg-tick" text-anchor="end">0</text>
-                <text id="prof-ymax" x="38" y="39" font-size="12.2" class="svg-tick" text-anchor="end">12 V</text>
+                <text x="38" y="23" font-size="12.2" class="svg-tick" text-anchor="end">V</text>
+                <text x="38" y="141" font-size="12.2" class="svg-tick" text-anchor="end">0</text>
+                <text id="prof-ymax" x="38" y="39" font-size="12" class="svg-tick" text-anchor="end">12 V</text>
 
-                <line id="prof-fem-line" x1="46" y1="30" x2="442" y2="30" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4 3" opacity="0.45" />
+                <line id="prof-fem-line" x1="46" y1="30" x2="442" y2="30" stroke="#a1a1aa" stroke-width="1" stroke-dasharray="4 3" opacity="0.45" />
                 <path id="prof-area" d="" fill="url(#prof-area-grad)" />
-                <path id="prof-path" d="" fill="none" stroke="#f59e0b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+                <path id="prof-path" d="" fill="none" stroke="#e59843" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
 
-                <circle id="pt-b1" cx="62" cy="138" r="3.8" fill="#64748b" stroke="#07090f" stroke-width="1.3" />
-                <circle id="pt-m" cx="114" cy="30" r="4" fill="#f8fafc" stroke="#07090f" stroke-width="1.3" />
-                <circle id="pt-a" cx="186" cy="44" r="4.2" fill="#f59e0b" stroke="#07090f" stroke-width="1.3" />
-                <circle id="pt-c" cx="306" cy="96" r="4" fill="#f59e0b" stroke="#07090f" stroke-width="1.3" />
-                <circle id="pt-b2" cx="424" cy="138" r="3.8" fill="#64748b" stroke="#07090f" stroke-width="1.3" />
+                <circle id="pt-b1" cx="62" cy="138" r="3.6" fill="#71717a" stroke="#0b0c0e" stroke-width="1.3" />
+                <circle id="pt-m" cx="114" cy="30" r="3.8" fill="#fafafa" stroke="#0b0c0e" stroke-width="1.3" />
+                <circle id="pt-a" cx="186" cy="44" r="4" fill="#e59843" stroke="#0b0c0e" stroke-width="1.3" />
+                <circle id="pt-c" cx="306" cy="96" r="3.8" fill="#e59843" stroke="#0b0c0e" stroke-width="1.3" />
+                <circle id="pt-b2" cx="424" cy="138" r="3.6" fill="#71717a" stroke="#0b0c0e" stroke-width="1.3" />
 
-                <text x="62" y="157" text-anchor="middle" font-size="12.2" fill="#94a3b8" class="svg-tick">B</text>
-                <text x="114" y="157" text-anchor="middle" font-size="12.2" fill="#cbd5e1" class="svg-tick">+ε</text>
-                <text x="186" y="157" text-anchor="middle" font-size="12.2" fill="#e2e8f0" class="svg-tick">A (+)</text>
-                <text x="306" y="157" text-anchor="middle" font-size="12.2" fill="#cbd5e1" class="svg-tick">C</text>
-                <text x="424" y="157" text-anchor="middle" font-size="12.2" fill="#94a3b8" class="svg-tick">B (0 V)</text>
+                <text x="62" y="157" text-anchor="middle" font-size="12" fill="#a1a1aa" class="svg-tick">B</text>
+                <text x="114" y="157" text-anchor="middle" font-size="12" fill="#d4d4d8" class="svg-tick">+ε</text>
+                <text x="186" y="157" text-anchor="middle" font-size="12" fill="#e4e4e7" class="svg-tick">A (+)</text>
+                <text x="306" y="157" text-anchor="middle" font-size="12" fill="#d4d4d8" class="svg-tick">C</text>
+                <text x="424" y="157" text-anchor="middle" font-size="12" fill="#a1a1aa" class="svg-tick">B (0 V)</text>
 
-                <text id="prof-lbl-a" x="186" y="30" text-anchor="middle" font-size="12.5" fill="#f8fafc" class="svg-num">10,5 V</text>
-                <text id="prof-lbl-c" x="306" y="84" text-anchor="middle" font-size="12.5" fill="#cbd5e1" class="svg-num">4,5 V</text>
+                <text id="prof-lbl-a" x="186" y="30" text-anchor="middle" font-size="12.2" fill="#f4f4f5" class="svg-num">10,5 V</text>
+                <text id="prof-lbl-c" x="306" y="84" text-anchor="middle" font-size="12.2" fill="#d4d4d8" class="svg-num">4,5 V</text>
               </svg>
             </div>
 
             <div class="inspector-chart-wrap">
               <div class="inspector-chart-head">
-                <span class="inspector-chart-title">Curva <span class="tex" data-tex="V_{AB}">V_AB</span> vs. corriente <span class="tex" data-tex="I">I</span></span>
+                <span class="inspector-chart-title">Curva <span class="tex" data-tex="V_{AB}">V<sub>AB</sub></span> vs. corriente <span class="tex" data-tex="I">I</span></span>
               </div>
               <svg id="svg-vi" viewBox="0 0 460 132" role="img" aria-label="Recta decreciente del voltaje entre bornes conforme aumenta la corriente">
                 <defs>
                   <linearGradient id="vi-area-grad" x1="0%" y1="0%" x2="0%" y2="100%">
-                    <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.18" />
-                    <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.01" />
+                    <stop offset="0%" stop-color="#67c8f8" stop-opacity="0.15" />
+                    <stop offset="100%" stop-color="#67c8f8" stop-opacity="0.01" />
                   </linearGradient>
                 </defs>
-                <rect width="460" height="132" fill="#07090f" />
-                <g stroke="rgba(255,255,255,0.045)" stroke-width="1">
+                <rect width="460" height="132" fill="#0b0c0e" />
+                <g stroke="rgba(255,255,255,0.048)" stroke-width="1">
                   <line x1="46" y1="42" x2="438" y2="42" />
                   <line x1="46" y1="74" x2="438" y2="74" />
                 </g>
                 <line x1="46" y1="14" x2="46" y2="104" stroke="rgba(255,255,255,0.16)" stroke-width="1" />
                 <line x1="46" y1="104" x2="438" y2="104" stroke="rgba(255,255,255,0.16)" stroke-width="1" />
-                <text x="38" y="23" font-size="12.4" class="svg-tick" text-anchor="end">V</text>
-                <text id="vi-icc-lbl" x="434" y="123" font-size="12.2" class="svg-tick" text-anchor="end">I_cc = 12,0 A</text>
-                <text id="vi-fem-lbl" x="438" y="24" text-anchor="end" font-size="12.2" fill="#94a3b8" class="svg-tick">Abierto: ε = 12,0 V</text>
+                <text x="38" y="23" font-size="12.2" class="svg-tick" text-anchor="end">V</text>
+                <text id="vi-icc-lbl" x="434" y="123" font-size="12" class="svg-tick" text-anchor="end">I<tspan baseline-shift="sub" font-size="8.6">cc</tspan> = 12,0 A</text>
+                <text id="vi-fem-lbl" x="438" y="24" text-anchor="end" font-size="12" fill="#a1a1aa" class="svg-tick">Abierto: ε = 12,0 V</text>
 
                 <path id="vi-area" d="M 46 104 L 46 24 L 418 104 Z" fill="url(#vi-area-grad)" />
-                <line id="vi-line" x1="46" y1="24" x2="418" y2="104" stroke="#38bdf8" stroke-width="2.4" stroke-linecap="round" />
+                <line id="vi-line" x1="46" y1="24" x2="418" y2="104" stroke="#67c8f8" stroke-width="2.2" stroke-linecap="round" />
                 <line id="vi-proj-x" x1="92" y1="34" x2="92" y2="104" stroke="rgba(255,255,255,0.22)" stroke-width="1" stroke-dasharray="3 3" />
                 <line id="vi-proj-y" x1="46" y1="34" x2="92" y2="34" stroke="rgba(255,255,255,0.22)" stroke-width="1" stroke-dasharray="3 3" />
-                <circle id="vi-dot-halo" cx="92" cy="34" r="9" fill="#f59e0b" fill-opacity="0.24" />
-                <circle id="vi-dot" cx="92" cy="34" r="4.8" fill="#f59e0b" stroke="#07090f" stroke-width="1.4" />
-                <text id="vi-dot-lbl" x="104" y="30" font-size="12.5" fill="#f8fafc" class="svg-num">1,5 A · 10,5 V</text>
+                <circle id="vi-dot-halo" cx="92" cy="34" r="8.5" fill="#e59843" fill-opacity="0.22" />
+                <circle id="vi-dot" cx="92" cy="34" r="4.5" fill="#e59843" stroke="#0b0c0e" stroke-width="1.4" />
+                <text id="vi-dot-lbl" x="104" y="30" font-size="12.2" fill="#f4f4f5" class="svg-num">1,5 A · 10,5 V</text>
               </svg>
             </div>
 
             <div class="rule-list">
               <div class="rule-card">
                 <span class="rule-title">1. Voltaje real en bornes (pérdida interna <span class="tex" data-tex="Ir">Ir</span>)</span>
-                <span class="rule-math"><span class="tex" data-tex="V_{AB} = \varepsilon - I r">V_AB = ε − Ir</span></span>
+                <span class="rule-math"><span class="tex" data-tex="V_{AB} = \varepsilon - I r">V<sub>AB</sub> = ε − Ir</span></span>
               </div>
               <div class="rule-card">
                 <span class="rule-title">2. Balance de malla (lo que sube <span class="tex" data-tex="\varepsilon">ε</span> cae en <span class="tex" data-tex="r, R_1, R_2">r, R₁, R₂</span>)</span>
@@ -462,7 +471,7 @@
   </div>
 
   <script src="./vendor/katex/katex.min.js"></script>
-  <script src="lab-core.js?v=12"></script>
+  <script src="lab-core.js?v=13"></script>
   <script>
     (function () {
       "use strict";
@@ -527,6 +536,7 @@
       const nodeBDot = document.getElementById("node-b-dot");
       const lblNodeC = document.getElementById("lbl-node-c");
       const nodeCDot = document.getElementById("node-c-dot");
+      const nodeCLeader = document.getElementById("node-c-leader");
       const flowCues = document.getElementById("flow-cues");
       const arrILine = document.getElementById("arr-i-line");
       const arrELine = document.getElementById("arr-e-line");
@@ -673,7 +683,7 @@
       for (let i = 0; i < N_ELECTRONS; i++) {
         const g = LabKit.svgEl("g", {}, elElectrons);
         const aura = LabKit.svgEl("circle", { cx: 0, cy: 0, r: 12.5, fill: "url(#e-aura-grad)", opacity: 0.75 }, g);
-        const core = LabKit.svgEl("circle", { cx: 0, cy: 0, r: 5.0, fill: "#e0f2fe", stroke: "#07090f", "stroke-width": 0.9 }, g);
+        const core = LabKit.svgEl("circle", { cx: 0, cy: 0, r: 5.0, fill: "#e0f2fe", stroke: "#0b0c0e", "stroke-width": 0.9 }, g);
         const sign = LabKit.svgEl("text", { x: 0, y: 2.5, "text-anchor": "middle", "font-size": 8.2, fill: "#071521", class: "svg-sign" }, g);
         sign.textContent = "−";
         eNodes.push({ g, aura, core });
@@ -726,9 +736,10 @@
           ampUnit.setAttribute("transform", "translate(-74, 0)");
 
           LabKit.setAttrs(nodeCDot, { cx: 262, cy: 68 });
+          LabKit.setAttrs(nodeCLeader, { x1: 262, y1: 74, x2: 262, y2: 112, opacity: "1" });
           LabKit.setAttrs(lblR1, { x: 173, y: 38 });
           LabKit.setAttrs(lblDropR1, { x: 173, y: 108 });
-          LabKit.setAttrs(lblNodeC, { x: 262, y: 38 });
+          LabKit.setAttrs(lblNodeC, { x: 262, y: 127 });
           LabKit.setAttrs(lblR2, { x: 351, y: 38 });
           LabKit.setAttrs(lblDropR2, { x: 351, y: 108 });
 
@@ -737,10 +748,10 @@
           LabKit.setAttrs(nodeBDot, { cx: 464, cy: 146 });
           LabKit.setAttrs(lblNodeB, { x: 450, y: 150 });
 
-          LabKit.setAttrs(arrILine, { x1: 120, y1: 176, x2: 160, y2: 176 });
-          LabKit.setAttrs(cueI, { x: 170, y: 180 });
-          LabKit.setAttrs(arrELine, { x1: 160, y1: 204, x2: 120, y2: 204 });
-          LabKit.setAttrs(cueE, { x: 170, y: 208 });
+          LabKit.setAttrs(arrILine, { x1: 116, y1: 178, x2: 156, y2: 178 });
+          LabKit.setAttrs(cueI, { x: 166, y: 182 });
+          LabKit.setAttrs(arrELine, { x1: 156, y1: 205, x2: 116, y2: 205 });
+          LabKit.setAttrs(cueE, { x: 166, y: 209 });
 
           LabKit.setAttrs(lblBorneA, { x: 64, y: 348 });
           LabKit.setAttrs(lblBorneB, { x: 282, y: 348 });
@@ -766,11 +777,12 @@
           ampUnit.removeAttribute("transform");
 
           LabKit.setAttrs(nodeCDot, { cx: 340, cy: 76 });
+          nodeCLeader.setAttribute("opacity", "0");
           LabKit.setAttrs(lblR1, { x: 237, y: 45 });
-          LabKit.setAttrs(lblDropR1, { x: 237, y: 115 });
+          LabKit.setAttrs(lblDropR1, { x: 237, y: 114 });
           LabKit.setAttrs(lblNodeC, { x: 340, y: 45 });
           LabKit.setAttrs(lblR2, { x: 443, y: 45 });
-          LabKit.setAttrs(lblDropR2, { x: 443, y: 115 });
+          LabKit.setAttrs(lblDropR2, { x: 443, y: 114 });
 
           LabKit.setAttrs(nodeADot, { cx: 46, cy: 182 });
           LabKit.setAttrs(lblNodeA, { x: 60, y: 186 });
@@ -883,6 +895,10 @@
         return 1.0;
       }
 
+      function setSvgSub(el, pre, sub, post) {
+        el.innerHTML = `${pre}<tspan baseline-shift="sub" font-size="0.72em">${sub}</tspan>${post}`;
+      }
+
       function updateUI() {
         const c = computeCircuit();
         currentSim = c;
@@ -894,55 +910,55 @@
 
         if (state.mode === "closed") {
           regimeTxt.textContent = "Bajo carga";
-          regimeTxt.style.color = "#f1f5f9";
+          regimeTxt.style.color = "#f4f4f5";
         } else if (state.mode === "open") {
-          regimeTxt.textContent = "Abierto (V_AB = ε)";
-          regimeTxt.style.color = "#7dd3fc";
+          regimeTxt.innerHTML = "Abierto (V<sub>AB</sub> = ε)";
+          regimeTxt.style.color = "#8fd3f8";
         } else {
           regimeTxt.textContent = "Cortocircuito";
-          regimeTxt.style.color = "#fbbf24";
+          regimeTxt.style.color = "#e8ba74";
         }
-        stepNote.textContent = `V_AB = ${LabKit.fmt(c.vA, 2)} V · I = ${LabKit.fmt(c.I, 2)} A`;
+        stepNote.innerHTML = `V<sub>AB</sub> = ${LabKit.fmt(c.vA, 2)} V · I = ${LabKit.fmt(c.I, 2)} A`;
 
         // Interruptor, cables monocromos y visibilidad
         const swEnd = layout.swSpan - 4;
         if (state.mode === "open") {
-          LabKit.setAttrs(swArm, { x2: String(swEnd - 4), y2: "-18", stroke: "#f59e0b" });
-          LabKit.setAttrs(swHandle, { cx: String(swEnd - 4), cy: "-18", fill: "#f59e0b" });
+          LabKit.setAttrs(swArm, { x2: String(swEnd - 4), y2: "-18", stroke: "#e59843" });
+          LabKit.setAttrs(swHandle, { cx: String(swEnd - 4), cy: "-18", fill: "#e59843" });
           swLbl.textContent = "S abierto";
-          swLbl.setAttribute("fill", "#fbbf24");
-          wireHi1.setAttribute("stroke", "#e2e8f0");
-          wireHi2.setAttribute("stroke", "#475569");
-          wireMid.setAttribute("stroke", "#475569");
-          wireLo1.setAttribute("stroke", "#475569");
+          swLbl.setAttribute("fill", "#e8ba74");
+          wireHi1.setAttribute("stroke", "#e4e4e7");
+          wireHi2.setAttribute("stroke", "#52525b");
+          wireMid.setAttribute("stroke", "#52525b");
+          wireLo1.setAttribute("stroke", "#52525b");
           grpR1.setAttribute("opacity", "0.65");
           grpR2.setAttribute("opacity", "0.65");
           shortShunt.setAttribute("opacity", "0");
-          flowCues.setAttribute("opacity", "0.45");
+          flowCues.setAttribute("opacity", "0.52");
           cueI.textContent = "Sin corriente (I = 0)";
-          cueE.textContent = "Bornes miden V_AB = ε";
+          setSvgSub(cueE, "Bornes miden V", "AB", " = ε");
         } else if (state.mode === "short") {
-          LabKit.setAttrs(swArm, { x2: String(swEnd), y2: "0", stroke: "#64748b" });
-          LabKit.setAttrs(swHandle, { cx: String(swEnd), cy: "0", fill: "#64748b" });
+          LabKit.setAttrs(swArm, { x2: String(swEnd), y2: "0", stroke: "#71717a" });
+          LabKit.setAttrs(swHandle, { cx: String(swEnd), cy: "0", fill: "#71717a" });
           swLbl.textContent = "S cerrado";
-          swLbl.setAttribute("fill", "#64748b");
-          wireHi1.setAttribute("stroke", "#64748b");
-          wireHi2.setAttribute("stroke", "#334155");
-          wireMid.setAttribute("stroke", "#334155");
-          wireLo1.setAttribute("stroke", "#64748b");
+          swLbl.setAttribute("fill", "#71717a");
+          wireHi1.setAttribute("stroke", "#71717a");
+          wireHi2.setAttribute("stroke", "#3f3f46");
+          wireMid.setAttribute("stroke", "#3f3f46");
+          wireLo1.setAttribute("stroke", "#71717a");
           grpR1.setAttribute("opacity", "0.28");
           grpR2.setAttribute("opacity", "0.28");
           shortShunt.setAttribute("opacity", "1");
           flowCues.setAttribute("opacity", "0");
         } else {
-          LabKit.setAttrs(swArm, { x2: String(swEnd), y2: "0", stroke: "#cbd5e1" });
-          LabKit.setAttrs(swHandle, { cx: String(swEnd), cy: "0", fill: "#f8fafc" });
+          LabKit.setAttrs(swArm, { x2: String(swEnd), y2: "0", stroke: "#d4d4d8" });
+          LabKit.setAttrs(swHandle, { cx: String(swEnd), cy: "0", fill: "#fafafa" });
           swLbl.textContent = "S cerrado";
-          swLbl.setAttribute("fill", "#94a3b8");
-          wireHi1.setAttribute("stroke", "#cbd5e1");
-          wireHi2.setAttribute("stroke", "#cbd5e1");
-          wireMid.setAttribute("stroke", "#7c8aa0");
-          wireLo1.setAttribute("stroke", "#475569");
+          swLbl.setAttribute("fill", "#a1a1aa");
+          wireHi1.setAttribute("stroke", "#d4d4d8");
+          wireHi2.setAttribute("stroke", "#d4d4d8");
+          wireMid.setAttribute("stroke", "#8b8e98");
+          wireLo1.setAttribute("stroke", "#52525b");
           grpR1.setAttribute("opacity", "1");
           grpR2.setAttribute("opacity", "1");
           shortShunt.setAttribute("opacity", "0");
@@ -952,32 +968,32 @@
         }
 
         // Halo térmico discreto proporcional a I²R
-        riHeat.setAttribute("fill-opacity", LabKit.clamp(c.pR / 60, 0.03, 0.48).toFixed(2));
-        r1Heat.setAttribute("fill-opacity", LabKit.clamp(c.pR1 / 50, 0.03, 0.36).toFixed(2));
-        r2Heat.setAttribute("fill-opacity", LabKit.clamp(c.pR2 / 50, 0.03, 0.36).toFixed(2));
-        femPumpGlow.setAttribute("fill-opacity", c.I > 0.01 ? LabKit.clamp(0.08 + (c.I / Math.max(1, c.Icc)) * 0.18, 0.08, 0.26).toFixed(2) : "0.05");
+        riHeat.setAttribute("fill-opacity", LabKit.clamp(c.pR / 60, 0.03, 0.44).toFixed(2));
+        r1Heat.setAttribute("fill-opacity", LabKit.clamp(c.pR1 / 50, 0.03, 0.34).toFixed(2));
+        r2Heat.setAttribute("fill-opacity", LabKit.clamp(c.pR2 / 50, 0.03, 0.34).toFixed(2));
+        femPumpGlow.setAttribute("fill-opacity", c.I > 0.01 ? LabKit.clamp(0.06 + (c.I / Math.max(1, c.Icc)) * 0.16, 0.06, 0.22).toFixed(2) : "0.04");
 
-        // Etiquetas del circuito
+        // Etiquetas del circuito con subíndices tipográficos reales
         lblR1.textContent = `R₁ = ${LabKit.fmt(c.r1, 1)} Ω`;
         lblDropR1.textContent = c.dR1 > 0.005 ? `−${LabKit.fmt(c.dR1, 2)} V` : "0,00 V";
         lblR2.textContent = `R₂ = ${LabKit.fmt(c.r2, 1)} Ω`;
         lblDropR2.textContent = c.dR2 > 0.005 ? `−${LabKit.fmt(c.dR2, 2)} V` : "0,00 V";
-        lblNodeA.textContent = `V_A = ${LabKit.fmt(c.vA, 2)} V`;
-        nodeADot.setAttribute("fill", state.mode === "short" ? "#64748b" : "#e2e8f0");
+        setSvgSub(lblNodeA, "V", "A", ` = ${LabKit.fmt(c.vA, 2)} V`);
+        nodeADot.setAttribute("stroke", state.mode === "short" ? "#71717a" : "#e4e4e7");
         lblNodeC.textContent = `C: ${LabKit.fmt(c.vC, 2)} V`;
-        nodeCDot.setAttribute("fill", c.vC > 0.01 ? "#94a3b8" : "#475569");
+        nodeCDot.setAttribute("stroke", c.vC > 0.01 ? "#a1a1aa" : "#52525b");
 
         // Fuente Real
-        srcAccent.setAttribute("fill", state.mode === "short" ? "#f59e0b" : "#cbd5e1");
-        vmRead.textContent = `V_AB = ${LabKit.fmt(c.vA, 2)} V`;
+        srcAccent.setAttribute("fill", state.mode === "short" ? "#e59843" : "#d4d4d8");
+        setSvgSub(vmRead, "V", "AB", ` = ${LabKit.fmt(c.vA, 2)} V`);
         lblRi.textContent = c.dR > 0.005 ? `r: −${LabKit.fmt(c.dR, 2)} V` : "r: 0,00 V";
         lblFemVal.textContent = `ε = ${LabKit.fmt(c.fem, 1)} V`;
 
         // Amperímetro minimalista
-        const amCol = state.mode === "short" ? "#f59e0b" : state.mode === "open" ? "#64748b" : "#38bdf8";
+        const amCol = state.mode === "short" ? "#e59843" : state.mode === "open" ? "#71717a" : "#67c8f8";
         amAccent.setAttribute("fill", amCol);
         amRead.textContent = `${LabKit.fmt(c.I, 2)} A`;
-        amRead.setAttribute("fill", state.mode === "short" ? "#fde68a" : state.mode === "open" ? "#94a3b8" : "#f8fafc");
+        amRead.setAttribute("fill", state.mode === "short" ? "#f3d299" : state.mode === "open" ? "#a1a1aa" : "#fafafa");
         const iFrac = LabKit.clamp(c.I / Math.max(0.1, c.Icc), 0, 1);
         amBar.setAttribute("width", (iFrac * 110).toFixed(1));
         amBar.setAttribute("fill", amCol);
@@ -985,14 +1001,14 @@
         // Inspector: KPIs y balance
         kpiVab.textContent = `${LabKit.fmt(c.vA, 2)} V`;
         kpiSubVab.textContent = state.mode === "open"
-          ? "I = 0 → sin caída interna"
+          ? "I = 0 · sin caída interna"
           : `ε − Ir = ${LabKit.fmt(c.fem, 1)} − ${LabKit.fmt(c.dR, 2)} V`;
         kpiI.textContent = `${LabKit.fmt(c.I, 2)} A`;
-        kpiSubI.textContent = state.mode === "short"
-          ? `I_cc = ε / r (${LabKit.fmt(c.ri, 2)} Ω)`
+        kpiSubI.innerHTML = state.mode === "short"
+          ? `I<sub>cc</sub> = ε / r (${LabKit.fmt(c.ri, 2)} Ω)`
           : state.mode === "open"
             ? "Rama externa abierta"
-            : `R_tot = ${LabKit.fmt(c.ri + c.rExt, 2)} Ω`;
+            : `R<sub>tot</sub> = ${LabKit.fmt(c.ri + c.rExt, 2)} Ω`;
 
         tagFem.textContent = `+${LabKit.fmt(c.fem, 2)} V`;
         tagDr.textContent = c.dR > 0.005 ? `−${LabKit.fmt(c.dR, 2)} V` : "0,00 V";
@@ -1050,7 +1066,7 @@
 
         // Curva característica V_AB vs I (#svg-vi, viewBox 460x132)
         viFemLbl.textContent = `Abierto: ε = ${LabKit.fmt(c.fem, 1)} V`;
-        viIccLbl.textContent = `I_cc = ${LabKit.fmt(c.Icc, 1)} A`;
+        setSvgSub(viIccLbl, "I", "cc", ` = ${LabKit.fmt(c.Icc, 1)} A`);
         const px = 46 + LabKit.clamp(c.I / Math.max(0.1, c.Icc), 0, 1) * 372;
         const py = 104 - LabKit.clamp(c.vA / Math.max(0.1, c.fem), 0, 1) * 80;
 
@@ -1069,9 +1085,9 @@
         if (lastCaptionMode !== state.mode) {
           lastCaptionMode = state.mode;
           if (state.mode === "open") {
-            elCaption.innerHTML = '<strong>Circuito abierto (<span class="tex" data-tex="I = 0">I = 0</span>):</strong> sin corriente no hay pérdida interna (<span class="tex" data-tex="Ir = 0">Ir = 0</span>) y el voltaje en bornes iguala a la FEM (<span class="tex" data-tex="V_{AB} = \\varepsilon">V_AB = ε</span>).';
+            elCaption.innerHTML = '<strong>Circuito abierto (<span class="tex" data-tex="I = 0">I = 0</span>):</strong> sin corriente no hay pérdida interna (<span class="tex" data-tex="Ir = 0">Ir = 0</span>) y el voltaje en bornes iguala a la FEM (<span class="tex" data-tex="V_{AB} = \\varepsilon">V<sub>AB</sub> = ε</span>).';
           } else if (state.mode === "short") {
-            elCaption.innerHTML = '<strong>Cortocircuito (<span class="tex" data-tex="R_{\\text{ext}} = 0">R_ext = 0</span>):</strong> los electrones regresan directo por el puente; toda la energía se disipa dentro de <span class="tex" data-tex="r">r</span> y <span class="tex" data-tex="V_{AB} = 0">V_AB = 0</span>.';
+            elCaption.innerHTML = '<strong>Cortocircuito (<span class="tex" data-tex="R_{\\text{ext}} = 0">R<sub>ext</sub> = 0</span>):</strong> los electrones regresan directo por el puente; toda la energía se disipa dentro de <span class="tex" data-tex="r">r</span> y <span class="tex" data-tex="V_{AB} = 0">V<sub>AB</sub> = 0</span>.';
           } else {
             elCaption.innerHTML = '<strong>Caída de potencial visible:</strong> los electrones salen de <span class="tex" data-tex="B(-)">B(−)</span> con máxima energía (halo brillante), pierden energía y disipan calor al cruzar <span class="tex" data-tex="R_2">R₂</span> y <span class="tex" data-tex="R_1">R₁</span> (su halo se apaga progresivamente), y la FEM (<span class="tex" data-tex="\\varepsilon">ε</span>) los recarga dentro de la fuente.';
           }

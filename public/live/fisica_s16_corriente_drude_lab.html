@@ -5,19 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>UNI • Física S16 — Corriente Eléctrica, Ley de Ohm y Modelo de Drude</title>
   <link rel="stylesheet" href="./vendor/katex/katex.min.css" />
-  <link rel="stylesheet" href="lab-core.css?v=12" />
+  <link rel="stylesheet" href="lab-core.css?v=13" />
 </head>
 <body>
   <div class="wrap">
     <!-- Barra superior de controles + estado en vivo sin píldoras -->
     <div class="control-row">
       <div class="btn-group" id="mode-group" role="group" aria-label="Régimen de conducción">
-        <button type="button" class="step-btn active" data-mode="drude" aria-pressed="true">1. Modelo Drude</button>
-        <button type="button" class="step-btn" data-mode="thermal" aria-pressed="false">2. Pouillet y <span class="tex" data-tex="T">T</span></button>
-        <button type="button" class="step-btn" data-mode="stretch" aria-pressed="false">3. Estiramiento</button>
+        <button type="button" class="step-btn active" data-mode="drude" aria-pressed="true">1. Drude</button>
+        <button type="button" class="step-btn" data-mode="thermal" aria-pressed="false">2. Pouillet (<span class="tex" data-tex="T">T</span>)</button>
+        <button type="button" class="step-btn" data-mode="stretch" aria-pressed="false">3. Estirar</button>
       </div>
       <div class="btn-group">
-        <button type="button" class="step-btn" id="btn-slow" aria-pressed="false">Cámara lenta</button>
+        <button type="button" class="step-btn" id="btn-slow" aria-pressed="false">Lento</button>
         <button type="button" class="step-btn" id="btn-reset">Reiniciar</button>
       </div>
       <div class="cockpit-meta" aria-live="polite">
@@ -27,24 +27,24 @@
       </div>
     </div>
 
-    <!-- Franja horizontal de controles directos (siempre accesibles sin cambiar de pestaña) -->
+    <!-- Franja unificada de parámetros directos -->
     <div class="sliders-wrap">
       <div class="sliders">
-        <div class="slider-box" style="--c:#f59e0b">
+        <div class="slider-box">
           <div class="slider-top">
-            <span>Voltaje de batería (<span class="tex" data-tex="\Delta V">ΔV</span>)</span>
+            <span>Voltaje (<span class="tex" data-tex="\Delta V">ΔV</span>)</span>
             <span class="val tabnum" id="val-v">12,0 V</span>
           </div>
           <input id="sl-v" type="range" min="0" max="24" step="0.5" value="12" aria-label="Voltaje de batería" />
         </div>
-        <div class="slider-box" style="--c:#38bdf8">
+        <div class="slider-box">
           <div class="slider-top">
             <span id="lbl-p2">Temperatura (<span class="tex" data-tex="T">T</span>)</span>
             <span class="val tabnum" id="val-p2">300 K</span>
           </div>
           <input id="sl-p2" type="range" min="200" max="600" step="10" value="300" aria-label="Temperatura o factor de estiramiento" />
         </div>
-        <div class="slider-box" style="--c:#34d399">
+        <div class="slider-box">
           <div class="slider-top">
             <span>Longitud (<span class="tex" data-tex="L">L</span>)</span>
             <span class="val tabnum" id="val-l">2,0 m</span>
@@ -61,15 +61,15 @@
           <div class="panel-head">
             <span class="panel-title">Circuito DC · corte microscópico del conductor de cobre</span>
             <span class="legend">
-              <span class="lab2d-leg-item"><i class="lab2d-leg-line" style="background:#f59e0b"></i><span><span class="tex" data-tex="\vec{E},\;I">E, I</span> (+ → −)</span></span>
-              <span class="lab2d-leg-item"><i class="lab2d-leg-dot" style="--c:#38bdf8"></i><span><span class="tex" data-tex="e^-">e⁻</span> testigo</span></span>
-              <span class="lab2d-leg-item"><i class="lab2d-leg-dot open" style="--c:#d97706"></i><span>Iones <span class="tex" data-tex="\text{Cu}^+">Cu⁺</span></span></span>
+              <span class="lab2d-leg-item"><i class="lab2d-leg-line" style="background:#e59843"></i><span><span class="tex" data-tex="\vec{E},\;I">E, I</span> (+ → −)</span></span>
+              <span class="lab2d-leg-item"><i class="lab2d-leg-dot" style="--c:#67c8f8"></i><span><span class="tex" data-tex="e^-">e⁻</span> testigo</span></span>
+              <span class="lab2d-leg-item"><i class="lab2d-leg-dot open" style="--c:#c27a57"></i><span>Iones <span class="tex" data-tex="\text{Cu}^+">Cu⁺</span></span></span>
             </span>
           </div>
           <svg id="svg-stage" viewBox="16 8 668 386" role="img" aria-label="Circuito con fuente DC, amperímetro y corte microscópico de un conductor de cobre con electrones chocando contra iones">
             <defs>
-              <pattern id="stage-grid" width="28" height="28" patternUnits="userSpaceOnUse">
-                <path d="M 28 0 L 0 0 0 28" fill="none" stroke="rgba(255,255,255,0.032)" stroke-width="1" />
+              <pattern id="stage-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+                <circle cx="12" cy="12" r="0.75" fill="rgba(255,255,255,0.068)" />
               </pattern>
 
               <!-- Cilindro metálico satinado del conductor (frío/normal y caliente) -->
@@ -82,10 +82,10 @@
                 <stop offset="100%" stop-color="#22130e" />
               </linearGradient>
               <linearGradient id="copper-heat" x1="0%" y1="0%" x2="0%" y2="100%">
-                <stop offset="0%" stop-color="#ef4444" stop-opacity="0.72" />
-                <stop offset="28%" stop-color="#fb923c" stop-opacity="0.88" />
-                <stop offset="65%" stop-color="#dc2626" stop-opacity="0.72" />
-                <stop offset="100%" stop-color="#7f1d1d" stop-opacity="0.82" />
+                <stop offset="0%" stop-color="#dc4a3a" stop-opacity="0.70" />
+                <stop offset="28%" stop-color="#e88a45" stop-opacity="0.86" />
+                <stop offset="65%" stop-color="#c2362a" stop-opacity="0.70" />
+                <stop offset="100%" stop-color="#74201b" stop-opacity="0.80" />
               </linearGradient>
               <radialGradient id="copper-cap" cx="38%" cy="35%" r="65%">
                 <stop offset="0%" stop-color="#ecc0a4" />
@@ -93,19 +93,19 @@
                 <stop offset="100%" stop-color="#3e2318" />
               </radialGradient>
               <linearGradient id="cutaway-glass" x1="0%" y1="0%" x2="0%" y2="100%">
-                <stop offset="0%" stop-color="#070a12" />
-                <stop offset="48%" stop-color="#0b101c" />
-                <stop offset="100%" stop-color="#06080f" />
+                <stop offset="0%" stop-color="#090a0d" />
+                <stop offset="48%" stop-color="#0f1116" />
+                <stop offset="100%" stop-color="#08090c" />
               </linearGradient>
               <linearGradient id="clamp-pos" x1="0%" y1="0%" x2="0%" y2="100%">
-                <stop offset="0%" stop-color="#f87171" />
-                <stop offset="48%" stop-color="#dc2626" />
-                <stop offset="100%" stop-color="#7f1d1d" />
+                <stop offset="0%" stop-color="#d4736c" />
+                <stop offset="48%" stop-color="#a8433d" />
+                <stop offset="100%" stop-color="#5c2421" />
               </linearGradient>
               <linearGradient id="clamp-neg" x1="0%" y1="0%" x2="0%" y2="100%">
-                <stop offset="0%" stop-color="#7dd3fc" />
-                <stop offset="48%" stop-color="#2563eb" />
-                <stop offset="100%" stop-color="#172554" />
+                <stop offset="0%" stop-color="#8cb7de" />
+                <stop offset="48%" stop-color="#48739e" />
+                <stop offset="100%" stop-color="#22384f" />
               </linearGradient>
 
               <!-- Esferas 3D para iones metálicos y electrones -->
@@ -116,35 +116,35 @@
               </radialGradient>
               <radialGradient id="ion-grad-hot" cx="35%" cy="32%" r="68%">
                 <stop offset="0%" stop-color="#fef08a" />
-                <stop offset="48%" stop-color="#f97316" />
-                <stop offset="100%" stop-color="#991b1b" />
+                <stop offset="48%" stop-color="#e58035" />
+                <stop offset="100%" stop-color="#8c231c" />
               </radialGradient>
               <radialGradient id="ion-grad-hit" cx="35%" cy="32%" r="68%">
                 <stop offset="0%" stop-color="#ffffff" />
-                <stop offset="50%" stop-color="#fbbf24" />
-                <stop offset="100%" stop-color="#b45309" />
+                <stop offset="50%" stop-color="#f0b64e" />
+                <stop offset="100%" stop-color="#a35212" />
               </radialGradient>
               <radialGradient id="elec-grad" cx="35%" cy="30%" r="70%">
-                <stop offset="0%" stop-color="#e0f2fe" />
-                <stop offset="52%" stop-color="#38bdf8" />
-                <stop offset="100%" stop-color="#0369a1" />
+                <stop offset="0%" stop-color="#e6f6ff" />
+                <stop offset="52%" stop-color="#67c8f8" />
+                <stop offset="100%" stop-color="#1d6fa0" />
               </radialGradient>
               <radialGradient id="tracer-grad" cx="35%" cy="30%" r="70%">
                 <stop offset="0%" stop-color="#ffffff" />
-                <stop offset="45%" stop-color="#67e8f9" />
-                <stop offset="100%" stop-color="#0284c7" />
+                <stop offset="45%" stop-color="#8be0ff" />
+                <stop offset="100%" stop-color="#0f7ab3" />
               </radialGradient>
 
               <clipPath id="stage-clip">
-                <rect x="0" y="0" width="700" height="404" rx="8" />
+                <rect x="0" y="0" width="700" height="404" rx="6" />
               </clipPath>
               <clipPath id="cutaway-clip">
-                <rect id="cutaway-clip-rect" x="150" y="124" width="400" height="124" rx="10" />
+                <rect id="cutaway-clip-rect" x="150" y="124" width="400" height="124" rx="8" />
               </clipPath>
             </defs>
 
-            <rect x="0" y="0" width="700" height="404" rx="8" fill="#07090f" />
-            <rect x="0" y="0" width="700" height="404" rx="8" fill="url(#stage-grid)" />
+            <rect x="0" y="0" width="700" height="404" rx="6" fill="#0b0c0e" />
+            <rect x="0" y="0" width="700" height="404" rx="6" fill="url(#stage-grid)" />
 
             <g clip-path="url(#stage-clip)">
               <g id="circuit-layer"></g>
@@ -180,13 +180,13 @@
             <div class="kpi-grid">
               <div class="kpi-card">
                 <span class="kpi-lbl">Corriente (<span class="tex" data-tex="I">I</span>)</span>
-                <span class="kpi-val" id="kpi-i" style="color:#f59e0b">2,40 A</span>
+                <span class="kpi-val" id="kpi-i">2,40 A</span>
                 <span class="kpi-sub is-blue" id="kpi-sub-i">ΔV = 12,0 V</span>
               </div>
               <div class="kpi-card">
                 <span class="kpi-lbl">Resistencia (<span class="tex" data-tex="R">R</span>)</span>
-                <span class="kpi-val" id="kpi-r" style="color:#34d399">5,00 Ω</span>
-                <span class="kpi-sub is-ok" id="kpi-sub-r">τ = 1,00 τ₀</span>
+                <span class="kpi-val" id="kpi-r">5,00 Ω</span>
+                <span class="kpi-sub is-ok" id="kpi-sub-r">τ = 1,00 τ<sub>0</sub></span>
               </div>
             </div>
 
@@ -194,35 +194,35 @@
               <div class="metric-row" id="row-e">
                 <div class="metric-top">
                   <span class="metric-name">Campo eléctrico (<span class="tex" data-tex="E = \Delta V / L">E = ΔV / L</span>)</span>
-                  <span class="metric-val" id="stat-e" style="color:#f59e0b">6,0 V/m</span>
+                  <span class="metric-val" id="stat-e">6,0 V/m</span>
                 </div>
-                <div class="metric-track"><div class="metric-fill" id="bar-e" style="width:25%; background:#f59e0b"></div></div>
+                <div class="metric-track"><div class="metric-fill" id="bar-e" style="width:25%; background:#d4d4d8"></div></div>
               </div>
               <div class="metric-row" id="row-vd">
                 <div class="metric-top">
-                  <span class="metric-name">Arrastre (<span class="tex" data-tex="v_d = eE\tau / m">vᵈ = eEτ / m</span>)</span>
-                  <span class="metric-val" id="stat-vd" style="color:#38bdf8">4,20 mm/s</span>
+                  <span class="metric-name">Arrastre (<span class="tex" data-tex="v_d = eE\tau / m">v<sub>d</sub> = eEτ / m</span>)</span>
+                  <span class="metric-val" id="stat-vd">4,20 mm/s</span>
                 </div>
-                <div class="metric-track"><div class="metric-fill" id="bar-vd" style="width:35%; background:#38bdf8"></div></div>
+                <div class="metric-track"><div class="metric-fill" id="bar-vd" style="width:35%; background:#67c8f8"></div></div>
               </div>
               <div class="metric-row" id="row-j">
                 <div class="metric-top">
                   <span class="metric-name">Densidad (<span class="tex" data-tex="J = I / A">J = I / A</span>)</span>
-                  <span class="metric-val" id="stat-j" style="color:#c4b5fd">1,20 A/mm²</span>
+                  <span class="metric-val" id="stat-j">1,20 A/mm²</span>
                 </div>
-                <div class="metric-track"><div class="metric-fill" id="bar-j" style="width:30%; background:#c4b5fd"></div></div>
+                <div class="metric-track"><div class="metric-fill" id="bar-j" style="width:30%; background:#a1a1aa"></div></div>
               </div>
               <div class="metric-row" id="row-p">
                 <div class="metric-top">
                   <span class="metric-name">Potencia Joule (<span class="tex" data-tex="P = I^2 R">P = I²R</span>)</span>
-                  <span class="metric-val" id="stat-p" style="color:#fb923c">28,8 W</span>
+                  <span class="metric-val" id="stat-p">28,8 W</span>
                 </div>
-                <div class="metric-track"><div class="metric-fill" id="bar-p" style="width:24%; background:#fb923c"></div></div>
+                <div class="metric-track"><div class="metric-fill" id="bar-p" style="width:24%; background:#e59843"></div></div>
               </div>
             </div>
 
             <div class="status-banner" id="status-box">
-              <span class="tex" data-tex="v_d = \dfrac{eE\tau}{m} \quad\cdot\quad E = \dfrac{\Delta V}{L}">vd = eEτ/m · E = ΔV/L</span>
+              <span class="tex" data-tex="v_d = \dfrac{eE\tau}{m} \quad\cdot\quad E = \dfrac{\Delta V}{L}">v<sub>d</sub> = eEτ/m · E = ΔV/L</span>
             </div>
           </div>
 
@@ -232,21 +232,21 @@
               <div class="inspector-chart-head">
                 <span class="inspector-chart-title">Curva característica <span class="tex" data-tex="I">I</span> vs. <span class="tex" data-tex="\Delta V">ΔV</span></span>
                 <span class="legend">
-                  <span class="lab2d-leg-item"><i class="lab2d-leg-line" style="background:#34d399"></i><span>Óhmico (<span class="tex" data-tex="1/R">1/R</span>)</span></span>
-                  <span class="lab2d-leg-item"><i class="lab2d-leg-line dashed" style="--c:#f59e0b"></i><span>Filamento</span></span>
+                  <span class="lab2d-leg-item"><i class="lab2d-leg-line" style="background:#67c8f8"></i><span>Óhmico (<span class="tex" data-tex="1/R">1/R</span>)</span></span>
+                  <span class="lab2d-leg-item"><i class="lab2d-leg-line dashed" style="--c:#e59843"></i><span>Filamento</span></span>
                 </span>
               </div>
               <svg id="svg-chart" viewBox="0 0 540 198" role="img" aria-label="Curva corriente versus voltaje para material óhmico y filamento no óhmico">
                 <defs>
                   <linearGradient id="ohm-area-grad" x1="0%" y1="0%" x2="0%" y2="100%">
-                    <stop offset="0%" stop-color="#34d399" stop-opacity="0.22" />
-                    <stop offset="100%" stop-color="#34d399" stop-opacity="0.0" />
+                    <stop offset="0%" stop-color="#67c8f8" stop-opacity="0.16" />
+                    <stop offset="100%" stop-color="#67c8f8" stop-opacity="0.0" />
                   </linearGradient>
                   <clipPath id="chart-clip">
-                    <rect x="0" y="0" width="540" height="198" rx="6" />
+                    <rect x="0" y="0" width="540" height="198" rx="4" />
                   </clipPath>
                 </defs>
-                <rect x="0" y="0" width="540" height="198" rx="6" fill="#07090f" />
+                <rect x="0" y="0" width="540" height="198" rx="4" fill="#0b0c0e" />
                 <g clip-path="url(#chart-clip)">
                   <g id="chart-grid"></g>
                   <g id="chart-data"></g>
@@ -275,7 +275,7 @@
   </div>
 
   <script src="./vendor/katex/katex.min.js"></script>
-  <script src="lab-core.js?v=12"></script>
+  <script src="lab-core.js?v=13"></script>
   <script>
     (function () {
       "use strict";
@@ -361,82 +361,88 @@
       const statusBox = document.getElementById("status-box");
       const captionEl = document.getElementById("caption");
 
-      /* --- Circuito externo moderno (cables limpios + módulos de telemetría planos de precisión) --- */
+      /* --- Circuito externo: conductores calibrados + módulos de banco anodizados --- */
       const cablePosPath = LabKit.svgEl("path", {
-        fill: "none", stroke: "#ef4444", "stroke-width": 3, "stroke-linecap": "round", "stroke-linejoin": "round", opacity: "0.86"
+        fill: "none", stroke: "#c85a53", "stroke-width": 2.8, "stroke-linecap": "round", "stroke-linejoin": "round", opacity: "0.9"
       }, circuitLayer);
       const cableNegPath = LabKit.svgEl("path", {
-        fill: "none", stroke: "#38bdf8", "stroke-width": 3, "stroke-linecap": "round", "stroke-linejoin": "round", opacity: "0.84"
+        fill: "none", stroke: "#5b93c9", "stroke-width": 2.8, "stroke-linecap": "round", "stroke-linejoin": "round", opacity: "0.86"
       }, circuitLayer);
       const LOOP_Y_BASE = 338;
       const midWire = LabKit.svgEl("line", {
         x1: 306, y1: LOOP_Y_BASE, x2: 394, y2: LOOP_Y_BASE,
-        stroke: "#475569", "stroke-width": 3.2, "stroke-linecap": "round"
+        stroke: "#52525b", "stroke-width": 2.8, "stroke-linecap": "round"
       }, circuitLayer);
 
       // Pulsos de corriente convencional I sobre el circuito externo
       const currPulses = [];
       for (let i = 0; i < 8; i++) {
         currPulses.push(LabKit.svgEl("circle", {
-          r: 3.1, fill: "#fef08a", stroke: "#f59e0b", "stroke-width": 1, opacity: "0.9"
+          r: 2.9, fill: "#fde6b3", stroke: "#e59843", "stroke-width": 0.9, opacity: "0.9"
         }, circuitLayer));
       }
 
-      // Módulo Fuente DC moderno (plano mate #0d111a + barra de voltaje 0..24 V, amplio margen interior)
+      // Chasis anodizado Fuente DC (sin barra neón superior, lectura OLED empotrada)
       const batG = LabKit.svgEl("g", {}, circuitLayer);
       LabKit.svgEl("rect", {
-        x: 136, y: LOOP_Y_BASE - 28, width: 164, height: 56, rx: 8,
-        fill: "#0d111a", stroke: "rgba(255,255,255,0.11)", "stroke-width": 1
+        x: 136, y: LOOP_Y_BASE - 28, width: 164, height: 56, rx: 5,
+        fill: "#121316", stroke: "rgba(255,255,255,0.14)", "stroke-width": 1
       }, batG);
-      LabKit.svgEl("rect", { x: 152, y: LOOP_Y_BASE - 28, width: 132, height: 2, rx: 1, fill: "#38bdf8", opacity: "0.75" }, batG);
-      LabKit.svgEl("rect", { x: 130, y: LOOP_Y_BASE - 8, width: 6, height: 16, rx: 2, fill: "#ef4444" }, batG);
-      LabKit.svgEl("rect", { x: 300, y: LOOP_Y_BASE - 8, width: 6, height: 16, rx: 2, fill: "#38bdf8" }, batG);
-      const batPlus = LabKit.svgEl("text", { x: 149, y: LOOP_Y_BASE + 4, fill: "#f87171", "font-size": 13, "text-anchor": "middle", class: "svg-sign" }, batG);
+      [[142, LOOP_Y_BASE - 22], [294, LOOP_Y_BASE - 22], [142, LOOP_Y_BASE + 22], [294, LOOP_Y_BASE + 22]].forEach(([rx, ry]) => {
+        LabKit.svgEl("circle", { cx: rx, cy: ry, r: 1.1, fill: "rgba(255,255,255,0.18)" }, batG);
+      });
+      LabKit.svgEl("rect", { x: 130, y: LOOP_Y_BASE - 8, width: 6, height: 16, rx: 1.5, fill: "#c85a53" }, batG);
+      LabKit.svgEl("rect", { x: 300, y: LOOP_Y_BASE - 8, width: 6, height: 16, rx: 1.5, fill: "#5b93c9" }, batG);
+      const batPlus = LabKit.svgEl("text", { x: 149, y: LOOP_Y_BASE + 4, fill: "#d4736c", "font-size": 13, "text-anchor": "middle", class: "svg-sign" }, batG);
       batPlus.textContent = "+";
-      const batMinus = LabKit.svgEl("text", { x: 287, y: LOOP_Y_BASE + 4, fill: "#38bdf8", "font-size": 13, "text-anchor": "middle", class: "svg-sign" }, batG);
+      const batMinus = LabKit.svgEl("text", { x: 287, y: LOOP_Y_BASE + 4, fill: "#8cb7de", "font-size": 13, "text-anchor": "middle", class: "svg-sign" }, batG);
       batMinus.textContent = "−";
-      const batTitle = LabKit.svgEl("text", { x: 218, y: LOOP_Y_BASE - 11, fill: "#7c879b", "font-size": 11, "text-anchor": "middle", "letter-spacing": "0.07em", class: "svg-tick" }, batG);
+      const batTitle = LabKit.svgEl("text", { x: 218, y: LOOP_Y_BASE - 12, fill: "#8b8e98", "font-size": 10.4, "text-anchor": "middle", "letter-spacing": "0.07em", class: "svg-tick" }, batG);
       batTitle.textContent = "FUENTE DC";
-      const batValTxt = LabKit.svgEl("text", { x: 218, y: LOOP_Y_BASE + 8, fill: "#f8fafc", "font-size": 17, "text-anchor": "middle", class: "svg-num" }, batG);
+      LabKit.svgEl("rect", { x: 166, y: LOOP_Y_BASE - 8, width: 104, height: 22, rx: 3, fill: "#08090b", stroke: "rgba(255,255,255,0.08)", "stroke-width": 0.9 }, batG);
+      const batValTxt = LabKit.svgEl("text", { x: 218, y: LOOP_Y_BASE + 8, fill: "#fafafa", "font-size": 16, "text-anchor": "middle", class: "svg-num" }, batG);
       batValTxt.textContent = "12,0 V";
-      LabKit.svgEl("rect", { x: 170, y: LOOP_Y_BASE + 16, width: 96, height: 3, rx: 1.5, fill: "rgba(255,255,255,0.09)" }, batG);
-      const batBar = LabKit.svgEl("rect", { x: 170, y: LOOP_Y_BASE + 16, width: 48, height: 3, rx: 1.5, fill: "#38bdf8" }, batG);
+      LabKit.svgEl("rect", { x: 170, y: LOOP_Y_BASE + 18, width: 96, height: 2.8, rx: 1.4, fill: "rgba(255,255,255,0.09)" }, batG);
+      const batBar = LabKit.svgEl("rect", { x: 170, y: LOOP_Y_BASE + 18, width: 48, height: 2.8, rx: 1.4, fill: "#67c8f8" }, batG);
 
-      // Módulo Amperímetro moderno (anillo radial minimalista + zona digital amplia 90px, cero desborde)
+      // Chasis anodizado Amperímetro DC (arco radial calibrado + pantalla OLED empotrada)
       const ampG = LabKit.svgEl("g", {}, circuitLayer);
       LabKit.svgEl("rect", {
-        x: 400, y: LOOP_Y_BASE - 28, width: 164, height: 56, rx: 8,
-        fill: "#0d111a", stroke: "rgba(255,255,255,0.11)", "stroke-width": 1
+        x: 400, y: LOOP_Y_BASE - 28, width: 164, height: 56, rx: 5,
+        fill: "#121316", stroke: "rgba(255,255,255,0.14)", "stroke-width": 1
       }, ampG);
-      LabKit.svgEl("rect", { x: 416, y: LOOP_Y_BASE - 28, width: 132, height: 2, rx: 1, fill: "#f59e0b", opacity: "0.75" }, ampG);
-      LabKit.svgEl("rect", { x: 394, y: LOOP_Y_BASE - 8, width: 6, height: 16, rx: 2, fill: "#475569" }, ampG);
-      LabKit.svgEl("rect", { x: 564, y: LOOP_Y_BASE - 8, width: 6, height: 16, rx: 2, fill: "#38bdf8" }, ampG);
+      [[406, LOOP_Y_BASE - 22], [558, LOOP_Y_BASE - 22], [406, LOOP_Y_BASE + 22], [558, LOOP_Y_BASE + 22]].forEach(([rx, ry]) => {
+        LabKit.svgEl("circle", { cx: rx, cy: ry, r: 1.1, fill: "rgba(255,255,255,0.18)" }, ampG);
+      });
+      LabKit.svgEl("rect", { x: 394, y: LOOP_Y_BASE - 8, width: 6, height: 16, rx: 1.5, fill: "#52525b" }, ampG);
+      LabKit.svgEl("rect", { x: 564, y: LOOP_Y_BASE - 8, width: 6, height: 16, rx: 1.5, fill: "#5b93c9" }, ampG);
       // Anillo radial de telemetría (cx=434, cy=LOOP_Y_BASE+6, r=17)
       LabKit.svgEl("path", {
         d: `M 417 ${LOOP_Y_BASE + 6} A 17 17 0 0 1 451 ${LOOP_Y_BASE + 6}`,
-        fill: "none", stroke: "rgba(255,255,255,0.12)", "stroke-width": 3, "stroke-linecap": "round"
+        fill: "none", stroke: "rgba(255,255,255,0.12)", "stroke-width": 2.8, "stroke-linecap": "round"
       }, ampG);
       const ampArc = LabKit.svgEl("path", {
         d: `M 417 ${LOOP_Y_BASE + 6} A 17 17 0 0 1 434 ${LOOP_Y_BASE - 11}`,
-        fill: "none", stroke: "#f59e0b", "stroke-width": 3, "stroke-linecap": "round"
+        fill: "none", stroke: "#e59843", "stroke-width": 2.8, "stroke-linecap": "round"
       }, ampG);
-      const ampDot = LabKit.svgEl("circle", { cx: 434, cy: LOOP_Y_BASE - 11, r: 3.3, fill: "#fef3c7", stroke: "#f59e0b", "stroke-width": 1.4 }, ampG);
-      const ampScaleLbl = LabKit.svgEl("text", { x: 434, y: LOOP_Y_BASE + 21, fill: "#64748b", "font-size": 10.6, "text-anchor": "middle", class: "svg-tick" }, ampG);
+      const ampDot = LabKit.svgEl("circle", { cx: 434, cy: LOOP_Y_BASE - 11, r: 3.1, fill: "#fde6b3", stroke: "#e59843", "stroke-width": 1.3 }, ampG);
+      const ampScaleLbl = LabKit.svgEl("text", { x: 434, y: LOOP_Y_BASE + 21, fill: "#71717a", "font-size": 10.2, "text-anchor": "middle", class: "svg-tick" }, ampG);
       ampScaleLbl.textContent = "0 — 6 A";
-      // Divisor sutil + zona digital holgada (x=464..556)
-      LabKit.svgEl("line", { x1: 463, y1: LOOP_Y_BASE - 16, x2: 463, y2: LOOP_Y_BASE + 18, stroke: "rgba(255,255,255,0.08)", "stroke-width": 1 }, ampG);
-      const ampTitle = LabKit.svgEl("text", { x: 510, y: LOOP_Y_BASE - 11, fill: "#7c879b", "font-size": 10.8, "text-anchor": "middle", "letter-spacing": "0.07em", class: "svg-tick" }, ampG);
+      // Divisor técnico + zona digital empotrada
+      LabKit.svgEl("line", { x1: 463, y1: LOOP_Y_BASE - 18, x2: 463, y2: LOOP_Y_BASE + 18, stroke: "rgba(255,255,255,0.08)", "stroke-width": 1 }, ampG);
+      const ampTitle = LabKit.svgEl("text", { x: 511, y: LOOP_Y_BASE - 12, fill: "#8b8e98", "font-size": 10.2, "text-anchor": "middle", "letter-spacing": "0.07em", class: "svg-tick" }, ampG);
       ampTitle.textContent = "CORRIENTE";
-      const ampValTxt = LabKit.svgEl("text", { x: 510, y: LOOP_Y_BASE + 11, fill: "#fbbf24", "font-size": 16.5, "text-anchor": "middle", class: "svg-num" }, ampG);
+      LabKit.svgEl("rect", { x: 470, y: LOOP_Y_BASE - 7, width: 82, height: 24, rx: 3, fill: "#08090b", stroke: "rgba(255,255,255,0.08)", "stroke-width": 0.9 }, ampG);
+      const ampValTxt = LabKit.svgEl("text", { x: 511, y: LOOP_Y_BASE + 10, fill: "#f3d299", "font-size": 15.6, "text-anchor": "middle", class: "svg-num" }, ampG);
       ampValTxt.textContent = "2,40 A";
 
       /* --- Silueta fantasma original (modo Estiramiento) --- */
       const ghostRect = LabKit.svgEl("rect", {
-        fill: "rgba(52,211,153,0.03)", stroke: "rgba(52,211,153,0.34)",
-        "stroke-width": 1.4, "stroke-dasharray": "6 4", rx: 12, opacity: "0"
+        fill: "rgba(255,255,255,0.02)", stroke: "rgba(212,212,216,0.34)",
+        "stroke-width": 1.3, "stroke-dasharray": "5 4", rx: 10, opacity: "0"
       }, ghostLayer);
       const ghostLbl = LabKit.svgEl("text", {
-        fill: "#6ee7b7", "font-size": 12, "text-anchor": "middle", class: "svg-tick", opacity: "0"
+        fill: "#d4d4d8", "font-size": 11.8, "text-anchor": "middle", class: "svg-tick", opacity: "0"
       }, ghostLayer);
       ghostLbl.textContent = "Forma original (L₀, A₀)";
 
@@ -544,22 +550,22 @@
       }
 
       /* --- Flechas pedagógicas y etiquetas --- */
-      const vecELine = LabKit.svgEl("line", { x1: 210, y1: 62, x2: 478, y2: 62, stroke: "#f59e0b", "stroke-width": 2.4, "stroke-linecap": "round" }, overlayLayer);
-      const vecEHead = LabKit.svgEl("polygon", { points: "478,56.5 492,62 478,67.5", fill: "#f59e0b" }, overlayLayer);
-      const lblE = LabKit.svgEl("text", { x: 350, y: 44, fill: "#fcd34d", "font-size": 13.4, "text-anchor": "middle", class: "svg-lbl" }, lblLayer);
+      const vecELine = LabKit.svgEl("line", { x1: 210, y1: 62, x2: 478, y2: 62, stroke: "#e59843", "stroke-width": 2.2, "stroke-linecap": "round" }, overlayLayer);
+      const vecEHead = LabKit.svgEl("polygon", { points: "478,56.5 492,62 478,67.5", fill: "#e59843" }, overlayLayer);
+      const lblE = LabKit.svgEl("text", { x: 350, y: 44, fill: "#f3d299", "font-size": 13.2, "text-anchor": "middle", class: "svg-lbl" }, lblLayer);
 
-      const vecVdLine = LabKit.svgEl("line", { x1: 476, y1: 276, x2: 224, y2: 276, stroke: "#38bdf8", "stroke-width": 2.2, "stroke-linecap": "round" }, overlayLayer);
-      const vecVdHead = LabKit.svgEl("polygon", { points: "224,270.5 210,276 224,281.5", fill: "#38bdf8" }, overlayLayer);
-      const lblVd = LabKit.svgEl("text", { x: 350, y: 296, fill: "#7dd3fc", "font-size": 12.8, "text-anchor": "middle", class: "svg-lbl" }, lblLayer);
+      const vecVdLine = LabKit.svgEl("line", { x1: 476, y1: 276, x2: 224, y2: 276, stroke: "#67c8f8", "stroke-width": 2.1, "stroke-linecap": "round" }, overlayLayer);
+      const vecVdHead = LabKit.svgEl("polygon", { points: "224,270.5 210,276 224,281.5", fill: "#67c8f8" }, overlayLayer);
+      const lblVd = LabKit.svgEl("text", { x: 350, y: 296, fill: "#9ad9fb", "font-size": 12.6, "text-anchor": "middle", class: "svg-lbl" }, lblLayer);
 
-      const lblPos = LabKit.svgEl("text", { fill: "#fcd34d", "font-size": 13.5, "text-anchor": "middle", class: "svg-num" }, lblLayer);
+      const lblPos = LabKit.svgEl("text", { fill: "#d4736c", "font-size": 13.5, "text-anchor": "middle", class: "svg-num" }, lblLayer);
       lblPos.textContent = "+";
-      const lblNeg = LabKit.svgEl("text", { fill: "#93c5fd", "font-size": 13.5, "text-anchor": "middle", class: "svg-num" }, lblLayer);
+      const lblNeg = LabKit.svgEl("text", { fill: "#8cb7de", "font-size": 13.5, "text-anchor": "middle", class: "svg-num" }, lblLayer);
       lblNeg.textContent = "−";
-      const lblGeom = LabKit.svgEl("text", { x: 350, y: 88, fill: "#6ee7b7", "font-size": 12.6, "text-anchor": "middle", class: "svg-num" }, lblLayer);
+      const lblGeom = LabKit.svgEl("text", { x: 350, y: 88, fill: "#d4d4d8", "font-size": 12.4, "text-anchor": "middle", class: "svg-num" }, lblLayer);
 
-      const badgeTemp = LabKit.svgEl("text", { x: 664, y: 31, fill: "#a1a1aa", "font-size": 12.4, "text-anchor": "end", class: "svg-num" }, lblLayer);
-      const badgeSlow = LabKit.svgEl("text", { x: 36, y: 31, fill: "#7dd3fc", "font-size": 12.2, "text-anchor": "start", class: "svg-lbl", opacity: "0" }, lblLayer);
+      const badgeTemp = LabKit.svgEl("text", { x: 664, y: 31, fill: "#a1a1aa", "font-size": 12.2, "text-anchor": "end", class: "svg-num" }, lblLayer);
+      const badgeSlow = LabKit.svgEl("text", { x: 36, y: 31, fill: "#8fd3f8", "font-size": 12, "text-anchor": "start", class: "svg-lbl", opacity: "0" }, lblLayer);
       badgeSlow.textContent = "CÁMARA LENTA 0,25×";
 
       function applyStageLayout() {
@@ -601,8 +607,9 @@
           LabKit.setAttrs(vecVdLine, { x1: 364, y1: 272, x2: 124, y2: 272 });
           vecVdHead.setAttribute("points", "124,266.5 110,272 124,277.5");
           LabKit.setAttrs(lblVd, { x: 245, y: 291 });
-          LabKit.setAttrs(badgeTemp, { x: 472, y: 22 });
-          LabKit.setAttrs(badgeSlow, { x: 18, y: 22 });
+          LabKit.setAttrs(badgeTemp, { x: 474, y: 21 });
+          LabKit.setAttrs(badgeSlow, { x: 16, y: 21 });
+          badgeSlow.textContent = "LENTO 0,25×";
         } else {
           batG.removeAttribute("transform");
           ampG.removeAttribute("transform");
@@ -616,40 +623,41 @@
           LabKit.setAttrs(lblVd, { x: 350, y: 296 });
           LabKit.setAttrs(badgeTemp, { x: 664, y: 31 });
           LabKit.setAttrs(badgeSlow, { x: 36, y: 31 });
+          badgeSlow.textContent = "CÁMARA LENTA 0,25×";
         }
       }
 
       /* --- Curva característica I vs ΔV (540 × 198, siempre visible) --- */
       const C_L = 54, C_R = 516, C_T = 22, C_B = 166;
-      LabKit.svgEl("line", { x1: C_L, y1: C_B, x2: C_R, y2: C_B, stroke: "rgba(255,255,255,0.26)", "stroke-width": 1.3 }, chartGrid);
-      LabKit.svgEl("line", { x1: C_L, y1: C_T, x2: C_L, y2: C_B, stroke: "rgba(255,255,255,0.26)", "stroke-width": 1.3 }, chartGrid);
+      LabKit.svgEl("line", { x1: C_L, y1: C_B, x2: C_R, y2: C_B, stroke: "rgba(255,255,255,0.22)", "stroke-width": 1.2 }, chartGrid);
+      LabKit.svgEl("line", { x1: C_L, y1: C_T, x2: C_L, y2: C_B, stroke: "rgba(255,255,255,0.22)", "stroke-width": 1.2 }, chartGrid);
       for (let gx = 4; gx <= 24; gx += 4) {
         const px = C_L + (gx / 24) * (C_R - C_L - 12);
-        LabKit.svgEl("line", { x1: px.toFixed(1), y1: C_T, x2: px.toFixed(1), y2: C_B, stroke: "rgba(255,255,255,0.06)", "stroke-width": 1 }, chartGrid);
-        const tx = LabKit.svgEl("text", { x: px.toFixed(1), y: C_B + 18, "font-size": 12.6, "text-anchor": "middle", class: "svg-tick" }, chartGrid);
+        LabKit.svgEl("line", { x1: px.toFixed(1), y1: C_T, x2: px.toFixed(1), y2: C_B, stroke: "rgba(255,255,255,0.055)", "stroke-width": 1 }, chartGrid);
+        const tx = LabKit.svgEl("text", { x: px.toFixed(1), y: C_B + 18, "font-size": 12.2, "text-anchor": "middle", class: "svg-tick" }, chartGrid);
         tx.textContent = gx + " V";
       }
       for (let gi = 1; gi <= 6; gi += 1) {
         const py = C_B - (gi / 7) * (C_B - C_T - 8);
-        LabKit.svgEl("line", { x1: C_L, y1: py.toFixed(1), x2: C_R, y2: py.toFixed(1), stroke: "rgba(255,255,255,0.06)", "stroke-width": 1 }, chartGrid);
+        LabKit.svgEl("line", { x1: C_L, y1: py.toFixed(1), x2: C_R, y2: py.toFixed(1), stroke: "rgba(255,255,255,0.055)", "stroke-width": 1 }, chartGrid);
         if (gi % 2 === 0) {
-          const ty = LabKit.svgEl("text", { x: C_L - 8, y: (py + 4.2).toFixed(1), "font-size": 12.6, "text-anchor": "end", class: "svg-tick" }, chartGrid);
+          const ty = LabKit.svgEl("text", { x: C_L - 8, y: (py + 4.2).toFixed(1), "font-size": 12.2, "text-anchor": "end", class: "svg-tick" }, chartGrid);
           ty.textContent = gi + " A";
         }
       }
-      const chY = LabKit.svgEl("text", { x: C_L + 8, y: C_T + 11, "font-size": 12.8, class: "svg-tick", fill: "#a1a1aa" }, chartGrid);
+      const chY = LabKit.svgEl("text", { x: C_L + 8, y: C_T + 11, "font-size": 12.4, class: "svg-tick", fill: "#a1a1aa" }, chartGrid);
       chY.textContent = "Corriente I (A)";
-      const chX = LabKit.svgEl("text", { x: C_R - 4, y: C_B - 6, "font-size": 12.8, "text-anchor": "end", class: "svg-tick", fill: "#a1a1aa" }, chartGrid);
+      const chX = LabKit.svgEl("text", { x: C_R - 4, y: C_B - 6, "font-size": 12.4, "text-anchor": "end", class: "svg-tick", fill: "#a1a1aa" }, chartGrid);
       chX.textContent = "Voltaje ΔV (V)";
 
       const ohmArea = LabKit.svgEl("path", { fill: "url(#ohm-area-grad)" }, chartData);
-      const guideV = LabKit.svgEl("line", { stroke: "rgba(245,158,11,0.32)", "stroke-width": 1, "stroke-dasharray": "3 3" }, chartData);
-      const guideI = LabKit.svgEl("line", { stroke: "rgba(245,158,11,0.32)", "stroke-width": 1, "stroke-dasharray": "3 3" }, chartData);
-      const ohmLine = LabKit.svgEl("line", { stroke: "#34d399", "stroke-width": 2.4, "stroke-linecap": "round" }, chartData);
-      const nonOhmPath = LabKit.svgEl("path", { fill: "none", stroke: "#f59e0b", "stroke-width": 1.8, "stroke-dasharray": "5 4", opacity: "0.78" }, chartData);
-      const opHalo = LabKit.svgEl("circle", { r: 9.5, fill: "rgba(245,158,11,0.18)" }, chartData);
-      const opDot = LabKit.svgEl("circle", { r: 4.8, fill: "#f59e0b", stroke: "#07090f", "stroke-width": 1.6 }, chartData);
-      const opLbl = LabKit.svgEl("text", { fill: "#fde68a", "font-size": 12.8, class: "svg-num" }, chartData);
+      const guideV = LabKit.svgEl("line", { stroke: "rgba(229,152,67,0.32)", "stroke-width": 1, "stroke-dasharray": "3 3" }, chartData);
+      const guideI = LabKit.svgEl("line", { stroke: "rgba(229,152,67,0.32)", "stroke-width": 1, "stroke-dasharray": "3 3" }, chartData);
+      const ohmLine = LabKit.svgEl("line", { stroke: "#67c8f8", "stroke-width": 2.3, "stroke-linecap": "round" }, chartData);
+      const nonOhmPath = LabKit.svgEl("path", { fill: "none", stroke: "#e59843", "stroke-width": 1.8, "stroke-dasharray": "5 4", opacity: "0.8" }, chartData);
+      const opHalo = LabKit.svgEl("circle", { r: 9, fill: "rgba(229,152,67,0.18)" }, chartData);
+      const opDot = LabKit.svgEl("circle", { r: 4.5, fill: "#e59843", stroke: "#0b0c0e", "stroke-width": 1.5 }, chartData);
+      const opLbl = LabKit.svgEl("text", { fill: "#f4f4f5", "font-size": 12.4, class: "svg-num" }, chartData);
 
       /* ═══════════════════════════════════════════════════════════════
          [3] MODELO FÍSICO & ACTUALIZACIÓN UI
@@ -698,7 +706,7 @@
             : state.mode === "thermal"
               ? `Térmico · T = ${Math.round(ph.T)} K`
               : `Estirado · R' = ${LabKit.fmt(ph.k * ph.k, 2)}R`;
-        regimeTxt.style.color = !hasField ? "#a1a1aa" : state.mode === "thermal" ? "#fb923c" : "#6ee7b7";
+        regimeTxt.style.color = !hasField ? "#a1a1aa" : state.mode === "thermal" ? "#e5a958" : "#f4f4f5";
         stepNote.textContent = `I = ${LabKit.fmt(ph.I, 2)} A · R = ${LabKit.fmt(ph.R, 2)} Ω`;
 
         const Pjoule = state.V * ph.I;
@@ -718,9 +726,9 @@
         kpiI.textContent = LabKit.fmt(ph.I, 2) + " A";
         kpiSubI.textContent = `ΔV = ${LabKit.fmt(state.V, 1)} V`;
         kpiR.textContent = LabKit.fmt(ph.R, 2) + " Ω";
-        kpiSubR.textContent = `τ = ${LabKit.fmt(ph.tauRel, 2)} τ₀`;
+        kpiSubR.innerHTML = `τ = ${LabKit.fmt(ph.tauRel, 2)} τ<sub>0</sub>`;
 
-        // Anillo radial moderno del amperímetro (0..6 A, cx=434, cy=LOOP_Y_BASE+6, r=17)
+        // Anillo radial calibrado del amperímetro (0..6 A, cx=434, cy=LOOP_Y_BASE+6, r=17)
         const fracI = LabKit.clamp(ph.I / 6.0, 0, 1);
         const ang = Math.PI - fracI * Math.PI;
         const ax = 434 + Math.cos(ang) * 17;
@@ -735,19 +743,33 @@
         vecVdLine.setAttribute("opacity", hasField ? "0.95" : "0.22");
         vecVdHead.setAttribute("opacity", hasField ? "0.95" : "0.22");
 
+        const mob = stageLayout.mobile;
         lblE.textContent = hasField
-          ? `Campo eléctrico E = ${LabKit.fmt(ph.E, 1)} V/m  y  corriente I = ${LabKit.fmt(ph.I, 2)} A  →`
-          : "Sin voltaje (ΔV = 0 V): campo E = 0 y corriente I = 0";
-        lblVd.textContent = hasField
-          ? `← Arrastre neto de electrones (atraídos hacia +) · vd = ${LabKit.fmt(ph.vd, 2)} mm/s`
-          : "Solo agitación térmica al azar: sin arrastre neto (vd = 0)";
+          ? (mob
+            ? `E = ${LabKit.fmt(ph.E, 1)} V/m · I = ${LabKit.fmt(ph.I, 2)} A  →`
+            : `Campo E = ${LabKit.fmt(ph.E, 1)} V/m  ·  Corriente I = ${LabKit.fmt(ph.I, 2)} A  →`)
+          : (mob
+            ? "ΔV = 0 V · E = 0 · I = 0"
+            : "Sin voltaje (ΔV = 0 V): campo E = 0 y corriente I = 0");
+
+        lblVd.innerHTML = hasField
+          ? (mob
+            ? `← Arrastre e⁻ · v<tspan baseline-shift="sub" font-size="0.72em">d</tspan> = ${LabKit.fmt(ph.vd, 2)} mm/s`
+            : `← Arrastre neto de electrones (hacia +) · v<tspan baseline-shift="sub" font-size="0.72em">d</tspan> = ${LabKit.fmt(ph.vd, 2)} mm/s`)
+          : (mob
+            ? 'Agitación térmica al azar · v<tspan baseline-shift="sub" font-size="0.72em">d</tspan> = 0'
+            : 'Solo agitación térmica al azar: sin arrastre neto (v<tspan baseline-shift="sub" font-size="0.72em">d</tspan> = 0)');
 
         lblGeom.textContent = state.mode === "stretch"
-          ? `L' = ${LabKit.fmt(state.L * ph.k, 1)} m (${LabKit.fmt(ph.k, 2)}×)  ·  A' = ${LabKit.fmt(ph.A_mm2, 2)} mm²  ·  AL = cte`
-          : `Conductor Cu · L = ${LabKit.fmt(state.L, 1)} m  ·  A = ${LabKit.fmt(ph.A_mm2, 2)} mm²`;
+          ? (mob
+            ? `L' = ${LabKit.fmt(state.L * ph.k, 1)} m (${LabKit.fmt(ph.k, 2)}×) · A' = ${LabKit.fmt(ph.A_mm2, 2)} mm²`
+            : `L' = ${LabKit.fmt(state.L * ph.k, 1)} m (${LabKit.fmt(ph.k, 2)}×)  ·  A' = ${LabKit.fmt(ph.A_mm2, 2)} mm²  ·  AL = cte`)
+          : (mob
+            ? `Cu · L = ${LabKit.fmt(state.L, 1)} m · A = ${LabKit.fmt(ph.A_mm2, 2)} mm²`
+            : `Conductor Cu · L = ${LabKit.fmt(state.L, 1)} m  ·  A = ${LabKit.fmt(ph.A_mm2, 2)} mm²`);
 
-        badgeTemp.textContent = `T = ${Math.round(ph.T)} K · τ = ${LabKit.fmt(ph.tauRel, 2)} τ₀`;
-        badgeTemp.setAttribute("fill", ph.T >= 450 ? "#fb923c" : ph.T <= 240 ? "#93c5fd" : "#a1a1aa");
+        badgeTemp.innerHTML = `T = ${Math.round(ph.T)} K · τ = ${LabKit.fmt(ph.tauRel, 2)} τ<tspan baseline-shift="sub" font-size="0.72em">0</tspan>`;
+        badgeTemp.setAttribute("fill", ph.T >= 450 ? "#e5a958" : ph.T <= 240 ? "#8fd3f8" : "#a1a1aa");
 
         if (!hasField) {
           LabKit.renderTex(statusBox, `\\Delta V = 0\\text{ V} \\;\\Rightarrow\\; E = 0,\\; v_d = 0,\\; I = 0\\text{ A}`, "ΔV = 0 V ⇒ E = 0, vd = 0, I = 0 A");
@@ -1114,6 +1136,7 @@
         if (wasMob !== nowMob) {
           tracerPoints.length = 0;
           applyStageLayout();
+          updateUI(computePhysics());
         }
       });
 

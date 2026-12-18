@@ -977,8 +977,8 @@
       }
       hidden = false;
       const uo = uOpts || {};
-      const rayOp = uo.rayOpacity !== undefined ? uo.rayOpacity : 0.22;
-      const color = qSource > 0 ? "#f59e0b" : "#60a5fa";
+      const rayOp = uo.rayOpacity !== undefined ? uo.rayOpacity : 0.20;
+      const color = qSource > 0 ? "#e59843" : "#67c8f8";
       const outward = qSource > 0;
       const travel = (timeSec || 0) * speedPx;
 
