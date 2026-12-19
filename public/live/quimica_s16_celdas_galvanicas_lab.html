@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Química S16 · Celdas Galvánicas y Nernst</title>
+  <style>
+    /* ==========================================================================
+       1. TOKENS — ESTÁNDAR LIBRO AMOLED (1:1 con piloto Física S16)
+       ========================================================================== */
+    :root {
+      --bg: #000000;
+      --hairline: #1c1c1f;
+      --dashed: #44444d;
+
+      --ink-1: #fafafa;
+      --ink-2: #b4b4bd;
+      --ink-3: #63636e;
+
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+      --elec: #89b4d6;       /* Azul acero: electrones e⁻, cátodo (+) / reducción */
+      --copper: #d9915d;     /* Cobre cálido: ánodo (−) / oxidación, corrosión Δm */
+      --wire-hi: #ededed;
+      --wire-lo: #63636e;
+      --track-bg: #27272a;
+      --track-fill: #d4d4d8;
+    }
+
+    [data-theme="mono"] {
+      --ink-1: #ffffff;
+      --ink-2: #b4b4bd;
+      --ink-3: #63636e;
+
+      --elec: #ffffff;
+      --copper: #fafafa;
+      --wire-hi: #ffffff;
+      --wire-lo: #63636e;
+      --track-fill: #ffffff;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      background: var(--bg);
+      color: var(--ink-1);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    button {
+      font-family: inherit;
+      color: inherit;
+      background: none;
+      border: none;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ==========================================================================
+       2. ESTRUCTURA PRINCIPAL (MÓVIL FULL-WIDTH / PC MAX 1120px)
+       ========================================================================== */
+    .app {
+      width: 100%;
+      margin: 0 auto;
+      background: var(--bg);
+    }
+
+    .topbar {
+      height: 38px;
+      padding: 0 12px;
+      border-bottom: 1px solid var(--hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand-row { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .top-back { font-size: 18px; line-height: 1; color: var(--ink-2); text-decoration: none; padding: 4px 2px; }
+    .top-back:hover { color: var(--ink-1); }
+
+    .brand {
+      font-size: 13.5px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--ink-1);
+      white-space: nowrap;
+    }
+
+    .brand-sub {
+      display: none;
+      color: var(--ink-2);
+      font-weight: 400;
+    }
+
+    @media (min-width: 520px) {
+      .brand-sub { display: inline; }
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-shrink: 0;
+    }
+
+    .top-btn {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-2);
+      padding: 8px 2px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: color 0.14s ease;
+    }
+
+    .top-btn:hover, .top-btn.active { color: var(--ink-1); }
+
+    .top-btn.active::before {
+      content: "";
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--ink-1);
+    }
+
+    .mode-bar {
+      height: 34px;
+      padding: 0 12px;
+      border-bottom: 1px solid var(--hairline);
+      display: flex;
+      align-items: stretch;
+      gap: 20px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .mode-bar::-webkit-scrollbar { display: none; }
+
+    .mode-tab {
+      position: relative;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--ink-3);
+      display: inline-flex;
+      align-items: center;
+      white-space: nowrap;
+      transition: color 0.14s ease;
+    }
+
+    .mode-tab:hover { color: var(--ink-2); }
+    .mode-tab.active { color: var(--ink-1); }
+
+    .mode-tab.active::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 1.5px;
+      background: var(--ink-1);
+    }
+
+    .metrics-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .metric-cell {
+      padding: 6px 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 1px;
+      border-right: 1px solid var(--hairline);
+    }
+
+    .metric-cell:last-child { border-right: none; }
+
+    .metric-lbl {
+      font-size: 11px;
+      color: var(--ink-2);
+      line-height: 1.15;
+    }
+
+    .metric-val {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--ink-1);
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .metric-val.is-accent { color: var(--copper); }
+    .metric-val.is-elec { color: var(--elec); }
+    .metric-val small { font-size: 0.68em; font-weight: 500; letter-spacing: 0; }
+
+    .workspace {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .stage-wrap {
+      width: 100%;
+      padding: 4px 2px 6px;
+      border-bottom: 1px solid var(--hairline);
+      background: var(--bg);
+    }
+
+    svg.cell-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      user-select: none;
+    }
+
+    .sliders-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .slider-cell {
+      padding: 9px 12px 6px;
+      border-bottom: 1px solid var(--hairline);
+      border-right: 1px solid var(--hairline);
+    }
+
+    .slider-cell:nth-child(2n) { border-right: none; }
+    .slider-cell:nth-last-child(-n + 2) { border-bottom: none; }
+
+    .slider-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .slider-label {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--ink-2);
+      white-space: nowrap;
+    }
+
+    .slider-val {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-1);
+      white-space: nowrap;
+    }
+
+    .slider-touch {
+      height: 30px;
+      display: flex;
+      align-items: center;
+    }
+
+    input[type="range"].clean-range {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 2px;
+      background: var(--track-bg);
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"].clean-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--ink-1);
+      border: 2px solid #000000;
+      box-shadow: 0 0 0 1px var(--ink-2);
+      cursor: pointer;
+    }
+
+    input[type="range"].clean-range::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--ink-1);
+      border: 2px solid #000000;
+      box-shadow: 0 0 0 1px var(--ink-2);
+      cursor: pointer;
+    }
+
+    /* ==========================================================================
+       3. INSPECTOR: BALANCE | GRÁFICAS | QUÍMICA
+       ========================================================================== */
+    .inspector {
+      padding: 0 14px 32px;
+    }
+
+    .sub-tabs {
+      display: flex;
+      gap: 22px;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .sub-tab {
+      position: relative;
+      padding: 10px 0 8px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-3);
+      transition: color 0.14s ease;
+    }
+
+    .sub-tab:hover { color: var(--ink-2); }
+    .sub-tab.active { color: var(--ink-1); }
+
+    .sub-tab.active::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 1.5px;
+      background: var(--ink-1);
+    }
+
+    .tab-pane { padding-top: 10px; }
+    .tab-pane.hidden { display: none; }
+
+    .bal-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .bal-table tr {
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .bal-table tr:last-child { border-bottom: none; }
+
+    .bal-table td {
+      padding: 7px 0;
+      font-size: 12px;
+    }
+
+    .bal-table td:first-child { color: var(--ink-2); }
+
+    .bal-table td:last-child {
+      text-align: right;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      color: var(--ink-1);
+    }
+
+    .bal-table td.is-copper { color: var(--copper); }
+    .bal-table td.is-elec { color: var(--elec); }
+
+    .summary-eq {
+      margin-top: 12px;
+      padding: 10px 0 2px;
+      border-top: 1px solid var(--hairline);
+      text-align: center;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 11.5px;
+      color: var(--ink-1);
+    }
+
+    .chart-block {
+      padding: 4px 0 14px;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .chart-block:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .chart-title {
+      font-size: 11px;
+      color: var(--ink-2);
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+
+    .chart-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .note-block {
+      padding: 8px 0 12px;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .note-block:last-child { border-bottom: none; }
+
+    .note-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-1);
+      margin-bottom: 4px;
+    }
+
+    .note-body {
+      font-size: 12px;
+      line-height: 1.55;
+      color: var(--ink-2);
+    }
+
+    .note-eq {
+      display: inline-block;
+      margin-top: 4px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--ink-1);
+    }
+
+    /* ==========================================================================
+       4. ESCRITORIO (>= 900px): 1120px MAX, 62% IZQUIERDA / 38% DERECHA
+       ========================================================================== */
+    @media (min-width: 900px) {
+      .app {
+        max-width: 1120px;
+        border-left: 1px solid var(--hairline);
+        border-right: 1px solid var(--hairline);
+        min-height: 100vh;
+      }
+
+      .topbar, .mode-bar { padding: 0 20px; }
+
+      .workspace {
+        display: grid;
+        grid-template-columns: 62% 38%;
+        align-items: start;
+      }
+
+      .left-col {
+        border-right: 1px solid var(--hairline);
+      }
+
+      .stage-wrap {
+        padding: 6px 12px 4px;
+      }
+
+      svg.cell-svg {
+        width: 100%;
+        max-width: 650px;
+        max-height: clamp(410px, calc(100vh - 230px), 560px);
+        height: auto;
+        margin: 0 auto;
+      }
+
+      .slider-cell {
+        padding: 7px 14px 4px;
+      }
+
+      .slider-touch {
+        height: 24px;
+      }
+
+      .sliders-grid {
+        border-bottom: none;
+      }
+
+      .inspector {
+        padding: 0 20px 24px;
+      }
+    }
+  </style>
+</head>
+<body data-theme="copper">
+  <div class="app">
+    <!-- 1) Barra superior compacta (38px) -->
+    <header class="topbar">
+      <div class="brand-row">
+        <a href="index.html" class="top-back" aria-label="Volver al catálogo">‹</a>
+        <div class="brand">Química S16<span class="brand-sub"> · Celdas Galvánicas (Nernst)</span></div>
+      </div>
+      <div class="top-actions">
+        <button id="btn-slow" class="top-btn" type="button" aria-pressed="false">Lento</button>
+        <button id="btn-mono" class="top-btn" type="button" aria-pressed="false">Mono</button>
+        <button id="btn-reset" class="top-btn" type="button">Reiniciar</button>
+      </div>
+    </header>
+
+    <!-- 2) Pestañas de par galvánico -->
+    <nav class="mode-bar" role="tablist" aria-label="Par galvánico">
+      <button class="mode-tab active" data-mode="daniell" role="tab" aria-selected="true" type="button">Daniell (Zn–Cu)</button>
+      <button class="mode-tab" data-mode="zn_ag" role="tab" aria-selected="false" type="button">Zn–Ag</button>
+      <button class="mode-tab" data-mode="cu_ag" role="tab" aria-selected="false" type="button">Cu–Ag</button>
+      <button class="mode-tab" data-mode="mg_cu" role="tab" aria-selected="false" type="button">Mg–Cu</button>
+    </nav>
+
+    <!-- 3) Tira de 3 métricas iguales -->
+    <section class="metrics-strip" aria-label="Magnitudes principales">
+      <div class="metric-cell">
+        <span class="metric-lbl">FEM celda E</span>
+        <span id="m-e" class="metric-val is-elec">1,10 V</span>
+      </div>
+      <div class="metric-cell">
+        <span class="metric-lbl">Energía ΔG</span>
+        <span id="m-dg" class="metric-val is-accent">−212,3<small> kJ/mol</small></span>
+      </div>
+      <div class="metric-cell">
+        <span class="metric-lbl">log₁₀(Q)</span>
+        <span id="m-logq" class="metric-val">0,00</span>
+      </div>
+    </section>
+
+    <div class="workspace">
+      <div class="left-col">
+        <!-- 4) Escenario SVG plano y amplio (viewBox="0 0 340 294") -->
+        <section class="stage-wrap" aria-label="Esquema técnico de pila galvánica">
+          <svg id="cell-svg" class="cell-svg" viewBox="0 0 340 294" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagrama técnico de celda galvánica con ánodo, cátodo, puente salino KNO3 y voltímetro">
+            <defs>
+              <!-- Carriles concéntricos estrictos dentro del puente salino (separación = 18,5 px >= 2r + 4 px) -->
+              <path id="path-lane-k" d="M 104.75 174 L 104.75 115 A 27.25 27.25 0 0 1 132 87.75 L 208 87.75 A 27.25 27.25 0 0 1 235.25 115 L 235.25 174" />
+              <path id="path-lane-no3" d="M 216.75 174 L 216.75 115 A 8.75 8.75 0 0 0 208 106.25 L 132 106.25 A 8.75 8.75 0 0 0 123.25 115 L 123.25 174" />
+            </defs>
+
+            <!-- Cables externos 100 % despejados: Ánodo (−) izquierda → Voltímetro V → Cátodo (+) derecha -->
+            <g fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M 64 114 L 64 34 L 148 34" stroke="var(--wire-hi)" />
+              <path d="M 192 34 L 276 34 L 276 114" stroke="var(--wire-hi)" />
+            </g>
+
+            <!-- Voltímetro circular plano IEEE -->
+            <circle cx="170" cy="34" r="22" fill="#000000" stroke="var(--ink-1)" stroke-width="1.8" />
+            <text x="170" y="29" text-anchor="middle" fill="var(--ink-2)" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">V</text>
+            <text id="svg-v" x="170" y="43" text-anchor="middle" fill="var(--elec)" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="500">1,10</text>
+
+            <!-- Flechas de flujo espontáneo de e⁻ -->
+            <text x="106" y="24" text-anchor="middle" fill="var(--elec)" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">e⁻ →</text>
+            <text x="234" y="24" text-anchor="middle" fill="var(--elec)" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">e⁻ →</text>
+
+            <!-- Puente salino en U invertida (KNO₃) con doble carril paralelo -->
+            <path d="M 114 182 L 114 115 A 18 18 0 0 1 132 97 L 208 97 A 18 18 0 0 1 226 115 L 226 182" fill="none" stroke="var(--ink-2)" stroke-width="38" stroke-linecap="butt" />
+            <path d="M 114 182 L 114 115 A 18 18 0 0 1 132 97 L 208 97 A 18 18 0 0 1 226 115 L 226 182" fill="none" stroke="#0b0b0d" stroke-width="35" stroke-linecap="butt" />
+            <path d="M 114 178 L 114 115 A 18 18 0 0 1 132 97 L 208 97 A 18 18 0 0 1 226 115 L 226 178" fill="none" stroke="var(--hairline)" stroke-width="0.9" stroke-dasharray="3 4" />
+            <!-- Tapones porosos discretos -->
+            <line x1="96" y1="182" x2="132" y2="182" stroke="var(--dashed)" stroke-width="2.5" stroke-dasharray="2 2" />
+            <line x1="208" y1="182" x2="244" y2="182" stroke="var(--dashed)" stroke-width="2.5" stroke-dasharray="2 2" />
+            <text x="170" y="70" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5">
+              <tspan fill="var(--copper)">NO₃⁻ ←</tspan>
+              <tspan fill="var(--ink-2)" font-family="system-ui, -apple-system, sans-serif"> · Puente salino (KNO₃) · </tspan>
+              <tspan fill="var(--elec)">→ K⁺</tspan>
+            </text>
+
+            <!-- Semicelda izquierda: Ánodo (−) oxidación -->
+            <line x1="20" y1="150" x2="146" y2="150" stroke="var(--dashed)" stroke-width="1.3" />
+            <rect x="20" y="150" width="126" height="74" fill="var(--copper)" fill-opacity="0.06" />
+            <polyline points="20,128 20,224 146,224 146,128" fill="none" stroke="var(--ink-2)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+
+            <!-- Semicelda derecha: Cátodo (+) reducción -->
+            <line x1="194" y1="150" x2="320" y2="150" stroke="var(--dashed)" stroke-width="1.3" />
+            <rect x="194" y="150" width="126" height="74" fill="var(--elec)" fill-opacity="0.07" />
+            <polyline points="194,128 194,224 320,224 320,128" fill="none" stroke="var(--ink-2)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+
+            <!-- Depósito de cátodo (crece al descargar) -->
+            <rect id="cat-dep" x="266" y="152" width="20" height="54" fill="var(--elec)" fill-opacity="0.34" stroke="var(--elec)" stroke-width="1" />
+
+            <!-- Electrodos planos (Ánodo izq adelgaza al oxidarse, Cátodo der) -->
+            <rect id="ano-rod" x="56" y="114" width="16" height="92" fill="#18181b" stroke="var(--copper)" stroke-width="1.8" />
+            <rect id="cat-rod" x="268" y="114" width="16" height="92" fill="#18181b" stroke="var(--elec)" stroke-width="1.8" />
+
+            <!-- Símbolo de metal en cada electrodo -->
+            <text id="lbl-ano-sym" x="64" y="164" text-anchor="middle" fill="var(--copper)" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="600">Zn</text>
+            <text id="lbl-cat-sym" x="276" y="164" text-anchor="middle" fill="var(--elec)" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="600">Cu</text>
+
+            <!-- Soluciones y concentración live -->
+            <text id="lbl-ano-sol" x="83" y="216" text-anchor="middle" fill="var(--ink-2)" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">Zn²⁺ 1,00 M</text>
+            <text id="lbl-cat-sol" x="257" y="216" text-anchor="middle" fill="var(--ink-2)" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">Cu²⁺ 1,00 M</text>
+
+            <!-- Etiquetas de electrodos bajo cada vaso (cables verticales 100 % libres) -->
+            <text x="83" y="239" text-anchor="middle" fill="var(--copper)" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="500">Ánodo (−)</text>
+            <text x="83" y="251" text-anchor="middle" fill="var(--ink-2)" font-family="system-ui, -apple-system, sans-serif" font-size="9.8">oxidación</text>
+            <text x="257" y="239" text-anchor="middle" fill="var(--elec)" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="500">Cátodo (+)</text>
+            <text x="257" y="251" text-anchor="middle" fill="var(--ink-2)" font-family="system-ui, -apple-system, sans-serif" font-size="9.8">reducción</text>
+
+            <!-- Variación de masa Δm bajo cada electrodo -->
+            <text id="lbl-ano-dm" x="83" y="266" text-anchor="middle" fill="var(--copper)" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5">Δm: −6,54 g</text>
+            <text id="lbl-cat-dm" x="257" y="266" text-anchor="middle" fill="var(--elec)" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5">Δm: +6,35 g</text>
+
+            <!-- Notación abreviada IUPAC en base -->
+            <text id="lbl-cell-not" x="170" y="285" text-anchor="middle" fill="var(--ink-1)" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.8">Zn(s) | Zn²⁺(1,00 M) ∥ Cu²⁺(1,00 M) | Cu(s)</text>
+
+            <!-- Capas animadas -->
+            <g id="salt-layer"></g>
+            <g id="electrons-layer"></g>
+          </svg>
+        </section>
+
+        <!-- 5) Matriz 2x2 de sliders sin cajas -->
+        <section class="sliders-grid" aria-label="Parámetros de la celda galvánica">
+          <div class="slider-cell">
+            <div class="slider-head">
+              <label id="lbl-sl-a" class="slider-label" for="sl-a">[Zn²⁺] ánodo</label>
+              <span id="out-a" class="slider-val">1,00 M</span>
+            </div>
+            <div class="slider-touch">
+              <input id="sl-a" class="clean-range" type="range" min="0.01" max="2" step="0.01" value="1" />
+            </div>
+          </div>
+
+          <div class="slider-cell">
+            <div class="slider-head">
+              <label id="lbl-sl-c" class="slider-label" for="sl-c">[Cu²⁺] cátodo</label>
+              <span id="out-c" class="slider-val">1,00 M</span>
+            </div>
+            <div class="slider-touch">
+              <input id="sl-c" class="clean-range" type="range" min="0.01" max="2" step="0.01" value="1" />
+            </div>
+          </div>
+
+          <div class="slider-cell">
+            <div class="slider-head">
+              <label class="slider-label" for="sl-t">Temperatura T</label>
+              <span id="out-t" class="slider-val">298 K</span>
+            </div>
+            <div class="slider-touch">
+              <input id="sl-t" class="clean-range" type="range" min="278" max="348" step="5" value="298" />
+            </div>
+          </div>
+
+          <div class="slider-cell">
+            <div class="slider-head">
+              <label class="slider-label" for="sl-q">Carga desc. q</label>
+              <span id="out-q" class="slider-val">0,20 F</span>
+            </div>
+            <div class="slider-touch">
+              <input id="sl-q" class="clean-range" type="range" min="0" max="1" step="0.05" value="0.20" />
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- 6) Inspector: Balance | Gráficas | Química -->
+      <aside class="inspector" aria-label="Análisis electroquímico">
+        <div class="sub-tabs" role="tablist" aria-label="Secciones de análisis">
+          <button class="sub-tab active" data-sub="balance" role="tab" aria-selected="true" type="button">Balance</button>
+          <button class="sub-tab" data-sub="charts" role="tab" aria-selected="false" type="button">Gráficas</button>
+          <button class="sub-tab" data-sub="chem" role="tab" aria-selected="false" type="button">Química</button>
+        </div>
+
+        <div id="pane-balance" class="tab-pane">
+          <table class="bal-table">
+            <tbody>
+              <tr><td>Oxidación (ánodo −)</td><td id="bal-ox" class="is-copper">Zn → Zn²⁺ + 2e⁻</td></tr>
+              <tr><td>Reducción (cátodo +)</td><td id="bal-red" class="is-elec">Cu²⁺ + 2e⁻ → Cu</td></tr>
+              <tr><td>E° ánodo (reducción)</td><td id="bal-ea">−0,76 V</td></tr>
+              <tr><td>E° cátodo (reducción)</td><td id="bal-ec">+0,34 V</td></tr>
+              <tr><td>E° celda estándar</td><td id="bal-e0">+1,10 V</td></tr>
+              <tr><td>Término de Nernst</td><td id="bal-nernst">0,000 V</td></tr>
+              <tr><td>E celda real</td><td id="bal-e" class="is-elec">+1,100 V</td></tr>
+              <tr><td>ΔG = −n·F·E</td><td id="bal-dg" class="is-copper">−212,3 kJ/mol</td></tr>
+              <tr><td>Masa disuelta (ánodo)</td><td id="bal-dma" class="is-copper">−6,54 g</td></tr>
+              <tr><td>Masa depositada (cátodo)</td><td id="bal-dmc" class="is-elec">+6,35 g</td></tr>
+            </tbody>
+          </table>
+          <div id="nernst-eq" class="summary-eq">E = 1,10 − (0,0592/2)·log(1,00) = 1,100 V</div>
+        </div>
+
+        <div id="pane-charts" class="tab-pane hidden">
+          <div class="chart-block">
+            <div class="chart-title">
+              <span>Ecuación de Nernst: E (V) vs. log₁₀(Q)</span>
+              <span id="ch1-e0" class="mono">E° = 1,10 V</span>
+            </div>
+            <svg class="chart-svg" viewBox="0 0 340 132" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Recta de Nernst voltaje versus logaritmo del cociente de reacción">
+              <line x1="36" y1="14" x2="36" y2="104" stroke="#2c2c32" stroke-width="1" />
+              <line x1="36" y1="104" x2="324" y2="104" stroke="#2c2c32" stroke-width="1" />
+              <line id="ch1-e0-line" x1="36" y1="58" x2="324" y2="58" stroke="#44444c" stroke-width="1" stroke-dasharray="3 3" />
+              <line x1="180" y1="14" x2="180" y2="104" stroke="#27272a" stroke-width="1" stroke-dasharray="3 3" />
+              <text id="ch1-ymax" x="30" y="24" text-anchor="end" fill="var(--ink-2)" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5">1,4</text>
+              <text id="ch1-ymin" x="30" y="106" text-anchor="end" fill="var(--ink-3)" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5">0,8</text>
+              <text x="180" y="119" text-anchor="middle" fill="var(--ink-3)" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9">0</text>
+              <text x="324" y="119" text-anchor="end" fill="var(--ink-3)" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9">log Q</text>
+              <line id="ch1-line" x1="36" y1="30" x2="324" y2="86" stroke="var(--elec)" stroke-width="1.8" />
+              <circle id="ch1-dot" cx="180" cy="58" r="3.6" fill="#000000" stroke="var(--ink-1)" stroke-width="1.8" />
+              <text id="ch1-dot-lbl" x="188" y="52" fill="var(--ink-1)" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5">1,10 V</text>
+            </svg>
+          </div>
+
+          <div class="chart-block">
+            <div class="chart-title">
+              <span>Escala de potenciales estándar E° (V)</span>
+              <span class="mono">reducción</span>
+            </div>
+            <svg id="svg-ladder" class="chart-svg" viewBox="0 0 340 132" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Escalera comparativa de potenciales estándar de reducción">
+              <line x1="170" y1="14" x2="170" y2="122" stroke="#2c2c32" stroke-width="1" />
+              <g id="ladder-rows"></g>
+            </svg>
+          </div>
+        </div>
+
+        <div id="pane-chem" class="tab-pane hidden">
+          <div class="note-block">
+            <div class="note-title">1. Convención de signos (galvánica vs. electrolítica)</div>
+            <p class="note-body">
+              En una celda galvánica la reacción es <strong>espontánea (ΔG &lt; 0, E &gt; 0)</strong>: el <strong>ánodo (−)</strong> se oxida liberando electrones que fluyen espontáneamente hacia el <strong>cátodo (+)</strong> donde ocurre la reducción.
+            </p>
+          </div>
+          <div class="note-block">
+            <div class="note-title">2. Ecuación de Nernst</div>
+            <p class="note-body">
+              El potencial real depende de la temperatura y del cociente de reacción Q (cuidado con los coeficientes estequiométricos):
+              <br /><span class="note-eq">E = E° − (2,303·R·T / n·F)·log₁₀(Q)</span>
+              <br /><span class="note-eq">A 298 K: &nbsp; E = E° − (0,0592 / n)·log₁₀(Q)</span>
+            </p>
+          </div>
+          <div class="note-block">
+            <div class="note-title">3. Puente salino (KNO₃)</div>
+            <p class="note-body">
+              Cierra el circuito interno manteniendo la electroneutralidad: los <strong>aniones (NO₃⁻)</strong> migran hacia la semicelda anódica y los <strong>cationes (K⁺)</strong> hacia la catódica.
+            </p>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const R = 8.31446;
+      const F = 96485;
+      const DEFAULTS = { mode: "daniell", cA: 1.0, cC: 1.0, T: 298, qF: 0.20, slow: false, mono: false };
+      const state = { ...DEFAULTS };
+
+      const CELLS = {
+        daniell: {
+          aSym: "Zn", aIon: "Zn²⁺", aOx: "Zn → Zn²⁺ + 2e⁻", aE0: -0.76, aEq: 32.69, aExp: 1,
+          cSym: "Cu", cIon: "Cu²⁺", cRed: "Cu²⁺ + 2e⁻ → Cu", cE0: 0.34, cEq: 31.77, cExp: 1,
+          n: 2
+        },
+        zn_ag: {
+          aSym: "Zn", aIon: "Zn²⁺", aOx: "Zn → Zn²⁺ + 2e⁻", aE0: -0.76, aEq: 32.69, aExp: 1,
+          cSym: "Ag", cIon: "Ag⁺", cRed: "2Ag⁺ + 2e⁻ → 2Ag", cE0: 0.80, cEq: 107.87, cExp: 2,
+          n: 2
+        },
+        cu_ag: {
+          aSym: "Cu", aIon: "Cu²⁺", aOx: "Cu → Cu²⁺ + 2e⁻", aE0: 0.34, aEq: 31.77, aExp: 1,
+          cSym: "Ag", cIon: "Ag⁺", cRed: "2Ag⁺ + 2e⁻ → 2Ag", cE0: 0.80, cEq: 107.87, cExp: 2,
+          n: 2
+        },
+        mg_cu: {
+          aSym: "Mg", aIon: "Mg²⁺", aOx: "Mg → Mg²⁺ + 2e⁻", aE0: -2.37, aEq: 12.15, aExp: 1,
+          cSym: "Cu", cIon: "Cu²⁺", cRed: "Cu²⁺ + 2e⁻ → Cu", cE0: 0.34, cEq: 31.77, cExp: 1,
+          n: 2
+        }
+      };
+
+      const LADDER = [
+        { sym: "Mg", label: "Mg²⁺/Mg", e0: -2.37 },
+        { sym: "Zn", label: "Zn²⁺/Zn", e0: -0.76 },
+        { sym: "H2", label: "H⁺/H₂", e0: 0.00 },
+        { sym: "Cu", label: "Cu²⁺/Cu", e0: 0.34 },
+        { sym: "Ag", label: "Ag⁺/Ag", e0: 0.80 }
+      ];
+
+      const fmt = (v, d) => v.toFixed(d).replace(".", ",");
+      const fmtSign = (v, d) => {
+        const eps = 0.5 * Math.pow(10, -d);
+        if (Math.abs(v) < eps) return fmt(0, d);
+        return (v > 0 ? "+" : "−") + fmt(Math.abs(v), d);
+      };
+      const fmtMassSigned = (v) => {
+        if (Math.abs(v) < 0.005) return "0,00 g";
+        return `${v > 0 ? "+" : "−"}${fmt(Math.abs(v), 2)} g`;
+      };
+      const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+
+      const el = {
+        btnSlow: document.getElementById("btn-slow"),
+        btnMono: document.getElementById("btn-mono"),
+        btnReset: document.getElementById("btn-reset"),
+        modeTabs: document.querySelectorAll(".mode-tab"),
+        subTabs: document.querySelectorAll(".sub-tab"),
+        mE: document.getElementById("m-e"),
+        mDg: document.getElementById("m-dg"),
+        mLogq: document.getElementById("m-logq"),
+        lblSlA: document.getElementById("lbl-sl-a"),
+        lblSlC: document.getElementById("lbl-sl-c"),
+        slA: document.getElementById("sl-a"),
+        slC: document.getElementById("sl-c"),
+        slT: document.getElementById("sl-t"),
+        slQ: document.getElementById("sl-q"),
+        outA: document.getElementById("out-a"),
+        outC: document.getElementById("out-c"),
+        outT: document.getElementById("out-t"),
+        outQ: document.getElementById("out-q"),
+        svgV: document.getElementById("svg-v"),
+        anoRod: document.getElementById("ano-rod"),
+        catDep: document.getElementById("cat-dep"),
+        lblAnoSym: document.getElementById("lbl-ano-sym"),
+        lblCatSym: document.getElementById("lbl-cat-sym"),
+        lblAnoSol: document.getElementById("lbl-ano-sol"),
+        lblCatSol: document.getElementById("lbl-cat-sol"),
+        lblAnoDm: document.getElementById("lbl-ano-dm"),
+        lblCatDm: document.getElementById("lbl-cat-dm"),
+        lblCellNot: document.getElementById("lbl-cell-not"),
+        saltLayer: document.getElementById("salt-layer"),
+        electronsLayer: document.getElementById("electrons-layer"),
+        paneBalance: document.getElementById("pane-balance"),
+        paneCharts: document.getElementById("pane-charts"),
+        paneChem: document.getElementById("pane-chem"),
+        balOx: document.getElementById("bal-ox"),
+        balRed: document.getElementById("bal-red"),
+        balEa: document.getElementById("bal-ea"),
+        balEc: document.getElementById("bal-ec"),
+        balE0: document.getElementById("bal-e0"),
+        balNernst: document.getElementById("bal-nernst"),
+        balE: document.getElementById("bal-e"),
+        balDg: document.getElementById("bal-dg"),
+        balDma: document.getElementById("bal-dma"),
+        balDmc: document.getElementById("bal-dmc"),
+        nernstEq: document.getElementById("nernst-eq"),
+        ch1E0: document.getElementById("ch1-e0"),
+        ch1Ymax: document.getElementById("ch1-ymax"),
+        ch1Ymin: document.getElementById("ch1-ymin"),
+        ch1Line: document.getElementById("ch1-line"),
+        ch1Dot: document.getElementById("ch1-dot"),
+        ch1DotLbl: document.getElementById("ch1-dot-lbl"),
+        ladderRows: document.getElementById("ladder-rows")
+      };
+
+      function syncSlider(input) {
+        const min = parseFloat(input.min);
+        const max = parseFloat(input.max);
+        const pct = ((parseFloat(input.value) - min) / (max - min)) * 100;
+        const fill = state.mono ? "#ffffff" : "#d4d4d8";
+        input.style.background = `linear-gradient(to right, ${fill} 0%, ${fill} ${pct}%, #27272a ${pct}%, #27272a 100%)`;
+      }
+
+      function compute() {
+        const c = CELLS[state.mode];
+        const e0 = c.cE0 - c.aE0;
+        const qVal = Math.pow(state.cA, c.aExp) / Math.pow(state.cC, c.cExp);
+        const logQ = Math.log10(qVal);
+        const slope = (Math.LN10 * R * state.T) / (c.n * F);
+        const nernstTerm = -slope * logQ;
+        const E = e0 + nernstTerm;
+        const dG = (-c.n * F * E) / 1000; // kJ/mol
+        const dmA = state.qF * c.aEq;
+        const dmC = state.qF * c.cEq;
+        return { c, e0, qVal, logQ, slope, nernstTerm, E, dG, dmA, dmC };
+      }
+
+      let cur = compute();
+
+      const SVG_NS = "http://www.w3.org/2000/svg";
+      const make = (tag, attrs, parent) => {
+        const n = document.createElementNS(SVG_NS, tag);
+        for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+        if (parent) parent.appendChild(n);
+        return n;
+      };
+
+      // Pool electrones externos + iones del puente salino
+      const eNodes = [];
+      for (let i = 0; i < 8; i++) {
+        const dot = make("circle", { r: "3.2", fill: "var(--elec)" }, el.electronsLayer);
+        eNodes.push({ dot, u: i / 8 });
+      }
+
+      const pathLaneK = document.getElementById("path-lane-k");
+      const pathLaneNo3 = document.getElementById("path-lane-no3");
+      const lenLaneK = pathLaneK.getTotalLength();
+      const lenLaneNo3 = pathLaneNo3.getTotalLength();
+
+      const saltIons = [];
+      for (let i = 0; i < 6; i++) {
+        const isK = i % 2 === 0;
+        const laneIdx = Math.floor(i / 2);
+        const g = make("g", {}, el.saltLayer);
+        make("circle", { r: "7.0", fill: "#000000", stroke: isK ? "var(--elec)" : "var(--copper)", "stroke-width": "1.15" }, g);
+        const t = make("text", {
+          x: "0",
+          y: isK ? "2.3" : "1.9",
+          fill: "var(--ink-1)",
+          "font-family": "ui-monospace, monospace",
+          "font-size": isK ? "6.2" : "5.0",
+          "text-anchor": "middle"
+        }, g);
+        t.textContent = isK ? "K⁺" : "NO₃⁻";
+        // Carriles paralelos escalonados (3 K+ en carril exterior, 3 NO3- en carril interior)
+        saltIons.push({ g, isK, u: isK ? laneIdx / 3 : (laneIdx + 0.5) / 3 });
+      }
+
+      function renderLadder() {
+        el.ladderRows.innerHTML = "";
+        const c = CELLS[state.mode];
+        LADDER.forEach((row, i) => {
+          const y = 26 + i * 22;
+          const isA = row.sym === c.aSym;
+          const isC = row.sym === c.cSym;
+          const col = isA ? "var(--copper)" : isC ? "var(--elec)" : "var(--ink-3)";
+          const w = Math.abs(row.e0) / 2.5 * 110;
+          const bx = row.e0 < 0 ? 170 - w : 170;
+
+          make("rect", { x: bx.toFixed(1), y: (y - 6).toFixed(1), width: Math.max(3, w).toFixed(1), height: "7", fill: col, "fill-opacity": (isA || isC) ? "0.9" : "0.28" }, el.ladderRows);
+          const lbl = make("text", { x: "8", y: y.toFixed(1), fill: (isA || isC) ? "var(--ink-1)" : "var(--ink-2)", "font-family": "ui-monospace, monospace", "font-size": "9.5" }, el.ladderRows);
+          lbl.textContent = `${row.label}${isA ? " (A)" : isC ? " (C)" : ""}`;
+          const val = make("text", { x: "332", y: y.toFixed(1), "text-anchor": "end", fill: col, "font-family": "ui-monospace, monospace", "font-size": "9.5" }, el.ladderRows);
+          val.textContent = fmtSign(row.e0, 2) + " V";
+        });
+      }
+
+      function updateAll() {
+        cur = compute();
+        const { c, e0, qVal, logQ, slope, nernstTerm, E, dG, dmA, dmC } = cur;
+
+        el.mE.textContent = `${fmt(E, 2)} V`;
+        el.mDg.innerHTML = `${fmtSign(dG, 1)}<small> kJ/mol</small>`;
+        el.mLogq.textContent = fmtSign(logQ, 2);
+
+        el.lblSlA.textContent = `[${c.aIon}] ánodo`;
+        el.lblSlC.textContent = `[${c.cIon}] cátodo`;
+        el.outA.textContent = `${fmt(state.cA, 2)} M`;
+        el.outC.textContent = `${fmt(state.cC, 2)} M`;
+        el.outT.textContent = `${state.T} K`;
+        el.outQ.textContent = `${fmt(state.qF, 2)} F`;
+        [el.slA, el.slC, el.slT, el.slQ].forEach(syncSlider);
+
+        el.svgV.textContent = fmt(E, 2);
+        el.lblAnoSym.textContent = c.aSym;
+        el.lblCatSym.textContent = c.cSym;
+        el.lblAnoSol.textContent = `${c.aIon} ${fmt(state.cA, 2)} M`;
+        el.lblCatSol.textContent = `${c.cIon} ${fmt(state.cC, 2)} M`;
+        el.lblAnoDm.textContent = `Δm: ${fmtMassSigned(-dmA)}`;
+        el.lblCatDm.textContent = `Δm: ${fmtMassSigned(dmC)}`;
+        el.lblCellNot.textContent = `${c.aSym}(s) | ${c.aIon}(${fmt(state.cA, 2)} M) ∥ ${c.cIon}(${fmt(state.cC, 2)} M) | ${c.cSym}(s)`;
+
+        // Desgaste del ánodo y crecimiento del cátodo según carga descargada qF
+        const rodW = clamp(18 - state.qF * 8, 9, 18);
+        el.anoRod.setAttribute("x", (64 - rodW / 2).toFixed(1));
+        el.anoRod.setAttribute("width", rodW.toFixed(1));
+
+        const depW = 16 + state.qF * 14;
+        el.catDep.setAttribute("x", (276 - depW / 2).toFixed(1));
+        el.catDep.setAttribute("width", depW.toFixed(1));
+        el.catDep.setAttribute("opacity", state.qF > 0.01 ? "1" : "0");
+
+        // Balance
+        el.balOx.textContent = c.aOx;
+        el.balRed.textContent = c.cRed;
+        el.balEa.textContent = `${fmtSign(c.aE0, 2)} V`;
+        el.balEc.textContent = `${fmtSign(c.cE0, 2)} V`;
+        el.balE0.textContent = `${fmtSign(e0, 2)} V`;
+        el.balNernst.textContent = `${fmtSign(nernstTerm, 3)} V`;
+        el.balE.textContent = `${fmtSign(E, 3)} V`;
+        el.balDg.textContent = `${fmtSign(dG, 1)} kJ/mol`;
+        el.balDma.textContent = fmtMassSigned(-dmA);
+        el.balDmc.textContent = fmtMassSigned(dmC);
+
+        el.nernstEq.textContent = `E = ${fmt(e0, 2)} − (${fmt(slope * c.n, 4)}/${c.n})·log(${qVal < 0.01 ? qVal.toExponential(1) : fmt(qVal, 2)}) = ${fmt(E, 3)} V`;
+
+        // Gráfica Nernst: logQ ∈ [-4, +4]
+        const span = Math.max(0.25, slope * 5.2);
+        const eMax = e0 + span;
+        const eMin = e0 - span;
+        el.ch1E0.textContent = `E° = ${fmt(e0, 2)} V`;
+        el.ch1Ymax.textContent = fmt(eMax, 2);
+        el.ch1Ymin.textContent = fmt(eMin, 2);
+        const mapX = (lq) => 36 + clamp((lq + 4) / 8, 0, 1) * 288;
+        const mapY = (ev) => 104 - clamp((ev - eMin) / (eMax - eMin), 0, 1) * 90;
+
+        el.ch1Line.setAttribute("x1", mapX(-4).toFixed(1));
+        el.ch1Line.setAttribute("y1", mapY(e0 + slope * 4).toFixed(1));
+        el.ch1Line.setAttribute("x2", mapX(4).toFixed(1));
+        el.ch1Line.setAttribute("y2", mapY(e0 - slope * 4).toFixed(1));
+
+        const px = mapX(logQ);
+        const py = mapY(E);
+        el.ch1Dot.setAttribute("cx", px.toFixed(1));
+        el.ch1Dot.setAttribute("cy", py.toFixed(1));
+        const flip = px > 245;
+        el.ch1DotLbl.setAttribute("x", (flip ? px - 8 : px + 8).toFixed(1));
+        el.ch1DotLbl.setAttribute("y", (py < 26 ? py + 13 : py - 7).toFixed(1));
+        el.ch1DotLbl.setAttribute("text-anchor", flip ? "end" : "start");
+        el.ch1DotLbl.textContent = `${fmt(E, 2)} V`;
+
+        renderLadder();
+      }
+
+      function sampleSegs(segs, u) {
+        let total = 0;
+        const lens = segs.map((s) => { const l = Math.hypot(s[2] - s[0], s[3] - s[1]); total += l; return l; });
+        let d = (((u % 1) + 1) % 1) * total;
+        for (let i = 0; i < segs.length; i++) {
+          if (d <= lens[i] || i === segs.length - 1) {
+            const t = lens[i] > 0 ? d / lens[i] : 0;
+            return [segs[i][0] + (segs[i][2] - segs[i][0]) * t, segs[i][1] + (segs[i][3] - segs[i][1]) * t];
+          }
+          d -= lens[i];
+        }
+        return [segs[0][0], segs[0][1]];
+      }
+
+      const wireLeft = [[64, 114, 64, 34], [64, 34, 148, 34]];
+      const wireRight = [[192, 34, 276, 34], [276, 34, 276, 114]];
+
+      let prevTs = 0;
+      function tick(ts) {
+        if (!prevTs) prevTs = ts;
+        const dt = Math.min(0.05, (ts - prevTs) / 1000);
+        prevTs = ts;
+
+        const base = cur.E > 0.01 ? clamp(0.08 + cur.E * 0.08, 0.08, 0.28) : 0;
+        const speed = state.slow ? base * 0.34 : base;
+
+        eNodes.forEach((e, idx) => {
+          e.u = (e.u + speed * dt) % 1;
+          const pt = idx < 4 ? sampleSegs(wireLeft, e.u) : sampleSegs(wireRight, e.u);
+          e.dot.setAttribute("cx", pt[0].toFixed(1));
+          e.dot.setAttribute("cy", pt[1].toFixed(1));
+        });
+
+        saltIons.forEach((s) => {
+          s.u = (s.u + speed * 0.45 * dt) % 1;
+          const pt = s.isK
+            ? pathLaneK.getPointAtLength(s.u * lenLaneK)
+            : pathLaneNo3.getPointAtLength(s.u * lenLaneNo3);
+          s.g.setAttribute("transform", `translate(${pt.x.toFixed(1)},${pt.y.toFixed(1)})`);
+        });
+
+        requestAnimationFrame(tick);
+      }
+
+      // Eventos
+      el.modeTabs.forEach((tab) => {
+        tab.addEventListener("click", () => {
+          state.mode = tab.dataset.mode;
+          el.modeTabs.forEach((t) => {
+            const act = t === tab;
+            t.classList.toggle("active", act);
+            t.setAttribute("aria-selected", String(act));
+          });
+          updateAll();
+        });
+      });
+
+      el.subTabs.forEach((tab) => {
+        tab.addEventListener("click", () => {
+          const target = tab.dataset.sub;
+          el.subTabs.forEach((t) => {
+            const act = t === tab;
+            t.classList.toggle("active", act);
+            t.setAttribute("aria-selected", String(act));
+          });
+          el.paneBalance.classList.toggle("hidden", target !== "balance");
+          el.paneCharts.classList.toggle("hidden", target !== "charts");
+          el.paneChem.classList.toggle("hidden", target !== "chem");
+        });
+      });
+
+      el.btnSlow.addEventListener("click", () => {
+        state.slow = !state.slow;
+        el.btnSlow.classList.toggle("active", state.slow);
+        el.btnSlow.setAttribute("aria-pressed", String(state.slow));
+      });
+
+      el.btnMono.addEventListener("click", () => {
+        state.mono = !state.mono;
+        const val = state.mono ? "mono" : "copper";
+        document.body.setAttribute("data-theme", val);
+        document.documentElement.setAttribute("data-theme", val);
+        el.btnMono.classList.toggle("active", state.mono);
+        el.btnMono.setAttribute("aria-pressed", String(state.mono));
+        updateAll();
+      });
+
+      el.btnReset.addEventListener("click", () => {
+        const keepMono = state.mono;
+        Object.assign(state, DEFAULTS, { mono: keepMono });
+        el.slA.value = String(state.cA);
+        el.slC.value = String(state.cC);
+        el.slT.value = String(state.T);
+        el.slQ.value = String(state.qF);
+        el.btnSlow.classList.remove("active");
+        el.btnSlow.setAttribute("aria-pressed", "false");
+        el.modeTabs.forEach((t) => {
+          const act = t.dataset.mode === state.mode;
+          t.classList.toggle("active", act);
+          t.setAttribute("aria-selected", String(act));
+        });
+        updateAll();
+      });
+
+      el.slA.addEventListener("input", () => { state.cA = parseFloat(el.slA.value); updateAll(); });
+      el.slC.addEventListener("input", () => { state.cC = parseFloat(el.slC.value); updateAll(); });
+      el.slT.addEventListener("input", () => { state.T = parseFloat(el.slT.value); updateAll(); });
+      el.slQ.addEventListener("input", () => { state.qF = parseFloat(el.slQ.value); updateAll(); });
+
+      try { if (window.parent && window.parent !== window) window.parent.postMessage({ type: "uni-live-nav", path: location.pathname }, "*"); } catch {}
+      window.addEventListener("message", (ev) => {
+        if (ev.data && ev.data.type === "uni-preview-mono") {
+          const next = !!ev.data.mono;
+          if (state.mono !== next) el.btnMono.click();
+        }
+      });
+
+      window.__LAB_QA__ = () => {
+        const svg = document.getElementById("cell-svg");
+        const issues = [];
+        svg.querySelectorAll("text").forEach((n) => {
+          const st = getComputedStyle(n);
+          if (st.display === "none" || parseFloat(st.opacity || "1") <= 0.05) return;
+          const txt = (n.textContent || "").trim();
+          if (!txt) return;
+          const bb = n.getBBox();
+          if (bb.x < 4 || bb.y < 4 || bb.x + bb.width > 336 || bb.y + bb.height > 292) {
+            issues.push({ type: "out-of-bounds", text: txt, bb });
+          }
+          if (/[A-Za-z0-9]_[A-Za-z0-9]/.test(txt)) {
+            issues.push({ type: "literal-underscore", text: txt });
+          }
+        });
+        return { ok: issues.length === 0, issues };
+      };
+
+      updateAll();
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>

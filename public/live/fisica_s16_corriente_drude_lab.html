@@ -5,219 +5,180 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>UNI • Física S16 — Corriente Eléctrica, Ley de Ohm y Modelo de Drude</title>
   <link rel="stylesheet" href="./vendor/katex/katex.min.css" />
-  <link rel="stylesheet" href="lab-core.css?v=16" />
+  <link rel="stylesheet" href="lab-core.css?v=20" />
 </head>
 <body>
   <div class="wrap">
-    <!-- Barra superior de controles + estado en vivo sin píldoras -->
+    <!-- Barra superior: tabs con línea inferior + acciones estables -->
     <div class="control-row">
-      <div class="btn-group" id="mode-group" role="group" aria-label="Régimen de conducción">
-        <button type="button" class="step-btn active" data-mode="drude" aria-pressed="true">1. Drude</button>
-        <button type="button" class="step-btn" data-mode="thermal" aria-pressed="false">2. Pouillet (<span class="tex" data-tex="T">T</span>)</button>
-        <button type="button" class="step-btn" data-mode="stretch" aria-pressed="false">3. Estirar</button>
+      <div class="btn-group" id="mode-group" role="tablist" aria-label="Régimen de conducción">
+        <button type="button" class="step-btn active" role="tab" data-mode="drude" aria-pressed="true" aria-selected="true">Drude</button>
+        <button type="button" class="step-btn" role="tab" data-mode="thermal" aria-pressed="false" aria-selected="false">Pouillet</button>
+        <button type="button" class="step-btn" role="tab" data-mode="stretch" aria-pressed="false" aria-selected="false">Estirar</button>
       </div>
       <div class="btn-group">
         <button type="button" class="step-btn" id="btn-slow" aria-pressed="false">Lento</button>
         <button type="button" class="step-btn" id="btn-reset">Reiniciar</button>
       </div>
-      <div class="cockpit-meta" aria-live="polite">
-        <span class="meta-state" id="regime-txt">Óhmico · J = σE</span>
-        <span class="meta-sep" aria-hidden="true">·</span>
-        <span class="meta-read" id="step-note">I = 2,40 A · R = 5,00 Ω</span>
+    </div>
+
+    <!-- Banda fija de 4 métricas en columnas iguales (sin unidades huérfanas) -->
+    <div class="telemetry-strip" aria-live="polite">
+      <div class="t-cell">
+        <span class="t-lbl">Corriente I</span>
+        <span class="t-val is-cyan" id="tel-i">2,40 A</span>
+      </div>
+      <div class="t-cell">
+        <span class="t-lbl">R total</span>
+        <span class="t-val" id="tel-r">5,00 Ω</span>
+      </div>
+      <div class="t-cell">
+        <span class="t-lbl">Arrastre v<sub>d</sub></span>
+        <span class="t-val is-green" id="tel-vd">4,20 mm/s</span>
+      </div>
+      <div class="t-cell">
+        <span class="t-lbl">Potencia P</span>
+        <span class="t-val is-amber" id="tel-p">28,8 W</span>
       </div>
     </div>
 
-    <!-- Franja unificada de parámetros directos -->
-    <div class="sliders-wrap">
-      <div class="sliders">
-        <div class="slider-box">
-          <div class="slider-top">
-            <span>Voltaje (<span class="tex" data-tex="\Delta V">ΔV</span>)</span>
-            <span class="val tabnum" id="val-v">12,0 V</span>
-          </div>
-          <input id="sl-v" type="range" min="0" max="24" step="0.5" value="12" aria-label="Voltaje de batería" />
-        </div>
-        <div class="slider-box">
-          <div class="slider-top">
-            <span id="lbl-p2">Temperatura (<span class="tex" data-tex="T">T</span>)</span>
-            <span class="val tabnum" id="val-p2">300 K</span>
-          </div>
-          <input id="sl-p2" type="range" min="200" max="600" step="10" value="300" aria-label="Temperatura o factor de estiramiento" />
-        </div>
-        <div class="slider-box">
-          <div class="slider-top">
-            <span>Longitud (<span class="tex" data-tex="L">L</span>)</span>
-            <span class="val tabnum" id="val-l">2,0 m</span>
-          </div>
-          <input id="sl-l" type="range" min="1.0" max="4.0" step="0.2" value="2.0" aria-label="Longitud del conductor" />
-        </div>
-      </div>
-    </div>
-
-    <!-- Espacio de trabajo abierto en 2 columnas simultáneas (Escenario | Magnitudes + Curva I–ΔV) -->
+    <!-- Espacio de trabajo abierto: Diagrama plano + Inspector editorial -->
     <div class="workspace">
       <div class="stage-col">
-        <section class="panel panel-reactor" aria-label="Simulación realista del modelo de Drude en circuito de cobre">
+        <section class="panel panel-reactor" aria-label="Esquema plano del circuito con corte microscópico del conductor de cobre">
           <div class="panel-head">
-            <span class="panel-title">Circuito DC · corte microscópico del conductor de cobre</span>
+            <span class="panel-title">Corte microscópico del conductor de cobre</span>
             <span class="legend">
-              <span class="lab2d-leg-item"><i class="lab2d-leg-line" style="background:#e59843"></i><span><span class="tex" data-tex="\vec{E},\;I">E, I</span> (+ → −)</span></span>
-              <span class="lab2d-leg-item"><i class="lab2d-leg-dot" style="--c:#67c8f8"></i><span><span class="tex" data-tex="e^-">e⁻</span> testigo</span></span>
-              <span class="lab2d-leg-item"><i class="lab2d-leg-dot open" style="--c:#c27a57"></i><span>Iones <span class="tex" data-tex="\text{Cu}^+">Cu⁺</span></span></span>
+              <span class="lab2d-leg-item"><i class="lab2d-leg-dot" style="--c:var(--accent-e)"></i><span>Electrones e⁻</span></span>
+              <span class="lab2d-leg-item"><i class="lab2d-leg-dot open" style="--c:var(--accent-cu)"></i><span>Iones Cu⁺</span></span>
             </span>
           </div>
-          <svg id="svg-stage" viewBox="16 8 668 386" role="img" aria-label="Circuito con fuente DC, amperímetro y corte microscópico de un conductor de cobre con electrones chocando contra iones">
-            <defs>
-              <pattern id="stage-grid" width="24" height="24" patternUnits="userSpaceOnUse">
-                <circle cx="12" cy="12" r="0.75" fill="rgba(255,255,255,0.068)" />
-              </pattern>
 
-              <!-- Cilindro metálico satinado del conductor (frío/normal y caliente) -->
-              <linearGradient id="copper-body" x1="0%" y1="0%" x2="0%" y2="100%">
-                <stop offset="0%" stop-color="#5a392d" />
-                <stop offset="18%" stop-color="#c27a57" />
-                <stop offset="32%" stop-color="#e8b89a" />
-                <stop offset="56%" stop-color="#8c543c" />
-                <stop offset="86%" stop-color="#3c231a" />
-                <stop offset="100%" stop-color="#22130e" />
-              </linearGradient>
-              <linearGradient id="copper-heat" x1="0%" y1="0%" x2="0%" y2="100%">
-                <stop offset="0%" stop-color="#dc4a3a" stop-opacity="0.70" />
-                <stop offset="28%" stop-color="#e88a45" stop-opacity="0.86" />
-                <stop offset="65%" stop-color="#c2362a" stop-opacity="0.70" />
-                <stop offset="100%" stop-color="#74201b" stop-opacity="0.80" />
-              </linearGradient>
-              <radialGradient id="copper-cap" cx="38%" cy="35%" r="65%">
-                <stop offset="0%" stop-color="#ecc0a4" />
-                <stop offset="54%" stop-color="#9e6045" />
-                <stop offset="100%" stop-color="#3e2318" />
-              </radialGradient>
-              <linearGradient id="cutaway-glass" x1="0%" y1="0%" x2="0%" y2="100%">
-                <stop offset="0%" stop-color="#090a0d" />
-                <stop offset="48%" stop-color="#0f1116" />
-                <stop offset="100%" stop-color="#08090c" />
-              </linearGradient>
-              <linearGradient id="clamp-pos" x1="0%" y1="0%" x2="0%" y2="100%">
-                <stop offset="0%" stop-color="#d4736c" />
-                <stop offset="48%" stop-color="#a8433d" />
-                <stop offset="100%" stop-color="#5c2421" />
-              </linearGradient>
-              <linearGradient id="clamp-neg" x1="0%" y1="0%" x2="0%" y2="100%">
-                <stop offset="0%" stop-color="#8cb7de" />
-                <stop offset="48%" stop-color="#48739e" />
-                <stop offset="100%" stop-color="#22384f" />
-              </linearGradient>
+          <svg id="svg-stage" viewBox="0 0 600 328" role="img" aria-label="Esquema eléctrico plano con fuente DC y corte del conductor de cobre mostrando iones Cu+ y electrones e-">
+            <!-- Conductores externos uniformes (2px, sin cajas de instrumentos ni degradados) -->
+            <path id="wire-pos" d="M 272 266 L 56 266 L 56 150 L 140 150" class="svg-wire" stroke="var(--ink)" />
+            <path id="wire-neg" d="M 460 150 L 544 150 L 544 266 L 328 266" class="svg-wire" stroke="var(--ink-3)" />
 
-              <!-- Esferas 3D para iones metálicos y electrones -->
-              <radialGradient id="ion-grad-cool" cx="35%" cy="32%" r="68%">
-                <stop offset="0%" stop-color="#fde8d7" />
-                <stop offset="46%" stop-color="#b8714f" />
-                <stop offset="100%" stop-color="#452215" />
-              </radialGradient>
-              <radialGradient id="ion-grad-hot" cx="35%" cy="32%" r="68%">
-                <stop offset="0%" stop-color="#fef08a" />
-                <stop offset="48%" stop-color="#e58035" />
-                <stop offset="100%" stop-color="#8c231c" />
-              </radialGradient>
-              <radialGradient id="ion-grad-hit" cx="35%" cy="32%" r="68%">
-                <stop offset="0%" stop-color="#ffffff" />
-                <stop offset="50%" stop-color="#f0b64e" />
-                <stop offset="100%" stop-color="#a35212" />
-              </radialGradient>
-              <radialGradient id="elec-grad" cx="35%" cy="30%" r="70%">
-                <stop offset="0%" stop-color="#e6f6ff" />
-                <stop offset="52%" stop-color="#67c8f8" />
-                <stop offset="100%" stop-color="#1d6fa0" />
-              </radialGradient>
-              <radialGradient id="tracer-grad" cx="35%" cy="30%" r="70%">
-                <stop offset="0%" stop-color="#ffffff" />
-                <stop offset="45%" stop-color="#8be0ff" />
-                <stop offset="100%" stop-color="#0f7ab3" />
-              </radialGradient>
+            <!-- Pulsos de corriente convencional en el lazo externo -->
+            <g id="pulses-layer"></g>
 
-              <clipPath id="stage-clip">
-                <rect x="0" y="0" width="700" height="404" rx="6" />
-              </clipPath>
-              <clipPath id="cutaway-clip">
-                <rect id="cutaway-clip-rect" x="150" y="124" width="400" height="124" rx="8" />
-              </clipPath>
-            </defs>
+            <!-- Silueta punteada original (modo Estirar) -->
+            <rect id="ghost-rect" x="150" y="96" width="300" height="108" rx="3" class="svg-aux" opacity="0" />
+            <text id="ghost-lbl" x="300" y="88" text-anchor="middle" class="svg-flat-lbl" opacity="0">Forma original (L₀, A₀)</text>
 
-            <rect x="0" y="0" width="700" height="404" rx="6" fill="#0b0c0e" />
-            <rect x="0" y="0" width="700" height="404" rx="6" fill="url(#stage-grid)" />
+            <!-- Cuerpo plano del conductor de cobre (cero cilindro 3D) -->
+            <clipPath id="cond-clip">
+              <rect id="cond-clip-rect" x="150" y="96" width="300" height="108" rx="2" />
+            </clipPath>
+            <rect id="cond-heat" x="150" y="96" width="300" height="108" rx="2" fill="var(--accent-cu)" opacity="0" />
+            <rect id="cond-frame" x="150" y="96" width="300" height="108" rx="2" fill="none" stroke="var(--ink)" stroke-width="2" />
 
-            <g clip-path="url(#stage-clip)">
-              <g id="circuit-layer"></g>
-              <g id="ghost-layer"></g>
-              <g id="wire-layer"></g>
-              <g id="interior-layer" clip-path="url(#cutaway-clip)">
-                <g id="field-layer"></g>
-                <g id="ions-layer"></g>
-                <g id="sparks-layer"></g>
-                <g id="trail-layer"></g>
-                <g id="e-layer"></g>
-              </g>
-              <g id="overlay-layer"></g>
-              <g id="lbl-layer"></g>
+            <!-- Bornes planos izquierdo (+) y derecho (−) -->
+            <line id="term-pos" x1="140" y1="150" x2="150" y2="150" class="svg-wire" stroke="var(--accent-cu)" />
+            <line id="term-neg" x1="450" y1="150" x2="460" y2="150" class="svg-wire" stroke="var(--accent-e)" />
+
+            <!-- Interior microscópico recortado -->
+            <g id="interior-layer" clip-path="url(#cond-clip)">
+              <g id="field-layer"></g>
+              <g id="ions-layer"></g>
+              <g id="trail-layer"></g>
+              <g id="e-layer"></g>
             </g>
+
+            <!-- Capa de primitivos creados por LabKit.draw -->
+            <g id="prim-layer"></g>
+
+            <!-- Etiquetas técnicas con padding seguro >= 30px -->
+            <text id="lbl-e" x="300" y="42" text-anchor="middle" class="svg-flat-sym" fill="var(--accent-cu)">Campo E = 6,0 V/m · I = 2,40 A</text>
+            <text id="lbl-geom" x="300" y="232" text-anchor="middle" class="svg-flat-lbl">L = 2,0 m · A = 2,00 mm² · T = 300 K</text>
+            <text id="lbl-vd" x="300" y="84" text-anchor="middle" font-family="var(--lab-sans)" font-size="11.5" font-weight="500" fill="var(--accent-e)">← Arrastre e⁻ · v<tspan baseline-shift="sub" font-size="0.78em">d</tspan> = 4,20 mm/s</text>
+            <text id="lbl-pos" x="122" y="138" text-anchor="middle" font-family="var(--lab-mono)" font-size="12" font-weight="600" fill="var(--accent-cu)">+</text>
+            <text id="lbl-neg" x="478" y="138" text-anchor="middle" font-family="var(--lab-mono)" font-size="12" font-weight="600" fill="var(--accent-e)">−</text>
+            <text id="lbl-bat" x="300" y="302" text-anchor="middle" class="svg-flat-sym">ΔV = 12,0 V</text>
+            <text id="lbl-slow" x="56" y="42" text-anchor="start" font-family="var(--lab-mono)" font-size="11" font-weight="600" fill="var(--ink)" opacity="0">0,25×</text>
           </svg>
         </section>
 
+        <!-- Sliders unificados: 1 columna en móvil, franja limpia en escritorio -->
+        <div class="sliders-wrap">
+          <div class="sliders">
+            <div class="slider-box">
+              <div class="slider-top">
+                <span>Voltaje ΔV</span>
+                <span class="val tabnum" id="val-v">12,0 V</span>
+              </div>
+              <input id="sl-v" type="range" min="0" max="24" step="0.5" value="12" style="--c:var(--ink)" aria-label="Voltaje de batería en voltios" />
+            </div>
+            <div class="slider-box">
+              <div class="slider-top">
+                <span id="lbl-p2">Temperatura T</span>
+                <span class="val tabnum" id="val-p2">300 K</span>
+              </div>
+              <input id="sl-p2" type="range" min="200" max="600" step="10" value="300" style="--c:var(--accent-cu)" aria-label="Temperatura o factor de estiramiento" />
+            </div>
+            <div class="slider-box">
+              <div class="slider-top">
+                <span>Longitud L</span>
+                <span class="val tabnum" id="val-l">2,0 m</span>
+              </div>
+              <input id="sl-l" type="range" min="1.0" max="4.0" step="0.2" value="2.0" style="--c:var(--accent-e)" aria-label="Longitud del conductor en metros" />
+            </div>
+          </div>
+        </div>
+
         <div class="caption-bar" id="caption">
-          La batería crea un campo eléctrico de + hacia −. Cada electrón rebota al azar contra los iones de cobre, pero entre choques es atraído hacia + y avanza lentamente.
+          <strong>Modelo de Drude:</strong> el electrón testigo rebota al azar contra los iones Cu⁺, pero entre choques el campo E lo empuja hacia el borne (+) y produce el arrastre neto opuesto a I.
         </div>
       </div>
 
+      <!-- Columna derecha: Inspector editorial minimalista -->
       <div class="charts-col">
-        <section class="panel inspector-panel" aria-label="Panel de magnitudes, gráfica característica y leyes">
+        <section class="panel inspector-panel" aria-label="Magnitudes, curva característica I vs voltaje y leyes">
           <div class="inspector-tabs" role="tablist">
-            <button type="button" class="inspector-tab active" role="tab" data-insp="metrics" aria-selected="true">Magnitudes</button>
-            <button type="button" class="inspector-tab" role="tab" data-insp="charts" aria-selected="false">Gráficas y leyes</button>
+            <button type="button" class="inspector-tab active" role="tab" data-insp="metrics" aria-selected="true">Balance</button>
+            <button type="button" class="inspector-tab" role="tab" data-insp="charts" aria-selected="false">Gráficas</button>
           </div>
 
-          <!-- Pestaña 1: Magnitudes eléctricas y microscópicas -->
           <div class="inspector-pane" data-insp-pane="metrics" role="tabpanel">
-            <div class="kpi-grid">
-              <div class="kpi-card">
-                <span class="kpi-lbl">Corriente (<span class="tex" data-tex="I">I</span>)</span>
-                <span class="kpi-val" id="kpi-i">2,40 A</span>
-                <span class="kpi-sub is-blue" id="kpi-sub-i">ΔV = 12,0 V</span>
+            <div class="eq-list">
+              <div class="eq-row">
+                <span class="eq-left">Régimen</span>
+                <span class="eq-tag" id="tag-regime">Óhmico · J = σE</span>
               </div>
-              <div class="kpi-card">
-                <span class="kpi-lbl">Resistencia (<span class="tex" data-tex="R">R</span>)</span>
-                <span class="kpi-val" id="kpi-r">5,00 Ω</span>
-                <span class="kpi-sub is-ok" id="kpi-sub-r">τ = 1,00 τ<sub>0</sub></span>
+              <div class="eq-row">
+                <span class="eq-left">Tiempo medio entre choques</span>
+                <span class="eq-tag is-muted" id="tag-tau">τ = 1,00 τ₀</span>
               </div>
             </div>
 
             <div class="metrics-list">
-              <div class="metric-row" id="row-e">
+              <div class="metric-row">
                 <div class="metric-top">
-                  <span class="metric-name">Campo eléctrico (<span class="tex" data-tex="E = \Delta V / L">E = ΔV / L</span>)</span>
+                  <span class="metric-name">Campo eléctrico E</span>
                   <span class="metric-val" id="stat-e">6,0 V/m</span>
                 </div>
-                <div class="metric-track"><div class="metric-fill" id="bar-e" style="width:25%; background:#d4d4d8"></div></div>
+                <div class="metric-track"><div class="metric-fill" id="bar-e" style="width:25%; background:var(--accent-cu)"></div></div>
               </div>
-              <div class="metric-row" id="row-vd">
+              <div class="metric-row">
                 <div class="metric-top">
-                  <span class="metric-name">Arrastre (<span class="tex" data-tex="v_d = eE\tau / m">v<sub>d</sub> = eEτ / m</span>)</span>
+                  <span class="metric-name">Velocidad de arrastre v<sub>d</sub></span>
                   <span class="metric-val" id="stat-vd">4,20 mm/s</span>
                 </div>
-                <div class="metric-track"><div class="metric-fill" id="bar-vd" style="width:35%; background:#67c8f8"></div></div>
+                <div class="metric-track"><div class="metric-fill" id="bar-vd" style="width:35%; background:var(--accent-e)"></div></div>
               </div>
-              <div class="metric-row" id="row-j">
+              <div class="metric-row">
                 <div class="metric-top">
-                  <span class="metric-name">Densidad (<span class="tex" data-tex="J = I / A">J = I / A</span>)</span>
+                  <span class="metric-name">Densidad de corriente J</span>
                   <span class="metric-val" id="stat-j">1,20 A/mm²</span>
                 </div>
-                <div class="metric-track"><div class="metric-fill" id="bar-j" style="width:30%; background:#a1a1aa"></div></div>
+                <div class="metric-track"><div class="metric-fill" id="bar-j" style="width:27%; background:var(--ink)"></div></div>
               </div>
-              <div class="metric-row" id="row-p">
+              <div class="metric-row">
                 <div class="metric-top">
-                  <span class="metric-name">Potencia Joule (<span class="tex" data-tex="P = I^2 R">P = I²R</span>)</span>
+                  <span class="metric-name">Potencia Joule I<sup>2</sup>R</span>
                   <span class="metric-val" id="stat-p">28,8 W</span>
                 </div>
-                <div class="metric-track"><div class="metric-fill" id="bar-p" style="width:24%; background:#e59843"></div></div>
+                <div class="metric-track"><div class="metric-fill" id="bar-p" style="width:24%; background:var(--ink)"></div></div>
               </div>
             </div>
 
@@ -226,42 +187,29 @@
             </div>
           </div>
 
-          <!-- Pestaña 2: Curva característica I vs ΔV + leyes -->
           <div class="inspector-pane" data-insp-pane="charts" role="tabpanel" hidden>
             <div class="inspector-chart-wrap">
               <div class="inspector-chart-head">
-                <span class="inspector-chart-title">Curva característica <span class="tex" data-tex="I">I</span> vs. <span class="tex" data-tex="\Delta V">ΔV</span></span>
+                <span class="inspector-chart-title">Característica I vs. ΔV</span>
                 <span class="legend">
-                  <span class="lab2d-leg-item"><i class="lab2d-leg-line" style="background:#67c8f8"></i><span>Óhmico (<span class="tex" data-tex="1/R">1/R</span>)</span></span>
-                  <span class="lab2d-leg-item"><i class="lab2d-leg-line dashed" style="--c:#e59843"></i><span>Filamento</span></span>
+                  <span class="lab2d-leg-item"><i class="lab2d-leg-line" style="background:var(--accent-e)"></i><span>Óhmico</span></span>
+                  <span class="lab2d-leg-item"><i class="lab2d-leg-line dashed" style="--c:var(--accent-cu)"></i><span>Filamento</span></span>
                 </span>
               </div>
-              <svg id="svg-chart" viewBox="0 0 540 198" role="img" aria-label="Curva corriente versus voltaje para material óhmico y filamento no óhmico">
-                <defs>
-                  <linearGradient id="ohm-area-grad" x1="0%" y1="0%" x2="0%" y2="100%">
-                    <stop offset="0%" stop-color="#67c8f8" stop-opacity="0.16" />
-                    <stop offset="100%" stop-color="#67c8f8" stop-opacity="0.0" />
-                  </linearGradient>
-                  <clipPath id="chart-clip">
-                    <rect x="0" y="0" width="540" height="198" rx="4" />
-                  </clipPath>
-                </defs>
-                <rect x="0" y="0" width="540" height="198" rx="4" fill="#0b0c0e" />
-                <g clip-path="url(#chart-clip)">
-                  <g id="chart-grid"></g>
-                  <g id="chart-data"></g>
-                </g>
+              <svg id="svg-chart" viewBox="0 0 460 184" role="img" aria-label="Curva corriente versus voltaje para material óhmico y filamento no óhmico">
+                <g id="chart-grid"></g>
+                <g id="chart-data"></g>
               </svg>
             </div>
 
             <div class="rule-list">
               <div class="rule-card">
                 <span class="rule-title">Modelo de Drude y Ley de Ohm</span>
-                <span class="rule-math"><span class="tex" data-tex="v_d = \dfrac{eE\tau}{m},\qquad J = \sigma E,\qquad \Delta V = IR">vd = eEτ/m, ΔV = IR</span></span>
+                <span class="rule-math"><span class="tex" data-tex="v_d = \dfrac{eE\tau}{m},\quad \Delta V = IR">v<sub>d</sub> = eEτ/m, ΔV = IR</span></span>
               </div>
               <div class="rule-card">
                 <span class="rule-title">Ley de Pouillet y temperatura</span>
-                <span class="rule-math"><span class="tex" data-tex="R = \rho\dfrac{L}{A},\qquad R(T) = R_0(1 + \alpha\Delta T)">R = ρL/A, R(T) = R₀(1 + αΔT)</span></span>
+                <span class="rule-math"><span class="tex" data-tex="R = \rho\dfrac{L}{A},\quad R(T) = R_0(1 + \alpha\Delta T)">R = ρL/A, R(T) = R₀(1 + αΔT)</span></span>
               </div>
               <div class="rule-card">
                 <span class="rule-title">Estiramiento (volumen constante)</span>
@@ -275,14 +223,12 @@
   </div>
 
   <script src="./vendor/katex/katex.min.js"></script>
-  <script src="lab-core.js?v=16"></script>
+  <script src="lab-core.js?v=20"></script>
   <script>
     (function () {
       "use strict";
 
-      /* ═══════════════════════════════════════════════════════════════
-         [1] CONFIG & ESTADO
-         ═══════════════════════════════════════════════════════════════ */
+      const C = LabKit.COLORS;
       const DEFAULTS = { mode: "drude", V: 12, p2: 300, L: 2.0 };
       const state = {
         mode: DEFAULTS.mode,
@@ -298,58 +244,52 @@
         pulsePhase: 0
       };
 
-      const svgStage = document.getElementById("svg-stage");
-      let stageLayout = {
-        mobile: false,
-        vb: "16 8 668 386",
-        cx: 350,
-        cy: 182,
-        loopY: 338,
-        loopLeft: 54,
-        loopRight: 646,
-        batL: 130,
-        ampR: 570,
-        midL: 306,
-        midR: 394
-      };
+      const CX = 300;
+      const CY = 150;
+      const LOOP_Y = 266;
+      const LOOP_L = 56;
+      const LOOP_R = 544;
+      const BAT_L = 272;
+      const BAT_R = 328;
+
       const N_IONS_X = 9;
       const N_IONS_Y = 3;
-      const N_ELEC = 22;
-      const N_SPARKS = 14;
-      const TRAIL_MAX = 36;
+      const N_ELEC = 20;
+      const TRAIL_MAX = 32;
 
-      /* ═══════════════════════════════════════════════════════════════
-         [2] DOM & CAPAS SVG (ZERO-REFLOW POOLS)
-         ═══════════════════════════════════════════════════════════════ */
-      const circuitLayer = document.getElementById("circuit-layer");
-      const ghostLayer = document.getElementById("ghost-layer");
-      const wireLayer = document.getElementById("wire-layer");
+      const svgStage = document.getElementById("svg-stage");
+      const wirePos = document.getElementById("wire-pos");
+      const wireNeg = document.getElementById("wire-neg");
+      const pulsesLayer = document.getElementById("pulses-layer");
+      const ghostRect = document.getElementById("ghost-rect");
+      const ghostLbl = document.getElementById("ghost-lbl");
+      const condClipRect = document.getElementById("cond-clip-rect");
+      const condHeat = document.getElementById("cond-heat");
+      const condFrame = document.getElementById("cond-frame");
+      const termPos = document.getElementById("term-pos");
+      const termNeg = document.getElementById("term-neg");
       const fieldLayer = document.getElementById("field-layer");
       const ionsLayer = document.getElementById("ions-layer");
-      const sparksLayer = document.getElementById("sparks-layer");
       const trailLayer = document.getElementById("trail-layer");
       const eLayer = document.getElementById("e-layer");
-      const overlayLayer = document.getElementById("overlay-layer");
-      const lblLayer = document.getElementById("lbl-layer");
-      const cutawayClipRect = document.getElementById("cutaway-clip-rect");
+      const primLayer = document.getElementById("prim-layer");
       const chartGrid = document.getElementById("chart-grid");
       const chartData = document.getElementById("chart-data");
 
-      const slV = document.getElementById("sl-v");
-      const slP2 = document.getElementById("sl-p2");
-      const slL = document.getElementById("sl-l");
-      const valV = document.getElementById("val-v");
-      const valP2 = document.getElementById("val-p2");
-      const valL = document.getElementById("val-l");
-      const lblP2 = document.getElementById("lbl-p2");
-      const btnSlow = document.getElementById("btn-slow");
+      const lblE = document.getElementById("lbl-e");
+      const lblGeom = document.getElementById("lbl-geom");
+      const lblVd = document.getElementById("lbl-vd");
+      const lblPos = document.getElementById("lbl-pos");
+      const lblNeg = document.getElementById("lbl-neg");
+      const lblBat = document.getElementById("lbl-bat");
+      const lblSlow = document.getElementById("lbl-slow");
 
-      const regimeTxt = document.getElementById("regime-txt");
-      const stepNote = document.getElementById("step-note");
-      const kpiI = document.getElementById("kpi-i");
-      const kpiSubI = document.getElementById("kpi-sub-i");
-      const kpiR = document.getElementById("kpi-r");
-      const kpiSubR = document.getElementById("kpi-sub-r");
+      const telI = document.getElementById("tel-i");
+      const telR = document.getElementById("tel-r");
+      const telVd = document.getElementById("tel-vd");
+      const telP = document.getElementById("tel-p");
+      const tagRegime = document.getElementById("tag-regime");
+      const tagTau = document.getElementById("tag-tau");
       const statE = document.getElementById("stat-e");
       const statVd = document.getElementById("stat-vd");
       const statJ = document.getElementById("stat-j");
@@ -361,187 +301,80 @@
       const statusBox = document.getElementById("status-box");
       const captionEl = document.getElementById("caption");
 
-      /* --- Circuito externo: conductores calibrados + módulos de banco anodizados --- */
-      const cablePosPath = LabKit.svgEl("path", {
-        fill: "none", stroke: "#c85a53", "stroke-width": 2.8, "stroke-linecap": "round", "stroke-linejoin": "round", opacity: "0.9"
-      }, circuitLayer);
-      const cableNegPath = LabKit.svgEl("path", {
-        fill: "none", stroke: "#5b93c9", "stroke-width": 2.8, "stroke-linecap": "round", "stroke-linejoin": "round", opacity: "0.86"
-      }, circuitLayer);
-      const LOOP_Y_BASE = 338;
-      const midWire = LabKit.svgEl("line", {
-        x1: 306, y1: LOOP_Y_BASE, x2: 394, y2: LOOP_Y_BASE,
-        stroke: "#52525b", "stroke-width": 2.8, "stroke-linecap": "round"
-      }, circuitLayer);
+      const slV = document.getElementById("sl-v");
+      const slP2 = document.getElementById("sl-p2");
+      const slL = document.getElementById("sl-l");
+      const valV = document.getElementById("val-v");
+      const valP2 = document.getElementById("val-p2");
+      const valL = document.getElementById("val-l");
+      const lblP2 = document.getElementById("lbl-p2");
+      const btnSlow = document.getElementById("btn-slow");
 
-      // Pulsos de corriente convencional I sobre el circuito externo
+      // Primitivos compartidos (LabKit.draw): batería estándar + vector de campo E
+      LabKit.draw.battery(primLayer, {
+        cx: CX, cy: LOOP_Y, posLeft: true, showSigns: true,
+        posColor: C.ink, negColor: C.sub
+      });
+      const vecE = LabKit.draw.vectorArrow(primLayer, {
+        x1: 184, y1: 56, x2: 416, y2: 56, color: C.amber, width: 1.8
+      });
+
+      // Pulsos planos en el circuito externo
       const currPulses = [];
       for (let i = 0; i < 8; i++) {
-        currPulses.push(LabKit.svgEl("circle", {
-          r: 2.9, fill: "#fde6b3", stroke: "#e59843", "stroke-width": 0.9, opacity: "0.9"
-        }, circuitLayer));
+        currPulses.push(LabKit.draw.chargeDot(pulsesLayer, { r: 2.6, fill: C.cyan, stroke: C.canvas, strokeWidth: 0.8 }));
       }
 
-      // Chasis anodizado Fuente DC (sin barra neón superior, lectura OLED empotrada)
-      const batG = LabKit.svgEl("g", {}, circuitLayer);
-      LabKit.svgEl("rect", {
-        x: 136, y: LOOP_Y_BASE - 28, width: 164, height: 56, rx: 5,
-        fill: "#121316", stroke: "rgba(255,255,255,0.14)", "stroke-width": 1
-      }, batG);
-      [[142, LOOP_Y_BASE - 22], [294, LOOP_Y_BASE - 22], [142, LOOP_Y_BASE + 22], [294, LOOP_Y_BASE + 22]].forEach(([rx, ry]) => {
-        LabKit.svgEl("circle", { cx: rx, cy: ry, r: 1.1, fill: "rgba(255,255,255,0.18)" }, batG);
-      });
-      LabKit.svgEl("rect", { x: 130, y: LOOP_Y_BASE - 8, width: 6, height: 16, rx: 1.5, fill: "#c85a53" }, batG);
-      LabKit.svgEl("rect", { x: 300, y: LOOP_Y_BASE - 8, width: 6, height: 16, rx: 1.5, fill: "#5b93c9" }, batG);
-      const batPlus = LabKit.svgEl("text", { x: 149, y: LOOP_Y_BASE + 4, fill: "#d4736c", "font-size": 13, "text-anchor": "middle", class: "svg-sign" }, batG);
-      batPlus.textContent = "+";
-      const batMinus = LabKit.svgEl("text", { x: 287, y: LOOP_Y_BASE + 4, fill: "#8cb7de", "font-size": 13, "text-anchor": "middle", class: "svg-sign" }, batG);
-      batMinus.textContent = "−";
-      const batTitle = LabKit.svgEl("text", { x: 218, y: LOOP_Y_BASE - 12, fill: "#8b8e98", "font-size": 10.4, "text-anchor": "middle", "letter-spacing": "0.07em", class: "svg-tick" }, batG);
-      batTitle.textContent = "FUENTE DC";
-      LabKit.svgEl("rect", { x: 166, y: LOOP_Y_BASE - 8, width: 104, height: 22, rx: 3, fill: "#08090b", stroke: "rgba(255,255,255,0.08)", "stroke-width": 0.9 }, batG);
-      const batValTxt = LabKit.svgEl("text", { x: 218, y: LOOP_Y_BASE + 8, fill: "#fafafa", "font-size": 16, "text-anchor": "middle", class: "svg-num" }, batG);
-      batValTxt.textContent = "12,0 V";
-      LabKit.svgEl("rect", { x: 170, y: LOOP_Y_BASE + 18, width: 96, height: 2.8, rx: 1.4, fill: "rgba(255,255,255,0.09)" }, batG);
-      const batBar = LabKit.svgEl("rect", { x: 170, y: LOOP_Y_BASE + 18, width: 48, height: 2.8, rx: 1.4, fill: "#67c8f8" }, batG);
-
-      // Chasis anodizado Amperímetro DC (arco radial calibrado + pantalla OLED empotrada)
-      const ampG = LabKit.svgEl("g", {}, circuitLayer);
-      LabKit.svgEl("rect", {
-        x: 400, y: LOOP_Y_BASE - 28, width: 164, height: 56, rx: 5,
-        fill: "#121316", stroke: "rgba(255,255,255,0.14)", "stroke-width": 1
-      }, ampG);
-      [[406, LOOP_Y_BASE - 22], [558, LOOP_Y_BASE - 22], [406, LOOP_Y_BASE + 22], [558, LOOP_Y_BASE + 22]].forEach(([rx, ry]) => {
-        LabKit.svgEl("circle", { cx: rx, cy: ry, r: 1.1, fill: "rgba(255,255,255,0.18)" }, ampG);
-      });
-      LabKit.svgEl("rect", { x: 394, y: LOOP_Y_BASE - 8, width: 6, height: 16, rx: 1.5, fill: "#52525b" }, ampG);
-      LabKit.svgEl("rect", { x: 564, y: LOOP_Y_BASE - 8, width: 6, height: 16, rx: 1.5, fill: "#5b93c9" }, ampG);
-      // Anillo radial de telemetría (cx=434, cy=LOOP_Y_BASE+6, r=17)
-      LabKit.svgEl("path", {
-        d: `M 417 ${LOOP_Y_BASE + 6} A 17 17 0 0 1 451 ${LOOP_Y_BASE + 6}`,
-        fill: "none", stroke: "rgba(255,255,255,0.12)", "stroke-width": 2.8, "stroke-linecap": "round"
-      }, ampG);
-      const ampArc = LabKit.svgEl("path", {
-        d: `M 417 ${LOOP_Y_BASE + 6} A 17 17 0 0 1 434 ${LOOP_Y_BASE - 11}`,
-        fill: "none", stroke: "#e59843", "stroke-width": 2.8, "stroke-linecap": "round"
-      }, ampG);
-      const ampDot = LabKit.svgEl("circle", { cx: 434, cy: LOOP_Y_BASE - 11, r: 3.1, fill: "#fde6b3", stroke: "#e59843", "stroke-width": 1.3 }, ampG);
-      const ampScaleLbl = LabKit.svgEl("text", { x: 434, y: LOOP_Y_BASE + 21, fill: "#71717a", "font-size": 10.2, "text-anchor": "middle", class: "svg-tick" }, ampG);
-      ampScaleLbl.textContent = "0 — 6 A";
-      // Divisor técnico + zona digital empotrada
-      LabKit.svgEl("line", { x1: 463, y1: LOOP_Y_BASE - 18, x2: 463, y2: LOOP_Y_BASE + 18, stroke: "rgba(255,255,255,0.08)", "stroke-width": 1 }, ampG);
-      const ampTitle = LabKit.svgEl("text", { x: 511, y: LOOP_Y_BASE - 12, fill: "#8b8e98", "font-size": 10.2, "text-anchor": "middle", "letter-spacing": "0.07em", class: "svg-tick" }, ampG);
-      ampTitle.textContent = "CORRIENTE";
-      LabKit.svgEl("rect", { x: 470, y: LOOP_Y_BASE - 7, width: 82, height: 24, rx: 3, fill: "#08090b", stroke: "rgba(255,255,255,0.08)", "stroke-width": 0.9 }, ampG);
-      const ampValTxt = LabKit.svgEl("text", { x: 511, y: LOOP_Y_BASE + 10, fill: "#f3d299", "font-size": 15.6, "text-anchor": "middle", class: "svg-num" }, ampG);
-      ampValTxt.textContent = "2,40 A";
-
-      /* --- Silueta fantasma original (modo Estiramiento) --- */
-      const ghostRect = LabKit.svgEl("rect", {
-        fill: "rgba(255,255,255,0.02)", stroke: "rgba(212,212,216,0.34)",
-        "stroke-width": 1.3, "stroke-dasharray": "5 4", rx: 10, opacity: "0"
-      }, ghostLayer);
-      const ghostLbl = LabKit.svgEl("text", {
-        fill: "#d4d4d8", "font-size": 11.8, "text-anchor": "middle", class: "svg-tick", opacity: "0"
-      }, ghostLayer);
-      ghostLbl.textContent = "Forma original (L₀, A₀)";
-
-      /* --- Cilindro de cobre 3D con ventana de corte microscópico --- */
-      const wireBackCap = LabKit.svgEl("ellipse", { fill: "#3b1708", stroke: "rgba(255,200,150,0.22)", "stroke-width": 1.2 }, wireLayer);
-      const wireBody = LabKit.svgEl("rect", { fill: "url(#copper-body)", stroke: "rgba(251,191,36,0.30)", "stroke-width": 1.4 }, wireLayer);
-      const wireHeat = LabKit.svgEl("rect", { fill: "url(#copper-heat)", opacity: "0" }, wireLayer);
-      const wireFrontCap = LabKit.svgEl("ellipse", { fill: "url(#copper-cap)", stroke: "rgba(253,230,138,0.48)", "stroke-width": 1.4 }, wireLayer);
-      const wireAreaLabel = LabKit.svgEl("text", { fill: "#fef3c7", "font-size": 12.5, "text-anchor": "middle", class: "svg-num" }, wireLayer);
-      wireAreaLabel.textContent = "A";
-
-      const clampPos = LabKit.svgEl("rect", { rx: 4, fill: "url(#clamp-pos)", stroke: "rgba(254,243,199,0.4)", "stroke-width": 1 }, wireLayer);
-      const clampNeg = LabKit.svgEl("rect", { rx: 4, fill: "url(#clamp-neg)", stroke: "rgba(219,234,254,0.4)", "stroke-width": 1 }, wireLayer);
-
-      const cutawayFrame = LabKit.svgEl("rect", {
-        rx: 10, fill: "url(#cutaway-glass)", stroke: "rgba(255,255,255,0.22)", "stroke-width": 1.4
-      }, wireLayer);
-      const cutawayHeatTint = LabKit.svgEl("rect", {
-        rx: 10, fill: "#e59843", opacity: "0"
-      }, wireLayer);
-
-      /* --- Líneas de campo eléctrico E dentro del corte --- */
+      // Flechas suaves de campo eléctrico dentro del conductor
       const fieldArrows = [];
       for (let r = 0; r < 3; r++) {
         for (let c = 0; c < 4; c++) {
-          const line = LabKit.svgEl("line", {
-            stroke: "#e59843", "stroke-width": 1.4, "stroke-linecap": "round", opacity: "0.24"
-          }, fieldLayer);
-          const head = LabKit.svgEl("polygon", {
-            fill: "#e59843", opacity: "0.28"
-          }, fieldLayer);
+          const line = LabKit.svgEl("line", { stroke: C.amber, "stroke-width": 1.25, "stroke-linecap": "round", opacity: "0.2" }, fieldLayer);
+          const head = LabKit.svgEl("polygon", { fill: C.amber, opacity: "0.24" }, fieldLayer);
           fieldArrows.push({ line, head, r, c });
         }
       }
 
-      /* --- Red cristalina de iones Cu+ --- */
+      // Iones Cu+ planos (cero degradados radiales)
       const ions = [];
       for (let iy = 0; iy < N_IONS_Y; iy++) {
         for (let ix = 0; ix < N_IONS_X; ix++) {
-          const halo = LabKit.svgEl("circle", {
-            r: 11, fill: "none", stroke: "#f97316", "stroke-width": 1, opacity: "0"
-          }, ionsLayer);
-          const sphere = LabKit.svgEl("circle", {
-            r: 7.4, fill: "url(#ion-grad-cool)", stroke: "rgba(255,220,180,0.32)", "stroke-width": 1
+          const ring = LabKit.svgEl("circle", {
+            r: 6.2, fill: C.canvas, stroke: C.amber, "stroke-width": 1.35, opacity: "0.78"
           }, ionsLayer);
           const sign = LabKit.svgEl("text", {
-            "font-size": 10.5, fill: "#fef3c7", "text-anchor": "middle", "dominant-baseline": "central", class: "svg-sign"
+            "font-size": 9, fill: C.amber, "text-anchor": "middle", "dominant-baseline": "central",
+            "font-family": "var(--lab-mono)", "font-weight": 600
           }, ionsLayer);
           sign.textContent = "+";
-          ions.push({ halo, sphere, sign, ix, iy, x: 350, y: 182, ph: ix * 1.43 + iy * 2.37, hitFlash: 0 });
+          ions.push({ ring, sign, ix, iy, x: CX, y: CY, ph: ix * 1.43 + iy * 2.37, hitFlash: 0 });
         }
       }
 
-      /* --- Destellos de colisión --- */
-      const sparks = [];
-      for (let i = 0; i < N_SPARKS; i++) {
-        const ring = LabKit.svgEl("circle", {
-          r: 4, fill: "none", stroke: "#fde68a", "stroke-width": 1.6, opacity: "0"
-        }, sparksLayer);
-        sparks.push({ ring, active: false, x: 0, y: 0, life: 0, maxLife: 0.32 });
-      }
-      let sparkIdx = 0;
-      function spawnSpark(x, y) {
-        const s = sparks[sparkIdx];
-        sparkIdx = (sparkIdx + 1) % N_SPARKS;
-        s.active = true;
-        s.x = x;
-        s.y = y;
-        s.life = 0;
-        s.maxLife = 0.28 + Math.random() * 0.14;
-      }
-
-      /* --- Rastro zig-zag del electrón testigo --- */
+      // Trayectoria punteada del electrón testigo
       const tracerTrail = LabKit.svgEl("polyline", {
-        fill: "none", stroke: "#67c8f8", "stroke-width": 2.0,
+        fill: "none", stroke: C.cyan, "stroke-width": 1.5,
         "stroke-linecap": "round", "stroke-linejoin": "round",
-        "stroke-dasharray": "4 3", opacity: "0.86"
+        "stroke-dasharray": "3 3", opacity: "0.75"
       }, trailLayer);
       const tracerPoints = [];
 
-      /* --- Electrones libres --- */
+      // Electrones planos (sin halos difusos ni brillo radial)
       const electrons = [];
       for (let i = 0; i < N_ELEC; i++) {
         const isTracer = i === 0;
-        const glow = isTracer
-          ? LabKit.svgEl("circle", { r: 10.5, fill: "rgba(56,189,248,0.22)", stroke: "rgba(125,211,252,0.55)", "stroke-width": 1 }, eLayer)
-          : null;
         const dot = LabKit.svgEl("circle", {
-          r: isTracer ? 5.8 : 4.4,
-          fill: isTracer ? "url(#tracer-grad)" : "url(#elec-grad)",
-          stroke: isTracer ? "#ffffff" : "rgba(224,242,254,0.7)",
-          "stroke-width": isTracer ? 1.2 : 0.7
+          r: isTracer ? 4.8 : 3.2,
+          fill: isTracer ? "#FFFFFF" : C.cyan,
+          stroke: isTracer ? C.cyan : C.canvas,
+          "stroke-width": isTracer ? 2.0 : 0.8
         }, eLayer);
         const angle = (i * 2.39996) % (Math.PI * 2);
         const spd = 72 + (i % 5) * 14;
         electrons.push({
-          isTracer, glow, dot,
-          x: 180 + ((i * 137) % 340),
-          y: 182 - 44 + ((i * 53) % 88),
+          isTracer, dot,
+          x: 170 + ((i * 137) % 260),
+          y: CY - 34 + ((i * 53) % 68),
           vx: Math.cos(angle) * spd,
           vy: Math.sin(angle) * spd,
           cooldown: 0,
@@ -549,119 +382,32 @@
         });
       }
 
-      /* --- Flechas pedagógicas y etiquetas --- */
-      const vecELine = LabKit.svgEl("line", { x1: 210, y1: 62, x2: 478, y2: 62, stroke: "#e59843", "stroke-width": 2.2, "stroke-linecap": "round" }, overlayLayer);
-      const vecEHead = LabKit.svgEl("polygon", { points: "478,56.5 492,62 478,67.5", fill: "#e59843" }, overlayLayer);
-      const lblE = LabKit.svgEl("text", { x: 350, y: 44, fill: "#f3d299", "font-size": 13.2, "text-anchor": "middle", class: "svg-lbl" }, lblLayer);
-
-      const vecVdLine = LabKit.svgEl("line", { x1: 476, y1: 276, x2: 224, y2: 276, stroke: "#67c8f8", "stroke-width": 2.1, "stroke-linecap": "round" }, overlayLayer);
-      const vecVdHead = LabKit.svgEl("polygon", { points: "224,270.5 210,276 224,281.5", fill: "#67c8f8" }, overlayLayer);
-      const lblVd = LabKit.svgEl("text", { x: 350, y: 296, fill: "#9ad9fb", "font-size": 12.6, "text-anchor": "middle", class: "svg-lbl" }, lblLayer);
-
-      const lblPos = LabKit.svgEl("text", { fill: "#d4736c", "font-size": 13.5, "text-anchor": "middle", class: "svg-num" }, lblLayer);
-      lblPos.textContent = "+";
-      const lblNeg = LabKit.svgEl("text", { fill: "#8cb7de", "font-size": 13.5, "text-anchor": "middle", class: "svg-num" }, lblLayer);
-      lblNeg.textContent = "−";
-      const lblGeom = LabKit.svgEl("text", { x: 350, y: 88, fill: "#d4d4d8", "font-size": 12.4, "text-anchor": "middle", class: "svg-num" }, lblLayer);
-
-      const badgeTemp = LabKit.svgEl("text", { x: 664, y: 31, fill: "#a1a1aa", "font-size": 12.2, "text-anchor": "end", class: "svg-num" }, lblLayer);
-      const badgeSlow = LabKit.svgEl("text", { x: 36, y: 31, fill: "#8fd3f8", "font-size": 12, "text-anchor": "start", class: "svg-lbl", opacity: "0" }, lblLayer);
-      badgeSlow.textContent = "CÁMARA LENTA 0,25×";
-
-      function applyStageLayout() {
-        const mob = window.innerWidth <= 760;
-        stageLayout = mob ? {
-          mobile: true,
-          vb: "0 0 490 388",
-          cx: 245,
-          cy: 178,
-          loopY: 332,
-          loopLeft: 24,
-          loopRight: 466,
-          batL: 46,
-          ampR: 444,
-          midL: 222,
-          midR: 268
-        } : {
-          mobile: false,
-          vb: "16 8 668 386",
-          cx: 350,
-          cy: 182,
-          loopY: 338,
-          loopLeft: 54,
-          loopRight: 646,
-          batL: 130,
-          ampR: 570,
-          midL: 306,
-          midR: 394
-        };
-        svgStage.setAttribute("viewBox", stageLayout.vb);
-        if (mob) {
-          batG.setAttribute("transform", "translate(-84, -6)");
-          ampG.setAttribute("transform", "translate(-126, -6)");
-          LabKit.setAttrs(midWire, { x1: 222, y1: 332, x2: 268, y2: 332 });
-          LabKit.setAttrs(vecELine, { x1: 112, y1: 60, x2: 366, y2: 60 });
-          vecEHead.setAttribute("points", "366,54.5 380,60 366,65.5");
-          LabKit.setAttrs(lblE, { x: 245, y: 43 });
-          LabKit.setAttrs(lblGeom, { x: 245, y: 84 });
-          LabKit.setAttrs(vecVdLine, { x1: 364, y1: 272, x2: 124, y2: 272 });
-          vecVdHead.setAttribute("points", "124,266.5 110,272 124,277.5");
-          LabKit.setAttrs(lblVd, { x: 245, y: 291 });
-          LabKit.setAttrs(badgeTemp, { x: 474, y: 21 });
-          LabKit.setAttrs(badgeSlow, { x: 16, y: 21 });
-          badgeSlow.textContent = "LENTO 0,25×";
-        } else {
-          batG.removeAttribute("transform");
-          ampG.removeAttribute("transform");
-          LabKit.setAttrs(midWire, { x1: 306, y1: 338, x2: 394, y2: 338 });
-          LabKit.setAttrs(vecELine, { x1: 210, y1: 62, x2: 478, y2: 62 });
-          vecEHead.setAttribute("points", "478,56.5 492,62 478,67.5");
-          LabKit.setAttrs(lblE, { x: 350, y: 44 });
-          LabKit.setAttrs(lblGeom, { x: 350, y: 88 });
-          LabKit.setAttrs(vecVdLine, { x1: 476, y1: 276, x2: 224, y2: 276 });
-          vecVdHead.setAttribute("points", "224,270.5 210,276 224,281.5");
-          LabKit.setAttrs(lblVd, { x: 350, y: 296 });
-          LabKit.setAttrs(badgeTemp, { x: 664, y: 31 });
-          LabKit.setAttrs(badgeSlow, { x: 36, y: 31 });
-          badgeSlow.textContent = "CÁMARA LENTA 0,25×";
-        }
-      }
-
-      /* --- Curva característica I vs ΔV (540 × 198, siempre visible) --- */
-      const C_L = 54, C_R = 516, C_T = 22, C_B = 166;
-      LabKit.svgEl("line", { x1: C_L, y1: C_B, x2: C_R, y2: C_B, stroke: "rgba(255,255,255,0.22)", "stroke-width": 1.2 }, chartGrid);
-      LabKit.svgEl("line", { x1: C_L, y1: C_T, x2: C_L, y2: C_B, stroke: "rgba(255,255,255,0.22)", "stroke-width": 1.2 }, chartGrid);
+      // Gráfica plana I vs ΔV
+      const C_L = 48, C_R = 432, C_T = 22, C_B = 152;
+      LabKit.svgEl("line", { x1: C_L, y1: C_B, x2: C_R, y2: C_B, stroke: "var(--line-2)", "stroke-width": 1 }, chartGrid);
+      LabKit.svgEl("line", { x1: C_L, y1: C_T, x2: C_L, y2: C_B, stroke: "var(--line-2)", "stroke-width": 1 }, chartGrid);
       for (let gx = 4; gx <= 24; gx += 4) {
-        const px = C_L + (gx / 24) * (C_R - C_L - 12);
-        LabKit.svgEl("line", { x1: px.toFixed(1), y1: C_T, x2: px.toFixed(1), y2: C_B, stroke: "rgba(255,255,255,0.055)", "stroke-width": 1 }, chartGrid);
-        const tx = LabKit.svgEl("text", { x: px.toFixed(1), y: C_B + 18, "font-size": 12.2, "text-anchor": "middle", class: "svg-tick" }, chartGrid);
+        const px = C_L + (gx / 24) * (C_R - C_L - 8);
+        LabKit.svgEl("line", { x1: px.toFixed(1), y1: C_T, x2: px.toFixed(1), y2: C_B, stroke: "var(--line)", "stroke-width": 1 }, chartGrid);
+        const tx = LabKit.svgEl("text", { x: px.toFixed(1), y: C_B + 18, "font-size": 10.5, "text-anchor": "middle", class: "svg-tick" }, chartGrid);
         tx.textContent = gx + " V";
       }
-      for (let gi = 1; gi <= 6; gi += 1) {
+      for (let gi = 2; gi <= 6; gi += 2) {
         const py = C_B - (gi / 7) * (C_B - C_T - 8);
-        LabKit.svgEl("line", { x1: C_L, y1: py.toFixed(1), x2: C_R, y2: py.toFixed(1), stroke: "rgba(255,255,255,0.055)", "stroke-width": 1 }, chartGrid);
-        if (gi % 2 === 0) {
-          const ty = LabKit.svgEl("text", { x: C_L - 8, y: (py + 4.2).toFixed(1), "font-size": 12.2, "text-anchor": "end", class: "svg-tick" }, chartGrid);
-          ty.textContent = gi + " A";
-        }
+        LabKit.svgEl("line", { x1: C_L, y1: py.toFixed(1), x2: C_R, y2: py.toFixed(1), stroke: "var(--line)", "stroke-width": 1 }, chartGrid);
+        const ty = LabKit.svgEl("text", { x: C_L - 8, y: (py + 4).toFixed(1), "font-size": 10.5, "text-anchor": "end", class: "svg-tick" }, chartGrid);
+        ty.textContent = gi + " A";
       }
-      const chY = LabKit.svgEl("text", { x: C_L + 8, y: C_T + 11, "font-size": 12.4, class: "svg-tick", fill: "#a1a1aa" }, chartGrid);
-      chY.textContent = "Corriente I (A)";
-      const chX = LabKit.svgEl("text", { x: C_R - 4, y: C_B - 6, "font-size": 12.4, "text-anchor": "end", class: "svg-tick", fill: "#a1a1aa" }, chartGrid);
-      chX.textContent = "Voltaje ΔV (V)";
+      LabKit.svgEl("text", { x: C_L + 6, y: C_T + 10, "font-size": 11, class: "svg-tick", fill: C.sub }, chartGrid).textContent = "I (A)";
+      LabKit.svgEl("text", { x: C_R - 4, y: C_B - 6, "font-size": 11, "text-anchor": "end", class: "svg-tick", fill: C.sub }, chartGrid).textContent = "ΔV (V)";
 
-      const ohmArea = LabKit.svgEl("path", { fill: "url(#ohm-area-grad)" }, chartData);
-      const guideV = LabKit.svgEl("line", { stroke: "rgba(229,152,67,0.32)", "stroke-width": 1, "stroke-dasharray": "3 3" }, chartData);
-      const guideI = LabKit.svgEl("line", { stroke: "rgba(229,152,67,0.32)", "stroke-width": 1, "stroke-dasharray": "3 3" }, chartData);
-      const ohmLine = LabKit.svgEl("line", { stroke: "#67c8f8", "stroke-width": 2.3, "stroke-linecap": "round" }, chartData);
-      const nonOhmPath = LabKit.svgEl("path", { fill: "none", stroke: "#e59843", "stroke-width": 1.8, "stroke-dasharray": "5 4", opacity: "0.8" }, chartData);
-      const opHalo = LabKit.svgEl("circle", { r: 9, fill: "rgba(229,152,67,0.18)" }, chartData);
-      const opDot = LabKit.svgEl("circle", { r: 4.5, fill: "#e59843", stroke: "#0b0c0e", "stroke-width": 1.5 }, chartData);
-      const opLbl = LabKit.svgEl("text", { fill: "#f4f4f5", "font-size": 12.4, class: "svg-num" }, chartData);
+      const guideV = LabKit.svgEl("line", { stroke: C.muted, "stroke-width": 1, "stroke-dasharray": "3 3" }, chartData);
+      const guideI = LabKit.svgEl("line", { stroke: C.muted, "stroke-width": 1, "stroke-dasharray": "3 3" }, chartData);
+      const ohmLine = LabKit.svgEl("line", { stroke: C.cyan, "stroke-width": 2, "stroke-linecap": "round" }, chartData);
+      const nonOhmPath = LabKit.svgEl("path", { fill: "none", stroke: C.amber, "stroke-width": 1.6, "stroke-dasharray": "4 3" }, chartData);
+      const opDot = LabKit.svgEl("circle", { r: 4, fill: C.amber, stroke: C.canvas, "stroke-width": 1.2 }, chartData);
+      const opLbl = LabKit.svgEl("text", { fill: C.ink, "font-size": 11, "font-family": "var(--lab-mono)" }, chartData);
 
-      /* ═══════════════════════════════════════════════════════════════
-         [3] MODELO FÍSICO & ACTUALIZACIÓN UI
-         ═══════════════════════════════════════════════════════════════ */
       function computePhysics() {
         const T = state.mode === "stretch" ? 300 : state.p2;
         const k = state.mode === "stretch" ? state.p2 : 1.0;
@@ -682,34 +428,30 @@
         valV.textContent = LabKit.fmt(state.V, 1) + " V";
         valL.textContent = LabKit.fmt(state.L, 1) + " m";
         if (state.mode === "stretch") {
-          if (lblP2.dataset.mode !== "stretch") {
-            lblP2.dataset.mode = "stretch";
-            lblP2.innerHTML = 'Estiramiento (<span class="tex" data-tex="k">k</span>)';
-            LabKit.renderStaticTex(lblP2);
-          }
+          lblP2.textContent = "Estiramiento k";
           valP2.textContent = LabKit.fmt(state.p2, 2) + "×";
         } else {
-          if (lblP2.dataset.mode !== "temp") {
-            lblP2.dataset.mode = "temp";
-            lblP2.innerHTML = 'Temperatura (<span class="tex" data-tex="T">T</span>)';
-            LabKit.renderStaticTex(lblP2);
-          }
+          lblP2.textContent = "Temperatura T";
           valP2.textContent = Math.round(state.p2) + " K";
         }
 
-        // Lecturas en cabecera y barras proporcionales
         const hasField = state.V > 0.05;
-        regimeTxt.textContent = !hasField
+        const Pjoule = state.V * ph.I;
+
+        telI.textContent = LabKit.fmt(ph.I, 2) + " A";
+        telR.textContent = LabKit.fmt(ph.R, 2) + " Ω";
+        telVd.textContent = LabKit.fmt(ph.vd, 2) + " mm/s";
+        telP.textContent = LabKit.fmt(Pjoule, 1) + " W";
+
+        tagRegime.textContent = !hasField
           ? "Sin campo · ΔV = 0"
           : state.mode === "drude"
             ? "Óhmico · J = σE"
             : state.mode === "thermal"
               ? `Térmico · T = ${Math.round(ph.T)} K`
               : `Estirado · R' = ${LabKit.fmt(ph.k * ph.k, 2)}R`;
-        regimeTxt.style.color = !hasField ? "#a1a1aa" : state.mode === "thermal" ? "#e5a958" : "#f4f4f5";
-        stepNote.textContent = `I = ${LabKit.fmt(ph.I, 2)} A · R = ${LabKit.fmt(ph.R, 2)} Ω`;
+        tagTau.textContent = `τ = ${LabKit.fmt(ph.tauRel, 2)} τ₀`;
 
-        const Pjoule = state.V * ph.I;
         statE.textContent = LabKit.fmt(ph.E, 1) + " V/m";
         statVd.textContent = LabKit.fmt(ph.vd, 2) + " mm/s";
         statJ.textContent = LabKit.fmt(ph.J, 2) + " A/mm²";
@@ -720,83 +462,39 @@
         barJ.style.width = LabKit.clamp((ph.J / 4.5) * 100, 0, 100).toFixed(1) + "%";
         barP.style.width = LabKit.clamp((Pjoule / 120.0) * 100, 0, 100).toFixed(1) + "%";
 
-        batValTxt.textContent = LabKit.fmt(state.V, 1) + " V";
-        batBar.setAttribute("width", (LabKit.clamp(state.V / 24, 0, 1) * 96).toFixed(1));
-        ampValTxt.textContent = LabKit.fmt(ph.I, 2) + " A";
-        kpiI.textContent = LabKit.fmt(ph.I, 2) + " A";
-        kpiSubI.textContent = `ΔV = ${LabKit.fmt(state.V, 1)} V`;
-        kpiR.textContent = LabKit.fmt(ph.R, 2) + " Ω";
-        kpiSubR.innerHTML = `τ = ${LabKit.fmt(ph.tauRel, 2)} τ<sub>0</sub>`;
-
-        // Anillo radial calibrado del amperímetro (0..6 A, cx=434, cy=LOOP_Y_BASE+6, r=17)
-        const fracI = LabKit.clamp(ph.I / 6.0, 0, 1);
-        const ang = Math.PI - fracI * Math.PI;
-        const ax = 434 + Math.cos(ang) * 17;
-        const ay = (LOOP_Y_BASE + 6) - Math.sin(ang) * 17;
-        ampArc.setAttribute("d", fracI < 0.01
-          ? `M 417 ${LOOP_Y_BASE + 6} L 417 ${LOOP_Y_BASE + 6}`
-          : `M 417 ${LOOP_Y_BASE + 6} A 17 17 0 0 1 ${ax.toFixed(1)} ${ay.toFixed(1)}`);
-        LabKit.setAttrs(ampDot, { cx: ax.toFixed(1), cy: ay.toFixed(1), opacity: fracI < 0.01 ? "0.4" : "1" });
-
-        vecELine.setAttribute("opacity", hasField ? "0.95" : "0.22");
-        vecEHead.setAttribute("opacity", hasField ? "0.95" : "0.22");
-        vecVdLine.setAttribute("opacity", hasField ? "0.95" : "0.22");
-        vecVdHead.setAttribute("opacity", hasField ? "0.95" : "0.22");
-
-        const mob = stageLayout.mobile;
+        lblBat.textContent = `ΔV = ${LabKit.fmt(state.V, 1)} V`;
+        vecE.g.setAttribute("opacity", hasField ? "0.95" : "0.2");
         lblE.textContent = hasField
-          ? (mob
-            ? `E = ${LabKit.fmt(ph.E, 1)} V/m · I = ${LabKit.fmt(ph.I, 2)} A  →`
-            : `Campo E = ${LabKit.fmt(ph.E, 1)} V/m  ·  Corriente I = ${LabKit.fmt(ph.I, 2)} A  →`)
-          : (mob
-            ? "ΔV = 0 V · E = 0 · I = 0"
-            : "Sin voltaje (ΔV = 0 V): campo E = 0 y corriente I = 0");
-
+          ? `Campo E = ${LabKit.fmt(ph.E, 1)} V/m · I = ${LabKit.fmt(ph.I, 2)} A`
+          : "ΔV = 0 V · E = 0 · I = 0";
         lblVd.innerHTML = hasField
-          ? (mob
-            ? `← Arrastre e⁻ · v<tspan baseline-shift="sub" font-size="0.72em">d</tspan> = ${LabKit.fmt(ph.vd, 2)} mm/s`
-            : `← Arrastre neto de electrones (hacia +) · v<tspan baseline-shift="sub" font-size="0.72em">d</tspan> = ${LabKit.fmt(ph.vd, 2)} mm/s`)
-          : (mob
-            ? 'Agitación térmica al azar · v<tspan baseline-shift="sub" font-size="0.72em">d</tspan> = 0'
-            : 'Solo agitación térmica al azar: sin arrastre neto (v<tspan baseline-shift="sub" font-size="0.72em">d</tspan> = 0)');
-
+          ? `← Arrastre neto e⁻ · v<tspan baseline-shift="sub" font-size="0.78em">d</tspan> = ${LabKit.fmt(ph.vd, 2)} mm/s`
+          : `Agitación térmica al azar · v<tspan baseline-shift="sub" font-size="0.78em">d</tspan> = 0`;
         lblGeom.textContent = state.mode === "stretch"
-          ? (mob
-            ? `L' = ${LabKit.fmt(state.L * ph.k, 1)} m (${LabKit.fmt(ph.k, 2)}×) · A' = ${LabKit.fmt(ph.A_mm2, 2)} mm²`
-            : `L' = ${LabKit.fmt(state.L * ph.k, 1)} m (${LabKit.fmt(ph.k, 2)}×)  ·  A' = ${LabKit.fmt(ph.A_mm2, 2)} mm²  ·  AL = cte`)
-          : (mob
-            ? `Cu · L = ${LabKit.fmt(state.L, 1)} m · A = ${LabKit.fmt(ph.A_mm2, 2)} mm²`
-            : `Conductor Cu · L = ${LabKit.fmt(state.L, 1)} m  ·  A = ${LabKit.fmt(ph.A_mm2, 2)} mm²`);
-
-        badgeTemp.innerHTML = `T = ${Math.round(ph.T)} K · τ = ${LabKit.fmt(ph.tauRel, 2)} τ<tspan baseline-shift="sub" font-size="0.72em">0</tspan>`;
-        badgeTemp.setAttribute("fill", ph.T >= 450 ? "#e5a958" : ph.T <= 240 ? "#8fd3f8" : "#a1a1aa");
+          ? `L' = ${LabKit.fmt(state.L * ph.k, 1)} m (${LabKit.fmt(ph.k, 2)}×) · A' = ${LabKit.fmt(ph.A_mm2, 2)} mm²`
+          : `L = ${LabKit.fmt(state.L, 1)} m · A = ${LabKit.fmt(ph.A_mm2, 2)} mm² · T = ${Math.round(ph.T)} K`;
 
         if (!hasField) {
-          LabKit.renderTex(statusBox, `\\Delta V = 0\\text{ V} \\;\\Rightarrow\\; E = 0,\\; v_d = 0,\\; I = 0\\text{ A}`, "ΔV = 0 V ⇒ E = 0, vd = 0, I = 0 A");
-          captionEl.innerHTML = `<strong>Sin voltaje (<span class="tex" data-tex="\\Delta V = 0">ΔV = 0</span>):</strong> los electrones rebotan rápido contra los iones de cobre por agitación térmica, pero no hay campo que los empuje y la corriente neta es <span class="tex" data-tex="I = 0">I = 0</span>.`;
+          LabKit.renderTex(statusBox, `\\Delta V = 0\\text{ V} \\Rightarrow E = 0,\\; v_d = 0,\\; I = 0`, "ΔV = 0 V ⇒ E = 0, vd = 0, I = 0");
+          captionEl.innerHTML = `<strong>Sin voltaje (ΔV = 0):</strong> los electrones rebotan contra los iones Cu⁺ por agitación térmica, pero no hay campo que los empuje y la corriente neta es I = 0.`;
         } else if (state.mode === "drude") {
-          LabKit.renderTex(statusBox, `v_d = \\dfrac{eE\\tau}{m} = ${LabKit.fmtTex(ph.vd, 2)}\\text{ mm/s} \\quad\\cdot\\quad E = \\dfrac{\\Delta V}{L} = ${LabKit.fmtTex(ph.E, 1)}\\text{ V/m}`, `vd = ${LabKit.fmt(ph.vd, 2)} mm/s · E = ${LabKit.fmt(ph.E, 1)} V/m`);
-          captionEl.innerHTML = `<strong>Sigue al electrón testigo (celeste):</strong> rebota al azar contra los iones <span class="tex" data-tex="\\text{Cu}^+">Cu⁺</span>, pero la batería lo atrae hacia el borne <strong>+</strong>. Por eso deriva lento (<span class="tex" data-tex="v_d = ${LabKit.fmtTex(ph.vd, 2)}\\text{ mm/s}">vd = ${LabKit.fmt(ph.vd, 2)} mm/s</span>) en sentido opuesto a <span class="tex" data-tex="I">I</span>.`;
+          LabKit.renderTex(statusBox, `v_d = \\dfrac{eE\\tau}{m} = ${LabKit.fmtTex(ph.vd, 2)}\\text{ mm/s} \\quad\\cdot\\quad E = ${LabKit.fmtTex(ph.E, 1)}\\text{ V/m}`, `vd = ${LabKit.fmt(ph.vd, 2)} mm/s · E = ${LabKit.fmt(ph.E, 1)} V/m`);
+          captionEl.innerHTML = `<strong>Modelo de Drude:</strong> el electrón testigo (blanco con borde cian) rebota al azar contra los iones Cu⁺, pero es atraído hacia (+) y deriva en sentido opuesto a I.`;
         } else if (state.mode === "thermal") {
-          LabKit.renderTex(statusBox, `R(T) = R_0(1+\\alpha\\Delta T) = ${LabKit.fmtTex(ph.R, 2)}\\,\\Omega \\quad\\cdot\\quad \\tau_{\\text{rel}} = ${LabKit.fmtTex(ph.tauRel, 2)}`, `R(T) = ${LabKit.fmt(ph.R, 2)} Ω · τ rel = ${LabKit.fmt(ph.tauRel, 2)}`);
-          captionEl.innerHTML = `<strong>Calentamiento (<span class="tex" data-tex="T = ${Math.round(ph.T)}\\text{ K}">${Math.round(ph.T)} K</span>):</strong> al subir la temperatura, los iones vibran con más amplitud, aumentan los choques (cae <span class="tex" data-tex="\\tau">τ</span>), sube <span class="tex" data-tex="R">R</span> y baja la corriente <span class="tex" data-tex="I">I</span>.`;
+          LabKit.renderTex(statusBox, `R(T) = R_0(1+\\alpha\\Delta T) = ${LabKit.fmtTex(ph.R, 2)}\\,\\Omega`, `R(T) = ${LabKit.fmt(ph.R, 2)} Ω`);
+          captionEl.innerHTML = `<strong>Calentamiento (T = ${Math.round(ph.T)} K):</strong> al subir la temperatura, los iones vibran más fuerte, aumenta la frecuencia de choque (baja τ), sube R y cae I.`;
         } else {
-          LabKit.renderTex(statusBox, `R' = k^2 R = ${LabKit.fmtTex(ph.k * ph.k, 2)}\\,R \\quad\\cdot\\quad A' = \\dfrac{A}{${LabKit.fmtTex(ph.k, 2)}} = ${LabKit.fmtTex(ph.A_mm2, 2)}\\text{ mm}^2`, `R' = ${LabKit.fmt(ph.k * ph.k, 2)} R · A' = ${LabKit.fmt(ph.A_mm2, 2)} mm²`);
-          captionEl.innerHTML = `<strong>Estiramiento a volumen constante (<span class="tex" data-tex="AL = \\text{cte}">AL = cte</span>):</strong> al alargar el cable <span class="tex" data-tex="${LabKit.fmtTex(ph.k, 2)}\\times">${LabKit.fmt(ph.k, 2)}×</span>, su sección se reduce igual y la resistencia escala como <span class="tex" data-tex="k^2 = ${LabKit.fmtTex(ph.k * ph.k, 2)}">k² = ${LabKit.fmt(ph.k * ph.k, 2)}</span>.`;
+          LabKit.renderTex(statusBox, `R' = k^2 R = ${LabKit.fmtTex(ph.k * ph.k, 2)}\\,R \\quad\\cdot\\quad A' = ${LabKit.fmtTex(ph.A_mm2, 2)}\\text{ mm}^2`, `R' = ${LabKit.fmt(ph.k * ph.k, 2)} R · A' = ${LabKit.fmt(ph.A_mm2, 2)} mm²`);
+          captionEl.innerHTML = `<strong>Estiramiento a volumen constante (AL = cte):</strong> al alargar el cable ${LabKit.fmt(ph.k, 2)}×, su sección se reduce igual y la resistencia escala como k² = ${LabKit.fmt(ph.k * ph.k, 2)}×.`;
         }
-        LabKit.renderStaticTex(captionEl);
 
-        // Curva I vs ΔV
-        const mapVx = (v) => C_L + (v / 24) * (C_R - C_L - 12);
+        // Gráfica I vs ΔV
+        const mapVx = (v) => C_L + (v / 24) * (C_R - C_L - 8);
         const mapIy = (iVal) => C_B - LabKit.clamp(iVal / 7, 0, 1) * (C_B - C_T - 8);
         const iMax24 = 24 / ph.R;
-        let xEnd = C_R - 12, yEnd = mapIy(iMax24);
-        if (iMax24 > 7) {
-          xEnd = mapVx(7 * ph.R);
-          yEnd = C_T + 8;
-        }
+        let xEnd = C_R - 8, yEnd = mapIy(iMax24);
+        if (iMax24 > 7) { xEnd = mapVx(7 * ph.R); yEnd = C_T + 8; }
         LabKit.setAttrs(ohmLine, { x1: C_L, y1: C_B, x2: xEnd.toFixed(1), y2: yEnd.toFixed(1) });
-        ohmArea.setAttribute("d", `M ${C_L} ${C_B} L ${xEnd.toFixed(1)} ${yEnd.toFixed(1)} L ${xEnd.toFixed(1)} ${C_B} Z`);
 
         let dStr = `M ${C_L} ${C_B}`;
         for (let s = 1; s <= 24; s++) {
@@ -807,237 +505,177 @@
 
         const ox = mapVx(state.V);
         const oy = mapIy(ph.I);
-        LabKit.setAttrs(guideV, { x1: ox.toFixed(1), y1: oy.toFixed(1), x2: ox.toFixed(1), y2: C_B, opacity: hasField ? "0.9" : "0" });
-        LabKit.setAttrs(guideI, { x1: C_L, y1: oy.toFixed(1), x2: ox.toFixed(1), y2: oy.toFixed(1), opacity: hasField ? "0.9" : "0" });
-        LabKit.setAttrs(opHalo, { cx: ox.toFixed(1), cy: oy.toFixed(1) });
+        LabKit.setAttrs(guideV, { x1: ox.toFixed(1), y1: oy.toFixed(1), x2: ox.toFixed(1), y2: C_B, opacity: hasField ? "0.8" : "0" });
+        LabKit.setAttrs(guideI, { x1: C_L, y1: oy.toFixed(1), x2: ox.toFixed(1), y2: oy.toFixed(1), opacity: hasField ? "0.8" : "0" });
         LabKit.setAttrs(opDot, { cx: ox.toFixed(1), cy: oy.toFixed(1) });
-        const anchorEnd = ox > 350;
+        const anchorEnd = ox > 300;
         LabKit.setAttrs(opLbl, {
-          x: LabKit.clamp(anchorEnd ? ox - 10 : ox + 10, C_L + 10, C_R - 8).toFixed(1),
-          y: LabKit.clamp(oy < 44 ? oy + 16 : oy - 10, C_T + 14, C_B - 14).toFixed(1),
+          x: LabKit.clamp(anchorEnd ? ox - 8 : ox + 8, C_L + 8, C_R - 6).toFixed(1),
+          y: LabKit.clamp(oy < 42 ? oy + 14 : oy - 8, C_T + 14, C_B - 12).toFixed(1),
           "text-anchor": anchorEnd ? "end" : "start"
         });
-        opLbl.textContent = `(${LabKit.fmt(state.V, 1)} V; ${LabKit.fmt(ph.I, 2)} A)`;
+        opLbl.textContent = `${LabKit.fmt(state.V, 1)} V · ${LabKit.fmt(ph.I, 2)} A`;
       }
 
-      /* ═══════════════════════════════════════════════════════════════
-         [4] MOTOR FÍSICO 60 FPS (COLISIONES REALES DRUDE + CIRCUITO)
-         ═══════════════════════════════════════════════════════════════ */
-      function evalLoopPoint(s, x0, wLen, capRx) {
-        const L = stageLayout;
-        const lx = x0 - capRx - 8;
-        const rx = x0 + wLen + capRx + 8;
-        const segA1 = L.batL - L.loopLeft;
-        const segA2 = L.loopY - L.cy;
-        const segA3 = Math.max(10, lx - L.loopLeft);
+      function evalLoopPoint(s, x0, wLen) {
+        const lx = x0 - 10;
+        const rx = x0 + wLen + 10;
+        const segA1 = BAT_L - LOOP_L;
+        const segA2 = LOOP_Y - CY;
+        const segA3 = Math.max(10, lx - LOOP_L);
         const lenA = segA1 + segA2 + segA3;
 
-        const segB1 = Math.max(10, L.loopRight - rx);
-        const segB2 = L.loopY - L.cy;
-        const segB3 = L.loopRight - L.ampR;
-        const segB4 = L.midR - L.midL;
-        const lenB = segB1 + segB2 + segB3 + segB4;
+        const segB1 = Math.max(10, LOOP_R - rx);
+        const segB2 = LOOP_Y - CY;
+        const segB3 = LOOP_R - BAT_R;
+        const lenB = segB1 + segB2 + segB3;
 
         let d = ((s % 1) + 1) % 1 * (lenA + lenB);
-
-        if (d <= segA1) return { x: L.batL - d, y: L.loopY };
+        if (d <= segA1) return { x: BAT_L - d, y: LOOP_Y };
         d -= segA1;
-        if (d <= segA2) return { x: L.loopLeft, y: L.loopY - d };
+        if (d <= segA2) return { x: LOOP_L, y: LOOP_Y - d };
         d -= segA2;
-        if (d <= segA3) return { x: L.loopLeft + d, y: L.cy };
+        if (d <= segA3) return { x: LOOP_L + d, y: CY };
         d -= segA3;
-
-        if (d <= segB1) return { x: rx + d, y: L.cy };
+        if (d <= segB1) return { x: rx + d, y: CY };
         d -= segB1;
-        if (d <= segB2) return { x: L.loopRight, y: L.cy + d };
+        if (d <= segB2) return { x: LOOP_R, y: CY + d };
         d -= segB2;
-        if (d <= segB3) return { x: L.loopRight - d, y: L.loopY };
-        d -= segB3;
-        return { x: L.midR - d, y: L.loopY };
+        return { x: LOOP_R - d, y: LOOP_Y };
       }
 
       function renderFrame(rawDt) {
         const dt = Math.min(rawDt, 0.04) * (state.slowMo ? 0.25 : 1.0);
         state.t += dt;
         const ph = computePhysics();
-        const L = stageLayout;
 
         state.visV = LabKit.lerp(state.visV, state.V, 0.16);
         state.visL = LabKit.lerp(state.visL, state.L, 0.16);
         state.visK = LabKit.lerp(state.visK, ph.k, 0.16);
         state.visT = LabKit.lerp(state.visT, ph.T, 0.14);
 
-        const baseLen = L.mobile
-          ? LabKit.clamp(216 + (state.visL - 1.0) * 34, 216, 318)
-          : LabKit.clamp(286 + (state.visL - 1.0) * 52, 286, 442);
-        const baseH = L.mobile ? 150 : 148;
-        const wLen = L.mobile
-          ? LabKit.clamp(baseLen + (state.visK - 1.0) * 68, 216, 370)
-          : LabKit.clamp(baseLen + (state.visK - 1.0) * 112, 286, 498);
-        const hWire = LabKit.clamp(baseH / Math.pow(state.visK, 0.58), 76, 154);
-        const x0 = L.cx - wLen * 0.5;
-        const y0 = L.cy - hWire * 0.5;
-        const capRx = LabKit.clamp(hWire * 0.14, 11, 21);
+        const baseLen = LabKit.clamp(240 + (state.visL - 1.0) * 38, 240, 354);
+        const baseH = 108;
+        const wLen = LabKit.clamp(baseLen + (state.visK - 1.0) * 76, 240, 424);
+        const hWire = LabKit.clamp(baseH / Math.pow(state.visK, 0.56), 58, 110);
+        const x0 = CX - wLen * 0.5;
+        const y0 = CY - hWire * 0.5;
 
         const showGhost = state.mode === "stretch" && state.visK > 1.04;
-        const gx0 = L.cx - baseLen * 0.5;
-        const gy0 = L.cy - baseH * 0.5;
         LabKit.setAttrs(ghostRect, {
-          x: gx0.toFixed(1), y: gy0.toFixed(1), width: baseLen.toFixed(1), height: baseH.toFixed(1),
+          x: (CX - baseLen * 0.5).toFixed(1), y: (CY - baseH * 0.5).toFixed(1),
+          width: baseLen.toFixed(1), height: baseH.toFixed(1),
           opacity: showGhost ? "1" : "0"
         });
-        LabKit.setAttrs(ghostLbl, { x: String(L.cx), y: (gy0 - 8).toFixed(1), opacity: showGhost ? "0.9" : "0" });
+        LabKit.setAttrs(ghostLbl, {
+          x: CX, y: (CY - baseH * 0.5 - 8).toFixed(1),
+          opacity: showGhost ? "0.85" : "0"
+        });
 
         const heatNorm = LabKit.clamp((state.visT - 310) / 290, 0, 1);
-        LabKit.setAttrs(wireBackCap, { cx: x0.toFixed(1), cy: L.cy, rx: capRx.toFixed(1), ry: (hWire * 0.5).toFixed(1) });
-        LabKit.setAttrs(wireBody, { x: x0.toFixed(1), y: y0.toFixed(1), width: wLen.toFixed(1), height: hWire.toFixed(1) });
-        LabKit.setAttrs(wireHeat, { x: x0.toFixed(1), y: y0.toFixed(1), width: wLen.toFixed(1), height: hWire.toFixed(1), opacity: (heatNorm * 0.72).toFixed(2) });
-        LabKit.setAttrs(wireFrontCap, { cx: (x0 + wLen).toFixed(1), cy: L.cy, rx: capRx.toFixed(1), ry: (hWire * 0.5).toFixed(1) });
-        LabKit.setAttrs(wireAreaLabel, { x: (x0 + wLen).toFixed(1), y: (L.cy + 4).toFixed(1), opacity: state.mode === "stretch" ? "0.95" : "0.65" });
+        LabKit.setAttrs(condClipRect, { x: (x0 + 1).toFixed(1), y: (y0 + 1).toFixed(1), width: (wLen - 2).toFixed(1), height: (hWire - 2).toFixed(1) });
+        LabKit.setAttrs(condHeat, { x: x0.toFixed(1), y: y0.toFixed(1), width: wLen.toFixed(1), height: hWire.toFixed(1), opacity: (heatNorm * 0.14).toFixed(2) });
+        LabKit.setAttrs(condFrame, {
+          x: x0.toFixed(1), y: y0.toFixed(1), width: wLen.toFixed(1), height: hWire.toFixed(1),
+          stroke: heatNorm > 0.35 ? C.amber : C.ink
+        });
+        LabKit.setAttrs(termPos, { x1: (x0 - 10).toFixed(1), y1: CY, x2: x0.toFixed(1), y2: CY });
+        LabKit.setAttrs(termNeg, { x1: (x0 + wLen).toFixed(1), y1: CY, x2: (x0 + wLen + 10).toFixed(1), y2: CY });
+        LabKit.setAttrs(lblPos, { x: (x0 - 14).toFixed(1), y: (CY - 12).toFixed(1) });
+        LabKit.setAttrs(lblNeg, { x: (x0 + wLen + 14).toFixed(1), y: (CY - 12).toFixed(1) });
 
-        const clampW = 14;
-        LabKit.setAttrs(clampPos, { x: (x0 - capRx - 8).toFixed(1), y: (y0 + hWire * 0.16).toFixed(1), width: clampW, height: (hWire * 0.68).toFixed(1) });
-        LabKit.setAttrs(clampNeg, { x: (x0 + wLen + capRx - 6).toFixed(1), y: (y0 + hWire * 0.16).toFixed(1), width: clampW, height: (hWire * 0.68).toFixed(1) });
-        LabKit.setAttrs(lblPos, { x: (x0 - capRx - 1).toFixed(1), y: (y0 + hWire * 0.16 - 9).toFixed(1) });
-        LabKit.setAttrs(lblNeg, { x: (x0 + wLen + capRx + 1).toFixed(1), y: (y0 + hWire * 0.16 - 9).toFixed(1) });
+        wirePos.setAttribute("d", `M ${BAT_L} ${LOOP_Y} L ${LOOP_L} ${LOOP_Y} L ${LOOP_L} ${CY} L ${(x0 - 10).toFixed(1)} ${CY}`);
+        wireNeg.setAttribute("d", `M ${(x0 + wLen + 10).toFixed(1)} ${CY} L ${LOOP_R} ${CY} L ${LOOP_R} ${LOOP_Y} L ${BAT_R} ${LOOP_Y}`);
 
-        const lx = x0 - capRx - 8;
-        const rx = x0 + wLen + capRx + 8;
-        cablePosPath.setAttribute("d", `M ${L.batL} ${L.loopY} L ${L.loopLeft} ${L.loopY} L ${L.loopLeft} ${L.cy} L ${lx.toFixed(1)} ${L.cy}`);
-        cableNegPath.setAttribute("d", `M ${rx.toFixed(1)} ${L.cy} L ${L.loopRight} ${L.cy} L ${L.loopRight} ${L.loopY} L ${L.ampR} ${L.loopY}`);
-
+        // Electrones viajan de − a + en el lazo externo (opuesto a la corriente convencional)
         const pulseRate = LabKit.clamp(ph.I * 0.085, 0, 0.55);
         state.pulsePhase = (state.pulsePhase + pulseRate * dt) % 1;
-        const pulseOp = state.V > 0.05 ? LabKit.clamp(0.35 + ph.I * 0.18, 0.35, 0.96) : 0;
+        const pulseOp = state.V > 0.05 ? LabKit.clamp(0.45 + ph.I * 0.14, 0.45, 0.96) : 0;
         for (let i = 0; i < currPulses.length; i++) {
-          const pt = evalLoopPoint((state.pulsePhase + i / currPulses.length) % 1, x0, wLen, capRx);
+          const pt = evalLoopPoint((1 - state.pulsePhase + i / currPulses.length) % 1, x0, wLen);
           LabKit.setAttrs(currPulses[i], { cx: pt.x.toFixed(1), cy: pt.y.toFixed(1), opacity: pulseOp.toFixed(2) });
         }
 
-        const cutPadX = Math.max(16, capRx + 6);
-        const cutPadY = Math.max(10, hWire * 0.11);
-        const cutX = x0 + cutPadX;
-        const cutY = y0 + cutPadY;
-        const cutW = Math.max(120, wLen - cutPadX * 2);
-        const cutH = Math.max(48, hWire - cutPadY * 2);
-
-        LabKit.setAttrs(cutawayFrame, { x: cutX.toFixed(1), y: cutY.toFixed(1), width: cutW.toFixed(1), height: cutH.toFixed(1) });
-        LabKit.setAttrs(cutawayHeatTint, { x: cutX.toFixed(1), y: cutY.toFixed(1), width: cutW.toFixed(1), height: cutH.toFixed(1), opacity: (heatNorm * 0.13).toFixed(2) });
-        LabKit.setAttrs(cutawayClipRect, { x: (cutX + 1).toFixed(1), y: (cutY + 1).toFixed(1), width: (cutW - 2).toFixed(1), height: (cutH - 2).toFixed(1) });
-
-        const fieldOp = state.V > 0.05 ? LabKit.clamp(0.08 + ph.E * 0.014, 0.09, 0.28) : 0;
-        const fStepX = cutW / 4;
-        const fStepY = cutH / 3;
+        const fieldOp = state.V > 0.05 ? LabKit.clamp(0.08 + ph.E * 0.015, 0.08, 0.28) : 0;
+        const fStepX = wLen / 4;
+        const fStepY = hWire / 3;
         for (let i = 0; i < fieldArrows.length; i++) {
           const fa = fieldArrows[i];
-          const fx1 = cutX + fa.c * fStepX + 16;
-          const fx2 = fx1 + Math.min(44, fStepX * 0.48);
-          const fy = cutY + (fa.r + 0.5) * fStepY;
+          const fx1 = x0 + fa.c * fStepX + 14;
+          const fx2 = fx1 + Math.min(34, fStepX * 0.42);
+          const fy = y0 + (fa.r + 0.5) * fStepY;
           LabKit.setAttrs(fa.line, { x1: fx1.toFixed(1), y1: fy.toFixed(1), x2: fx2.toFixed(1), y2: fy.toFixed(1), opacity: fieldOp.toFixed(2) });
-          fa.head.setAttribute("points", `${fx2.toFixed(1)},${(fy - 3.2).toFixed(1)} ${(fx2 + 6).toFixed(1)},${fy.toFixed(1)} ${fx2.toFixed(1)},${(fy + 3.2).toFixed(1)}`);
-          fa.head.setAttribute("opacity", (fieldOp * 1.15).toFixed(2));
+          fa.head.setAttribute("points", `${fx2.toFixed(1)},${(fy - 2.6).toFixed(1)} ${(fx2 + 5).toFixed(1)},${fy.toFixed(1)} ${fx2.toFixed(1)},${(fy + 2.6).toFixed(1)}`);
+          fa.head.setAttribute("opacity", (fieldOp * 1.1).toFixed(2));
         }
 
-        const vibAmp = 1.1 + ((state.visT - 200) / 400) * 6.2;
-        const vibFreq = 8.5 + ((state.visT - 200) / 400) * 14.0;
-        const ionR = LabKit.clamp(cutH * 0.072, 5.4, 7.6);
-        const haloR = ionR + 2.2 + ((state.visT - 200) / 400) * 4.5;
-        const ionFillDefault = state.visT > 430 ? "url(#ion-grad-hot)" : "url(#ion-grad-cool)";
-
+        const vibAmp = 0.9 + ((state.visT - 200) / 400) * 5.0;
+        const vibFreq = 8.0 + ((state.visT - 200) / 400) * 13.0;
+        const ionR = LabKit.clamp(hWire * 0.068, 4.8, 6.4);
         for (let i = 0; i < ions.length; i++) {
           const it = ions[i];
-          const bx = cutX + ((it.ix + 0.65) / (N_IONS_X + 0.3)) * cutW;
-          const by = cutY + ((it.iy + 0.55) / (N_IONS_Y + 0.1)) * cutH;
-          const ox = Math.sin(state.t * vibFreq + it.ph) * vibAmp;
-          const oy = Math.cos(state.t * (vibFreq * 1.14) + it.ph * 1.37) * vibAmp;
-          it.x = bx + ox;
-          it.y = by + oy;
-
+          const bx = x0 + ((it.ix + 0.65) / (N_IONS_X + 0.3)) * wLen;
+          const by = y0 + ((it.iy + 0.55) / (N_IONS_Y + 0.1)) * hWire;
+          it.x = bx + Math.sin(state.t * vibFreq + it.ph) * vibAmp;
+          it.y = by + Math.cos(state.t * (vibFreq * 1.14) + it.ph * 1.37) * vibAmp;
           if (it.hitFlash > 0) it.hitFlash = Math.max(0, it.hitFlash - dt * 3.8);
-
-          LabKit.setAttrs(it.halo, {
-            cx: it.x.toFixed(1), cy: it.y.toFixed(1), r: haloR.toFixed(1),
-            opacity: (0.08 + heatNorm * 0.42 + it.hitFlash * 0.35).toFixed(2)
-          });
-          LabKit.setAttrs(it.sphere, {
+          LabKit.setAttrs(it.ring, {
             cx: it.x.toFixed(1), cy: it.y.toFixed(1), r: ionR.toFixed(1),
-            fill: it.hitFlash > 0.15 ? "url(#ion-grad-hit)" : ionFillDefault
+            stroke: it.hitFlash > 0.15 ? "#FFFFFF" : C.amber,
+            "stroke-opacity": (0.48 + heatNorm * 0.42 + it.hitFlash * 0.35).toFixed(2)
           });
           LabKit.setAttrs(it.sign, { x: it.x.toFixed(1), y: it.y.toFixed(1) });
         }
 
-        const thermSpeed = 76 + ((state.visT - 200) / 400) * 64;
-        const elecAccel = ph.E * 18.5;
-        const hitRadius = ionR + 4.4 + ((state.visT - 200) / 400) * 2.8;
+        const thermSpeed = 74 + ((state.visT - 200) / 400) * 62;
+        const elecAccel = ph.E * 18.0;
+        const hitRadius = ionR + 4.0 + ((state.visT - 200) / 400) * 2.2;
         const hitRadiusSq = hitRadius * hitRadius;
         const meanTau = LabKit.clamp(0.42 / ph.rhoFactor, 0.14, 0.62);
 
-        const minX = cutX + 6;
-        const maxX = cutX + cutW - 6;
-        const minY = cutY + 7;
-        const maxY = cutY + cutH - 7;
-
+        const minX = x0 + 6, maxX = x0 + wLen - 6;
+        const minY = y0 + 6, maxY = y0 + hWire - 6;
         for (let i = 0; i < electrons.length; i++) {
           const el = electrons[i];
           if (el.cooldown > 0) el.cooldown -= dt;
           el.scatterTimer -= dt;
-
           el.vx -= elecAccel * dt;
 
           const vMag = Math.hypot(el.vx, el.vy);
-          const maxSpd = thermSpeed * 1.48 + ph.vd * 18;
+          const maxSpd = thermSpeed * 1.45 + ph.vd * 16;
           if (vMag > maxSpd) {
             const sc = maxSpd / vMag;
-            el.vx *= sc;
-            el.vy *= sc;
+            el.vx *= sc; el.vy *= sc;
           }
-
-          el.x += el.vx * dt;
-          el.y += el.vy * dt;
-
+          el.x += el.vx * dt; el.y += el.vy * dt;
           if (el.y < minY) { el.y = minY; el.vy = Math.abs(el.vy); }
           if (el.y > maxY) { el.y = maxY; el.vy = -Math.abs(el.vy); }
 
           let wrapped = false;
-          if (el.x < minX) {
-            el.x = maxX - 2;
-            el.y = minY + Math.random() * (maxY - minY);
-            wrapped = true;
-          } else if (el.x > maxX) {
-            el.x = minX + 2;
-            el.y = minY + Math.random() * (maxY - minY);
-            wrapped = true;
-          }
-          if (wrapped && el.isTracer) {
-            tracerPoints.length = 0;
-          }
+          if (el.x < minX) { el.x = maxX - 2; el.y = minY + Math.random() * (maxY - minY); wrapped = true; }
+          else if (el.x > maxX) { el.x = minX + 2; el.y = minY + Math.random() * (maxY - minY); wrapped = true; }
+          if (wrapped && el.isTracer) tracerPoints.length = 0;
 
           let collided = false;
           if (el.cooldown <= 0) {
             for (let j = 0; j < ions.length; j++) {
               const it = ions[j];
-              const dx = el.x - it.x;
-              const dy = el.y - it.y;
+              const dx = el.x - it.x, dy = el.y - it.y;
               if (dx * dx + dy * dy < hitRadiusSq) {
                 collided = true;
                 it.hitFlash = 1.0;
                 const ang = Math.random() * Math.PI * 2;
-                const nx = Math.cos(ang);
-                const ny = Math.sin(ang);
-                el.x = it.x + nx * (hitRadius + 1.2);
-                el.y = LabKit.clamp(it.y + ny * (hitRadius + 1.2), minY, maxY);
+                const nx = Math.cos(ang), ny = Math.sin(ang);
+                el.x = it.x + nx * (hitRadius + 1);
+                el.y = LabKit.clamp(it.y + ny * (hitRadius + 1), minY, maxY);
                 el.vx = nx * thermSpeed * (0.78 + Math.random() * 0.42);
                 el.vy = ny * thermSpeed * (0.78 + Math.random() * 0.42);
-                el.cooldown = 0.075;
+                el.cooldown = 0.08;
                 el.scatterTimer = meanTau * (0.55 + Math.random() * 0.9);
-                if (el.isTracer || Math.random() < (0.28 + heatNorm * 0.45)) {
-                  spawnSpark(it.x, it.y);
-                }
                 break;
               }
             }
           }
-
           if (!collided && el.scatterTimer <= 0) {
             const ang = Math.random() * Math.PI * 2;
             el.vx = Math.cos(ang) * thermSpeed * (0.75 + Math.random() * 0.45);
@@ -1048,50 +686,23 @@
           const cx = LabKit.clamp(el.x, minX, maxX);
           const cy = LabKit.clamp(el.y, minY, maxY);
           LabKit.setAttrs(el.dot, { cx: cx.toFixed(1), cy: cy.toFixed(1) });
-          if (el.glow) LabKit.setAttrs(el.glow, { cx: cx.toFixed(1), cy: cy.toFixed(1) });
-
           if (el.isTracer) {
             const last = tracerPoints[tracerPoints.length - 1];
             if (!last || Math.hypot(cx - last.x, cy - last.y) > 4.5) {
               tracerPoints.push({ x: cx, y: cy });
               if (tracerPoints.length > TRAIL_MAX) tracerPoints.shift();
-              let pts = "";
-              for (let k = 0; k < tracerPoints.length; k++) {
-                pts += `${tracerPoints[k].x.toFixed(1)},${tracerPoints[k].y.toFixed(1)} `;
-              }
-              tracerTrail.setAttribute("points", pts.trim());
+              tracerTrail.setAttribute("points", tracerPoints.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" "));
             }
           }
         }
-
-        for (let i = 0; i < sparks.length; i++) {
-          const s = sparks[i];
-          if (!s.active) continue;
-          s.life += dt;
-          if (s.life >= s.maxLife) {
-            s.active = false;
-            s.ring.setAttribute("opacity", "0");
-            continue;
-          }
-          const p = s.life / s.maxLife;
-          LabKit.setAttrs(s.ring, {
-            cx: s.x.toFixed(1), cy: s.y.toFixed(1),
-            r: (5 + p * 12).toFixed(1),
-            opacity: ((1 - p) * 0.85).toFixed(2)
-          });
-        }
       }
 
-      /* ═══════════════════════════════════════════════════════════════
-         [5] EVENTOS & BUCLE
-         ═══════════════════════════════════════════════════════════════ */
-      function setMode(mode) {
+function setMode(mode) {
         state.mode = mode;
         tracerPoints.length = 0;
         if (mode === "stretch") {
           slP2.min = "1.0"; slP2.max = "3.0"; slP2.step = "0.25";
-          state.p2 = 1.5;
-          slP2.value = "1.5";
+          state.p2 = 1.5; slP2.value = "1.5";
         } else {
           slP2.min = "200"; slP2.max = "600"; slP2.step = "10";
           state.p2 = mode === "thermal" ? 460 : 300;
@@ -1105,7 +716,7 @@
         state.slowMo = !state.slowMo;
         btnSlow.classList.toggle("active", state.slowMo);
         btnSlow.setAttribute("aria-pressed", String(state.slowMo));
-        badgeSlow.setAttribute("opacity", state.slowMo ? "0.95" : "0");
+        lblSlow.setAttribute("opacity", state.slowMo ? "1" : "0");
       });
 
       LabKit.bindModes("#mode-group", setMode);
@@ -1119,7 +730,7 @@
         state.slowMo = false;
         btnSlow.classList.remove("active");
         btnSlow.setAttribute("aria-pressed", "false");
-        badgeSlow.setAttribute("opacity", "0");
+        lblSlow.setAttribute("opacity", "0");
         slV.value = String(DEFAULTS.V);
         slL.value = String(DEFAULTS.L);
         LabKit.syncRange(slV);
@@ -1129,22 +740,13 @@
         if (b0) b0.click();
       });
 
-      applyStageLayout();
-      window.addEventListener("resize", () => {
-        const wasMob = stageLayout.mobile;
-        const nowMob = window.innerWidth <= 760;
-        if (wasMob !== nowMob) {
-          tracerPoints.length = 0;
-          applyStageLayout();
-          updateUI(computePhysics());
-        }
-      });
+      // Hook de QA automático (getBBox) para verificar padding y cero colisiones de texto
+      window.__LAB_QA__ = () => LabKit.qaCheckBounds(svgStage, 8);
 
       LabKit.initInspectorTabs(".inspector-panel");
       LabKit.renderStaticTex(document.body);
       updateUI(computePhysics());
-      const loop = LabKit.createLoop(renderFrame);
-      loop.start();
+      LabKit.createLoop(renderFrame).start();
     })();
   </script>
 </body>

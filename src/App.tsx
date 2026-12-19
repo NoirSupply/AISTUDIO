@@ -10,6 +10,7 @@ export default function App() {
   const [tab, setTab] = useState<ShellTab>('live');
   const [frameMode, setFrameMode] = useState<FrameMode>('desktop');
   const [simulatedOffline, setSimulatedOffline] = useState(false);
+  const [monoTheme, setMonoTheme] = useState(false);
   const [frameKey, setFrameKey] = useState(0);
   const [currentRouteLabel, setCurrentRouteLabel] = useState('index.html');
 
@@ -28,9 +29,26 @@ export default function App() {
     }
   };
 
+  const pushThemeToFrame = (isMono: boolean) => {
+    try {
+      const root = iframeRef.current?.contentDocument?.documentElement;
+      if (root) {
+        if (isMono) root.setAttribute('data-theme', 'mono');
+        else root.removeAttribute('data-theme');
+      }
+      iframeRef.current?.contentWindow?.postMessage(
+        { type: 'uni-preview-mono', mono: isMono },
+        '*'
+      );
+    } catch {
+      // Ignore cross-frame access errors
+    }
+  };
+
   useEffect(() => {
     pushOfflineToFrame(isOffline);
-  }, [isOffline, tab, frameMode]);
+    pushThemeToFrame(monoTheme);
+  }, [isOffline, monoTheme, tab, frameMode]);
 
   useEffect(() => {
     const onMsg = (ev: MessageEvent) => {
@@ -56,67 +74,69 @@ export default function App() {
   return (
     <div className="flex h-screen flex-col overflow-hidden bg-black text-zinc-200">
       {/* Top Bar Contract: 3 zonas en una fila compacta */}
-      <header className="z-40 shrink-0 border-b border-white/[0.085] bg-[#060608]">
-        <div className="mx-auto flex h-[48px] max-w-[1440px] items-center justify-between gap-4 px-4 sm:gap-8 sm:px-6">
-          {/* Zona 1: Wordmark */}
+      <header className="z-40 shrink-0 border-b border-[#1c1c1f] bg-black">
+        <div className="mx-auto flex h-[44px] max-w-[1120px] items-center justify-between gap-2 px-3 sm:gap-6 sm:px-5">
+          {/* Zona 1: Wordmark compacto */}
           <button
             type="button"
             onClick={returnToCatalogHome}
-            className="text-[15px] font-semibold tracking-tight text-zinc-100 whitespace-nowrap shrink-0 transition-colors hover:text-[#60a5fa]"
+            className="text-[13px] sm:text-[14px] font-semibold tracking-tight text-[#fafafa] whitespace-nowrap shrink-0 transition-colors hover:text-[#a1a1aa]"
           >
-            UNI 2027-1
+            UNI <span className="hidden min-[390px]:inline">2027-1</span>
           </button>
 
           {/* Zona 2: Enlaces limpios */}
           <nav
             aria-label="Navegación principal"
-            className="flex items-center gap-5 text-[13px] font-medium"
+            className="flex items-center gap-3 sm:gap-5 text-[12px] sm:text-[13px] font-medium"
           >
             <button
               type="button"
               onClick={() => setTab('live')}
               className={`border-b-2 py-1 whitespace-nowrap shrink-0 transition-colors ${
                 tab === 'live'
-                  ? 'border-[#3b82f6] text-zinc-100'
-                  : 'border-transparent text-zinc-400 hover:text-zinc-200'
+                  ? 'border-[#fafafa] text-[#fafafa]'
+                  : 'border-transparent text-[#a1a1aa] hover:text-[#fafafa]'
               }`}
             >
-              Vista Real (21 Labs)
+              <span className="sm:hidden">Vista Real</span>
+              <span className="hidden sm:inline">Vista Real (22 Labs)</span>
             </button>
             <button
               type="button"
               onClick={() => setTab('guide')}
               className={`border-b-2 py-1 whitespace-nowrap shrink-0 transition-colors ${
                 tab === 'guide'
-                  ? 'border-[#3b82f6] text-zinc-100'
-                  : 'border-transparent text-zinc-400 hover:text-zinc-200'
+                  ? 'border-[#fafafa] text-[#fafafa]'
+                  : 'border-transparent text-[#a1a1aa] hover:text-[#fafafa]'
               }`}
             >
-              Prompts Antigravity
+              Prompts
             </button>
           </nav>
 
-          {/* Zona 3: Acción contextual (probar estado Offline) */}
+          {/* Zona 3: Indicador de conexión compacto (nunca se corta en 360-390px) */}
           <div className="flex items-center shrink-0">
             <button
               type="button"
               onClick={() => setSimulatedOffline((v) => !v)}
               aria-pressed={simulatedOffline}
-              className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border px-2.5 text-[12px] font-medium whitespace-nowrap shrink-0 transition-colors ${
+              aria-label={isOffline ? 'Sin conexión, pulsar para volver en línea' : 'En línea, pulsar para probar modo offline'}
+              className={`inline-flex h-[30px] items-center gap-1.5 rounded-md border px-2 sm:px-2.5 text-[11.5px] font-medium whitespace-nowrap shrink-0 transition-colors ${
                 isOffline
-                  ? 'border-amber-500/40 bg-amber-500/12 text-amber-300'
-                  : 'border-white/10 bg-[#111114] text-zinc-300 hover:border-white/22 hover:text-white'
+                  ? 'border-[#c88352]/50 bg-[#c88352]/10 text-[#c88352]'
+                  : 'border-[#1c1c1f] bg-black text-[#a1a1aa] hover:border-[#34343a] hover:text-[#fafafa]'
               }`}
             >
               {isOffline ? (
                 <>
-                  <WifiOff className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Offline</span>
+                  <WifiOff className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span className="hidden sm:inline">Offline</span>
                 </>
               ) : (
                 <>
-                  <Wifi className="h-3.5 w-3.5 text-[#3b82f6]" aria-hidden="true" />
-                  <span>Probar Offline</span>
+                  <Wifi className="h-3.5 w-3.5 shrink-0 text-[#7fa8c9]" aria-hidden="true" />
+                  <span className="hidden sm:inline">En línea</span>
                 </>
               )}
             </button>
@@ -132,10 +152,35 @@ export default function App() {
               <span className="text-zinc-500">Activo:</span>
               <span className="truncate text-zinc-200">{currentRouteLabel}</span>
               <span className="text-zinc-700" aria-hidden="true">·</span>
-              <span className="text-zinc-400 truncate">21 labs offline + Three.js 3D + KaTeX</span>
+              <span className="text-zinc-400 truncate">22 labs offline + Three.js 3D + KaTeX</span>
             </div>
 
             <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => setMonoTheme((v) => !v)}
+                aria-pressed={monoTheme}
+                className={`inline-flex h-[28px] items-center gap-1 rounded-md border px-2.5 text-[11.5px] whitespace-nowrap transition-colors ${
+                  monoTheme
+                    ? 'border-[#ededed] bg-[#ededed] text-black font-medium'
+                    : 'border-white/10 bg-[#111114] text-zinc-300 hover:border-white/25 hover:text-white'
+                }`}
+              >
+                <span>{monoTheme ? 'Mono: ON' : 'Tema Mono'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setTab('live');
+                  setCurrentRouteLabel('fisica_s16_fem_potencial_lab.html');
+                  if (iframeRef.current) {
+                    iframeRef.current.src = '/live/fisica_s16_fem_potencial_lab.html?v=21';
+                  }
+                }}
+                className="inline-flex h-[28px] items-center gap-1 rounded-md border border-white/10 bg-[#111114] px-2.5 text-[11.5px] text-zinc-200 hover:border-white/25 hover:text-white whitespace-nowrap"
+              >
+                <span>Piloto FEM S16</span>
+              </button>
               <button
                 type="button"
                 onClick={returnToCatalogHome}
@@ -198,7 +243,7 @@ export default function App() {
                   src="/live/index.html"
                   title="Vista previa móvil 390×844 de UNI 2027-1 Labs"
                   data-standalone="1"
-                  onLoad={() => pushOfflineToFrame(isOffline)}
+                  onLoad={() => { pushOfflineToFrame(isOffline); pushThemeToFrame(monoTheme); }}
                   className="h-full w-full flex-1 border-0 bg-black"
                 />
               </div>
@@ -210,7 +255,7 @@ export default function App() {
               src="/live/index.html"
               title="Vista previa en vivo de UNI 2027-1 Labs"
               data-standalone="1"
-              onLoad={() => pushOfflineToFrame(isOffline)}
+              onLoad={() => { pushOfflineToFrame(isOffline); pushThemeToFrame(monoTheme); }}
               className="h-full w-full border-0 bg-black"
             />
           )

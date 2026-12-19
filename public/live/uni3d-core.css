@@ -35,13 +35,14 @@
   justify-content: center;
   padding: 20px;
   text-align: center;
-  background: #0b0c0e;
-  color: #d4d4d8;
+  background: var(--bg, #000000);
+  color: var(--ink-2, #8e8e93);
+  border-top: 1px solid var(--line, #1a1a1a);
   font-size: 13px;
 }
 
 .sim3d-eq-text {
-  color: var(--lab-ink);
+  color: var(--ink, #ededed);
   font-size: 13px;
   line-height: 1.38;
 }

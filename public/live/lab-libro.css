@@ -1,0 +1,780 @@
+/* =========================================================
+   CEPRE-UNI LABS — ESTÁNDAR LIBRO AMOLED (v31)
+   Capa CSS limpia, ligera y compatible con los 21 labs.
+   Soporta data-theme="mono" y elimina cajas, barras y grillas.
+   ========================================================= */
+:root,
+html[data-arch="lab-amoled"],
+html[data-arch="lab-flat"],
+html.standalone {
+  --bg: #000000;
+  --line: #1c1c1f;
+  --hairline: #1c1c1f;
+  --line-2: #27272a;
+  --dashed: #34343a;
+  --ink: #fafafa;
+  --ink-1: #fafafa;
+  --ink-2: #a1a1aa;
+  --ink-3: #52525b;
+  --accent-e: #7fa8c9;   /* portadores / electrones / anillo U_e */
+  --elec: #7fa8c9;
+  --accent-cu: #c88352;  /* solo tipografía de caídas / potencia */
+  --copper: #c88352;
+  --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Alias para compatibilidad con labs y uni3d-core */
+  --lab-canvas: var(--bg);
+  --lab-rule: var(--line);
+  --lab-rule-strong: var(--line-2);
+  --lab-ink: var(--ink);
+  --lab-sub: var(--ink-2);
+  --lab-muted: var(--ink-3);
+  --lab-amber: var(--accent-cu);
+  --lab-cyan: var(--accent-e);
+  --lab-green: var(--ink);
+  --lab-sans: var(--font-sans);
+  --lab-mono: var(--font-mono);
+
+  background: var(--bg) !important;
+  color: var(--ink);
+  color-scheme: dark;
+}
+
+html[data-theme="mono"],
+html[data-arch="lab-amoled"][data-theme="mono"],
+html[data-arch="lab-flat"][data-theme="mono"],
+[data-theme="mono"] {
+  --ink: #ffffff;
+  --ink-1: #ffffff;
+  --ink-2: #a1a1aa;
+  --ink-3: #52525b;
+  --accent-e: #ffffff;
+  --elec: #ffffff;
+  --accent-cu: #fafafa;
+  --copper: #fafafa;
+}
+
+html[data-arch="lab-amoled"] body,
+html[data-arch="lab-flat"] body,
+html.standalone body {
+  background: var(--bg) !important;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  margin: 0;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Contenedor principal limpio sobre #000000 */
+html.standalone .wrap:not(.lab2d-wrap),
+.wrap:has(.inspector-panel),
+html.standalone .wrap.lab2d-wrap,
+.wrap.lab2d-wrap,
+html[data-arch="lab-amoled"] .wrap,
+html[data-arch="lab-flat"] .wrap {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0;
+  gap: 0;
+  background: var(--bg);
+}
+
+/* Barra global inyectada por lab-core.js */
+.lab-top-bar,
+.lab-menu-btn,
+.lab-back-btn,
+.lab-nav-step {
+  background: var(--bg) !important;
+  border-color: var(--line-2) !important;
+  color: var(--ink) !important;
+  box-shadow: none !important;
+}
+
+/* --- 1. Barra de modos + acciones + lectura en vivo --- */
+.wrap:has(.inspector-panel) .control-row,
+.wrap.lab2d-wrap .control-row,
+html[data-arch="lab-amoled"] .control-row,
+html[data-arch="lab-flat"] .control-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 16px;
+  padding: 0 16px;
+  background: var(--bg);
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.wrap:has(.inspector-panel) .btn-group,
+.wrap.lab2d-wrap .btn-group,
+html[data-arch="lab-amoled"] .btn-group,
+html[data-arch="lab-flat"] .btn-group {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+  box-shadow: none !important;
+}
+
+/* Pestañas de modo con línea inferior */
+.wrap:has(.inspector-panel) #mode-group .step-btn,
+.wrap.lab2d-wrap #mode-group .step-btn,
+.wrap.lab2d-wrap #solid-group .step-btn,
+html[data-arch="lab-amoled"] #mode-group .step-btn,
+html[data-arch="lab-flat"] #mode-group .step-btn {
+  appearance: none;
+  background: transparent !important;
+  border: 0 !important;
+  border-bottom: 2px solid transparent !important;
+  border-radius: 0 !important;
+  padding: 11px 2px 9px !important;
+  min-height: 38px;
+  color: var(--ink-2);
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  font-weight: 500;
+  cursor: pointer;
+  box-shadow: none !important;
+  transition: color 0.14s ease, border-color 0.14s ease;
+}
+
+.wrap:has(.inspector-panel) #mode-group .step-btn:hover,
+.wrap.lab2d-wrap #mode-group .step-btn:hover,
+.wrap.lab2d-wrap #solid-group .step-btn:hover,
+html[data-arch="lab-amoled"] #mode-group .step-btn:hover {
+  color: var(--ink);
+}
+
+.wrap:has(.inspector-panel) #mode-group .step-btn.active,
+.wrap.lab2d-wrap #mode-group .step-btn.active,
+.wrap.lab2d-wrap #solid-group .step-btn.active,
+html[data-arch="lab-amoled"] #mode-group .step-btn.active,
+html[data-arch="lab-flat"] #mode-group .step-btn.active {
+  color: var(--ink) !important;
+  border-bottom-color: var(--ink) !important;
+  background: transparent !important;
+}
+
+/* Acciones secundarias (Lento, Reiniciar) sin cajas */
+.wrap:has(.inspector-panel) .control-row > .btn-group:not(#mode-group):not(#solid-group) .step-btn,
+.wrap.lab2d-wrap .control-row > .btn-group:not(#mode-group):not(#solid-group) .step-btn,
+html[data-arch="lab-amoled"] .control-row > .btn-group:not(#mode-group) .step-btn,
+html[data-arch="lab-flat"] .control-row > .btn-group:not(#mode-group) .step-btn {
+  appearance: none;
+  background: transparent !important;
+  border: 0 !important;
+  border-bottom: 2px solid transparent !important;
+  border-radius: 0 !important;
+  padding: 8px 0 !important;
+  min-height: 34px;
+  color: var(--ink-2);
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  box-shadow: none !important;
+}
+
+.wrap:has(.inspector-panel) .control-row > .btn-group:not(#mode-group):not(#solid-group) .step-btn:hover,
+html[data-arch="lab-amoled"] .control-row > .btn-group:not(#mode-group) .step-btn:hover {
+  color: var(--ink);
+}
+
+.wrap:has(.inspector-panel) .control-row > .btn-group:not(#mode-group):not(#solid-group) .step-btn.active,
+.wrap:has(.inspector-panel) .control-row > .btn-group:not(#mode-group):not(#solid-group) .step-btn[aria-pressed="true"],
+html[data-arch="lab-amoled"] .control-row > .btn-group:not(#mode-group) .step-btn.active {
+  color: var(--ink) !important;
+  border-bottom-color: var(--accent-e) !important;
+}
+
+/* Tira de estado limpia (compatibilidad con labs heredados) */
+.cockpit-meta {
+  flex: 1 0 100%;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+  background: transparent;
+}
+
+.meta-state {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-2);
+}
+
+.meta-sep { display: none; }
+
+.meta-read {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+/* Banda fija de telemetría (4 columnas iguales, monocromática + acento semántico) */
+.telemetry-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0;
+  width: 100%;
+  padding: 10px 16px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+}
+
+.telemetry-strip.cols-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.t-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 0 12px;
+  border-left: 1px solid var(--line);
+}
+
+.t-cell:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+
+.t-lbl {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.25;
+  color: var(--ink-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.t-val {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.25;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.t-val.is-cyan,
+.t-val.is-e { color: var(--accent-e); }
+.t-val.is-amber,
+.t-val.is-cu { color: var(--accent-cu); }
+.t-val.is-green { color: var(--ink); }
+
+/* --- 2. Espacio de trabajo sin tarjetas (mobile-first: 1 col por defecto) --- */
+.workspace,
+.wrap:has(.inspector-panel) .workspace,
+html[data-arch="lab-amoled"] .workspace,
+html[data-arch="lab-flat"] .workspace {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  gap: 0 !important;
+  align-items: start;
+}
+
+.stage-col,
+.charts-col {
+  min-width: 0;
+  width: 100%;
+  border-right: 0;
+}
+
+/* Escritorio: 2 columnas 62% / 38% desde >= 900px */
+@media (min-width: 900px) {
+  .workspace,
+  .wrap:has(.inspector-panel) .workspace,
+  html[data-arch="lab-amoled"] .workspace,
+  html[data-arch="lab-flat"] .workspace {
+    grid-template-columns: 62% 38% !important;
+  }
+
+  .stage-col {
+    border-right: 1px solid var(--line);
+  }
+}
+
+.panel,
+.panel-reactor,
+.inspector-panel,
+.lab2d-canvas-card,
+.lab2d-deck {
+  background: var(--bg) !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+.panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 12px;
+  padding: 10px 16px 4px;
+  border: 0;
+  background: transparent;
+}
+
+.panel-title {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-2);
+}
+
+.legend {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 11.5px;
+  color: var(--ink-2);
+}
+
+.lab2d-leg-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--c, var(--ink-2));
+}
+
+.lab2d-leg-dot.open {
+  background: transparent;
+  border: 1.5px solid var(--c, var(--ink-2));
+}
+
+/* Escenario SVG plano y a sangre */
+#svg-stage,
+#svg-field,
+#svg-chart,
+#svg-curve,
+#svg-profile,
+#svg-vi {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: var(--bg);
+  border: 0;
+  border-radius: 0;
+}
+
+/* Ocultar fondos grises y grillas de puntos heredadas de labs antiguos */
+#stage-bg,
+#stage-grid-bg,
+svg > rect[fill="#0b0c0e"],
+svg > rect[fill="#0a0a0d"],
+svg > rect[fill="url(#stage-grid)"] {
+  fill: #000000 !important;
+}
+
+#stage-grid-bg,
+svg > rect[fill="url(#stage-grid)"] {
+  display: none !important;
+}
+
+.svg-lbl, .svg-tick {
+  font-family: var(--font-sans);
+  fill: var(--ink-2);
+}
+
+.svg-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.svg-sign {
+  font-family: var(--font-mono);
+  font-weight: 600;
+}
+
+.svg-wire {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.svg-aux {
+  fill: none;
+  stroke: var(--ink-3);
+  stroke-width: 1.25;
+  stroke-dasharray: 4 3;
+}
+
+.svg-flat-lbl {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 500;
+  fill: var(--ink-2);
+  pointer-events: none;
+}
+
+.svg-flat-sym {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  fill: var(--ink);
+  pointer-events: none;
+}
+
+.caption-bar {
+  padding: 12px 16px;
+  margin: 0;
+  background: var(--bg) !important;
+  border: 0 !important;
+  border-top: 1px solid var(--line) !important;
+  border-radius: 0 !important;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.caption-bar strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* --- 3. Sliders compactos (4x1 en PC, 2x2 sin huecos en móvil) --- */
+.sliders-wrap {
+  padding: 0 !important;
+  margin: 0 !important;
+  background: var(--bg) !important;
+  border: 0 !important;
+  border-top: 1px solid var(--line) !important;
+  border-bottom: 1px solid var(--line) !important;
+  border-radius: 0 !important;
+}
+
+.sliders {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0 !important;
+  background: var(--bg);
+  border: 0;
+  border-radius: 0;
+}
+
+.sliders:has(> .slider-box:nth-child(3):last-child) {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.slider-box {
+  background: var(--bg) !important;
+  border: 0 !important;
+  border-right: 1px solid var(--line) !important;
+  border-radius: 0 !important;
+  padding: 10px 14px 12px !important;
+  margin: 0 !important;
+  box-shadow: none !important;
+}
+
+.slider-box:last-child {
+  border-right: 0 !important;
+}
+
+.slider-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 12.5px;
+  color: var(--ink-2);
+}
+
+.slider-top > span:first-child {
+  white-space: nowrap;
+  overflow: visible;
+  text-overflow: clip;
+}
+
+.slider-top .val,
+.tabnum {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.slider-box input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 22px;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  outline: none;
+  margin: 0 !important;
+  padding: 0 !important;
+  cursor: pointer;
+}
+
+.slider-box input[type="range"]::-webkit-slider-runnable-track {
+  width: 100%;
+  height: 2px;
+  background: var(--line-2);
+  border-radius: 1px;
+  border: 0;
+}
+
+.slider-box input[type="range"]::-moz-range-track {
+  width: 100%;
+  height: 2px;
+  background: var(--line-2);
+  border-radius: 1px;
+  border: 0;
+}
+
+.slider-box input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  margin-top: -6px;
+  border-radius: 50%;
+  background: var(--ink);
+  border: 2px solid var(--bg);
+  box-shadow: 0 0 0 1px var(--ink);
+  cursor: pointer;
+}
+
+.slider-box input[type="range"]::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--ink);
+  border: 2px solid var(--bg);
+  box-shadow: 0 0 0 1px var(--ink);
+  cursor: pointer;
+}
+
+/* --- 4. Inspector editorial (sin cajas KPI ni barras decorativas) --- */
+.inspector-tabs,
+.wrap:has(.inspector-panel) .inspector-tabs,
+html[data-arch="lab-amoled"] .inspector-tabs,
+html[data-arch="lab-flat"] .inspector-tabs,
+.lab2d-deck-tabs,
+.wrap.lab2d-wrap .lab2d-deck-tabs {
+  display: flex !important;
+  align-items: center;
+  gap: 20px !important;
+  padding: 0 16px !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--line) !important;
+  background: var(--bg) !important;
+}
+
+.inspector-tab,
+.wrap:has(.inspector-panel) .inspector-tab,
+html[data-arch="lab-amoled"] .inspector-tab,
+html[data-arch="lab-flat"] .inspector-tab,
+.lab2d-tab-btn,
+.wrap.lab2d-wrap .lab2d-tab-btn {
+  appearance: none;
+  flex: 0 0 auto !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-bottom: 2px solid transparent !important;
+  border-radius: 0 !important;
+  padding: 11px 0 9px !important;
+  min-height: 40px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-2);
+  text-align: left !important;
+  cursor: pointer;
+  box-shadow: none !important;
+}
+
+.inspector-tab.active,
+.wrap:has(.inspector-panel) .inspector-tab.active,
+html[data-arch="lab-amoled"] .inspector-tab.active,
+html[data-arch="lab-flat"] .inspector-tab.active,
+.lab2d-tab-btn.active,
+.wrap.lab2d-wrap .lab2d-tab-btn.active {
+  color: var(--ink) !important;
+  border-bottom-color: var(--ink) !important;
+}
+
+.inspector-pane {
+  padding: 0;
+}
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.kpi-card {
+  background: var(--bg) !important;
+  border: 0 !important;
+  border-right: 1px solid var(--line) !important;
+  border-radius: 0 !important;
+  padding: 12px 16px !important;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  box-shadow: none !important;
+}
+
+.kpi-card:last-child { border-right: 0 !important; }
+.kpi-lbl { font-size: 11.5px; color: var(--ink-2); }
+.kpi-val { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 18px; color: var(--ink); }
+.kpi-sub { font-family: var(--font-mono); font-size: 11px; color: var(--ink-3); }
+.kpi-sub.is-blue, .kpi-sub.is-ok { color: var(--ink-2); }
+
+.eq-list, .metrics-list, .rule-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 0 16px;
+}
+
+.eq-row, .metric-row, .rule-card {
+  background: transparent !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--line) !important;
+  border-radius: 0 !important;
+  padding: 10px 0 !important;
+  margin: 0 !important;
+  box-shadow: none !important;
+}
+
+.eq-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.eq-tag {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  color: var(--ink);
+  background: transparent !important;
+  padding: 0 !important;
+  border: 0 !important;
+}
+
+.eq-tag.is-warm { color: var(--accent-cu); }
+.eq-tag.is-muted { color: var(--ink-2); }
+
+.metric-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.metric-val {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+/* Eliminar barras de progreso arbitrarias en favor de tabla limpia */
+.metric-track { display: none !important; }
+
+.status-banner {
+  margin: 0 !important;
+  padding: 12px 16px !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--line) !important;
+  border-radius: 0 !important;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--ink);
+}
+
+.inspector-chart-wrap {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line);
+  background: var(--bg);
+}
+
+.inspector-chart-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.inspector-chart-title { font-size: 12.5px; color: var(--ink-2); }
+.rule-title { display: block; font-size: 12.5px; color: var(--ink-2); margin-bottom: 4px; }
+.rule-math { display: block; font-size: 13px; color: var(--ink); line-height: 1.45; }
+
+/* --- 5. Móvil: ajustes de espaciado y sliders 2x2 sin huecos --- */
+@media (max-width: 899px) {
+  .wrap:has(.inspector-panel),
+  html[data-arch="lab-amoled"] .wrap,
+  html[data-arch="lab-flat"] .wrap {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .control-row { padding: 0 12px; }
+  .telemetry-strip { padding: 8px 12px; }
+  .stage-col { width: 100%; border-right: 0; }
+  .charts-col { width: 100%; }
+
+  .panel-head { padding: 8px 12px 4px; }
+  .caption-bar { padding: 10px 12px; }
+  .t-cell { padding: 0 6px; }
+  .t-lbl { font-size: 10.5px; }
+  .t-val { font-size: 13.5px; }
+
+  .sliders,
+  .sliders:has(> .slider-box:nth-child(3):last-child) {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  .slider-box {
+    border-bottom: 1px solid var(--line) !important;
+    padding: 9px 12px 11px !important;
+  }
+
+  .slider-box:nth-child(2n) {
+    border-right: 0 !important;
+  }
+
+  .slider-box:last-child:nth-child(odd) {
+    grid-column: 1 / -1 !important;
+    border-right: 0 !important;
+  }
+
+  .slider-box:last-child,
+  .slider-box:nth-last-child(2):nth-child(odd) {
+    border-bottom: 0 !important;
+  }
+}

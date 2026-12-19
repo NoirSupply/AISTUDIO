@@ -1,0 +1,1406 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Física S16 · Fuente real (ε, r) y caídas de potencial</title>
+  <style>
+    /* ==========================================================================
+       1. TOKENS — DIAGRAMA DE LIBRO DE FÍSICA SOBRE AMOLED (#000000)
+       ========================================================================== */
+    :root {
+      --bg: #000000;
+      --hairline: #1c1c1f;
+      --dashed: #34343a;
+
+      --ink-1: #fafafa;
+      --ink-2: #a1a1aa;
+      --ink-3: #52525b;
+
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+      /* Grafito & Cobre (por defecto): símbolos siempre neutros */
+      --elec: #7fa8c9;       /* Azul acero desaturado: solo electrones y anillo U_e */
+      --copper: #c88352;     /* Cobre desaturado: solo acento tipográfico en W y caídas */
+      --wire-hi: #eaeaea;
+      --wire-lo: #52525b;
+      --res-on: #d4d4d8;
+      --res-off: #3f3f46;
+      --track-bg: #27272a;
+      --track-fill: #d4d4d8;
+    }
+
+    /* Modo Monocromo Puro: 100 % escala de grises */
+    [data-theme="mono"] {
+      --ink-1: #ffffff;
+      --ink-2: #a1a1aa;
+      --ink-3: #52525b;
+
+      --elec: #ffffff;
+      --copper: #fafafa;
+      --wire-hi: #ffffff;
+      --wire-lo: #52525b;
+      --res-on: #e4e4e7;
+      --res-off: #3f3f46;
+      --track-fill: #ffffff;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      background: var(--bg);
+      color: var(--ink-1);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    button {
+      font-family: inherit;
+      color: inherit;
+      background: none;
+      border: none;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ==========================================================================
+       2. ESTRUCTURA PRINCIPAL (MÓVIL FULL-WIDTH / PC MAX 1120px)
+       ========================================================================== */
+    .app {
+      width: 100%;
+      margin: 0 auto;
+      background: var(--bg);
+    }
+
+    /* 1) Barra superior compacta (40px) */
+    .topbar {
+      height: 40px;
+      padding: 0 14px;
+      border-bottom: 1px solid var(--hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      font-size: 13.5px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--ink-1);
+      white-space: nowrap;
+    }
+
+    .brand-sub {
+      display: none;
+      color: var(--ink-2);
+      font-weight: 400;
+    }
+
+    @media (min-width: 520px) {
+      .brand-sub { display: inline; }
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-shrink: 0;
+    }
+
+    .top-btn {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-2);
+      padding: 8px 2px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: color 0.14s ease;
+    }
+
+    .top-btn:hover { color: var(--ink-1); }
+
+    .top-btn.active { color: var(--ink-1); }
+
+    .top-btn.active::before {
+      content: "";
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--ink-1);
+    }
+
+    /* 2) Pestañas de régimen con línea inferior */
+    .mode-bar {
+      height: 36px;
+      padding: 0 14px;
+      border-bottom: 1px solid var(--hairline);
+      display: flex;
+      align-items: stretch;
+      gap: 22px;
+    }
+
+    .mode-tab {
+      position: relative;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--ink-3);
+      display: inline-flex;
+      align-items: center;
+      transition: color 0.14s ease;
+    }
+
+    .mode-tab:hover { color: var(--ink-2); }
+    .mode-tab.active { color: var(--ink-1); }
+
+    .mode-tab.active::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 1.5px;
+      background: var(--ink-1);
+    }
+
+    /* 3) Tira de 3 métricas iguales */
+    .metrics-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .metric-cell {
+      padding: 8px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 2px;
+      border-right: 1px solid var(--hairline);
+    }
+
+    .metric-cell:last-child { border-right: none; }
+
+    .metric-lbl {
+      font-size: 11px;
+      color: var(--ink-2);
+      line-height: 1.15;
+    }
+
+    .metric-val {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--ink-1);
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .metric-val.is-accent { color: var(--copper); }
+
+    /* Cuerpo responsive */
+    .workspace {
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* 4) Escenario SVG a sangre */
+    .stage-wrap {
+      width: 100%;
+      border-bottom: 1px solid var(--hairline);
+      background: var(--bg);
+    }
+
+    svg.circuit-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      user-select: none;
+    }
+
+    /* 5) Matriz 2x2 de 4 sliders sin cajas */
+    .sliders-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .slider-cell {
+      padding: 9px 12px 6px;
+      border-bottom: 1px solid var(--hairline);
+      border-right: 1px solid var(--hairline);
+      transition: opacity 0.15s ease;
+    }
+
+    .slider-cell:nth-child(2n) { border-right: none; }
+    .slider-cell:nth-last-child(-n + 2) { border-bottom: none; }
+    .slider-cell.dimmed { opacity: 0.35; }
+
+    .slider-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .slider-label {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--ink-2);
+      white-space: nowrap;
+    }
+
+    .slider-val {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-1);
+      white-space: nowrap;
+    }
+
+    .slider-touch {
+      height: 30px;
+      display: flex;
+      align-items: center;
+    }
+
+    input[type="range"].clean-range {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 2px;
+      background: var(--track-bg);
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"].clean-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--ink-1);
+      border: 2px solid #000000;
+      box-shadow: 0 0 0 1px var(--ink-2);
+      cursor: pointer;
+    }
+
+    input[type="range"].clean-range::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--ink-1);
+      border: 2px solid #000000;
+      box-shadow: 0 0 0 1px var(--ink-2);
+      cursor: pointer;
+    }
+
+    /* ==========================================================================
+       3. INSPECTOR: BALANCE | GRÁFICAS | FÍSICA
+       ========================================================================== */
+    .inspector {
+      padding: 0 14px 32px;
+    }
+
+    .sub-tabs {
+      display: flex;
+      gap: 22px;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .sub-tab {
+      position: relative;
+      padding: 10px 0 8px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-3);
+      transition: color 0.14s ease;
+    }
+
+    .sub-tab:hover { color: var(--ink-2); }
+    .sub-tab.active { color: var(--ink-1); }
+
+    .sub-tab.active::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 1.5px;
+      background: var(--ink-1);
+    }
+
+    .tab-pane { padding-top: 10px; }
+    .tab-pane.hidden { display: none; }
+
+    /* Balance tabular puro (sin barras arbitrarias) */
+    .bal-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .bal-table tr {
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .bal-table tr:last-child { border-bottom: none; }
+
+    .bal-table td {
+      padding: 7px 0;
+      font-size: 12px;
+    }
+
+    .bal-table td:first-child { color: var(--ink-2); }
+
+    .bal-table td:last-child {
+      text-align: right;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      color: var(--ink-1);
+    }
+
+    .bal-table td.is-copper { color: var(--copper); }
+
+    .kirchhoff-eq {
+      margin-top: 12px;
+      padding: 10px 0 2px;
+      border-top: 1px solid var(--hairline);
+      text-align: center;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 12px;
+      color: var(--ink-1);
+    }
+
+    /* Gráficas vectoriales planas */
+    .chart-block {
+      padding: 4px 0 14px;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .chart-block:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .chart-title {
+      font-size: 11px;
+      color: var(--ink-2);
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+
+    .chart-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    /* Apuntes de Física */
+    .note-block {
+      padding: 8px 0 12px;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .note-block:last-child { border-bottom: none; }
+
+    .note-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-1);
+      margin-bottom: 4px;
+    }
+
+    .note-body {
+      font-size: 12px;
+      line-height: 1.55;
+      color: var(--ink-2);
+    }
+
+    .note-eq {
+      display: inline-block;
+      margin-top: 4px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--ink-1);
+    }
+
+    /* ==========================================================================
+       4. ESCRITORIO (>= 900px): 1120px MAX, 62% IZQUIERDA / 38% DERECHA
+       ========================================================================== */
+    @media (min-width: 900px) {
+      .app {
+        max-width: 1120px;
+        border-left: 1px solid var(--hairline);
+        border-right: 1px solid var(--hairline);
+        min-height: 100vh;
+      }
+
+      .topbar, .mode-bar { padding: 0 20px; }
+
+      .workspace {
+        display: grid;
+        grid-template-columns: 62% 38%;
+        align-items: start;
+      }
+
+      .left-col {
+        border-right: 1px solid var(--hairline);
+      }
+
+      .stage-wrap {
+        padding: 10px 20px 6px;
+      }
+
+      .sliders-grid {
+        border-bottom: none;
+      }
+
+      .inspector {
+        padding: 0 20px 32px;
+      }
+    }
+  </style>
+</head>
+<body data-theme="copper">
+  <div class="app">
+    <!-- 1) Barra superior compacta (40px) -->
+    <header class="topbar">
+      <div class="brand">Física S16<span class="brand-sub"> · Fuente real (ε, r)</span></div>
+      <div class="top-actions">
+        <button id="btn-slow" class="top-btn" type="button" aria-pressed="false">Lento</button>
+        <button id="btn-mono" class="top-btn" type="button" aria-pressed="false">Mono</button>
+        <button id="btn-reset" class="top-btn" type="button">Reiniciar</button>
+      </div>
+    </header>
+
+    <!-- 2) Pestañas de régimen -->
+    <nav class="mode-bar" role="tablist" aria-label="Régimen del circuito">
+      <button class="mode-tab active" data-mode="closed" role="tab" aria-selected="true" type="button">Cerrado</button>
+      <button class="mode-tab" data-mode="open" role="tab" aria-selected="false" type="button">Abierto</button>
+      <button class="mode-tab" data-mode="short" role="tab" aria-selected="false" type="button">Cortocircuito</button>
+    </nav>
+
+    <!-- 3) Tira de 3 métricas iguales -->
+    <section class="metrics-strip" aria-label="Magnitudes principales">
+      <div class="metric-cell">
+        <span class="metric-lbl">Bornes V<sub>AB</sub></span>
+        <span id="m-vab" class="metric-val">10,50 V</span>
+      </div>
+      <div class="metric-cell">
+        <span class="metric-lbl">Corriente I</span>
+        <span id="m-curr" class="metric-val">1,50 A</span>
+      </div>
+      <div class="metric-cell">
+        <span class="metric-lbl">Eficiencia η</span>
+        <span id="m-eff" class="metric-val">87,5 %</span>
+      </div>
+    </section>
+
+    <!-- Cuerpo responsive: 62% izquierda (SVG + Sliders) / 38% derecha (Inspector) -->
+    <div class="workspace">
+      <div class="left-col">
+        <!-- 4) Escenario SVG principal (viewBox="0 0 360 336") -->
+        <section class="stage-wrap" aria-label="Diagrama interactivo del circuito">
+          <svg id="circuit-svg" class="circuit-svg" viewBox="0 0 360 336" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagrama técnico de fuente real, interruptor S y resistores R1 y R2">
+
+            <!-- ==================== CAPA INFERIOR: CABLES Y CAJA FUENTE ==================== -->
+            <g id="layer-wires" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <!-- Caja punteada de Fuente real (ε, r): x=66..234, y=236..304 -->
+              <rect x="66" y="236" width="168" height="68" fill="none" stroke="var(--dashed)" stroke-width="1" stroke-dasharray="4 3" />
+
+              <!-- Rama inferior (siempre activa; cables cortados en extremos de r y ε) -->
+              <path id="wire-a-low" d="M 84 266 L 34 266 L 34 162" stroke="var(--wire-hi)" />
+              <line id="wire-r-emf" x1="144" y1="266" x2="188" y2="266" stroke="var(--wire-hi)" />
+              <line id="wire-emf-b" x1="200" y1="266" x2="268" y2="266" stroke="var(--wire-lo)" />
+              <line id="wire-b-low" x1="268" y1="266" x2="268" y2="196" stroke="var(--wire-lo)" />
+
+              <!-- Rama exterior (superior y derecha; se atenúa en Cortocircuito) -->
+              <g id="outer-wires">
+                <path id="wire-left-up" d="M 34 162 L 34 58 L 64 58" stroke="var(--wire-hi)" />
+                <line id="wire-s-r1" x1="98" y1="58" x2="134" y2="58" stroke="var(--wire-hi)" />
+                <path id="wire-mid" d="M 216 58 L 268 58 L 268 114" stroke="#9898a0" />
+              </g>
+            </g>
+
+            <!-- Puente horizontal de Cortocircuito entre (34, 162) y (268, 162) -->
+            <g id="short-bridge" opacity="0">
+              <line x1="34" y1="162" x2="268" y2="162" stroke="var(--ink-2)" stroke-width="1.8" stroke-dasharray="5 4" />
+            </g>
+
+            <!-- ==================== CAPA MEDIA: 18 ELECTRONES Y ANILLOS U_e ==================== -->
+            <g id="electrons-layer"></g>
+
+            <!-- ==================== CAPA SUPERIOR: ZIGZAGS, PLACAS, NODOS Y TEXTOS ==================== -->
+            <g id="layer-top">
+              <!-- Interruptor mecánico S (x=64..98, pivote en 64,58) -->
+              <line id="sw-blade" x1="64" y1="58" x2="98" y2="58" stroke="var(--wire-hi)" stroke-width="1.8" stroke-linecap="round" />
+
+              <!-- Resistor externo R1: zigzag horizontal (x=134..216, centro 175, stroke-width fijo 1.8) -->
+              <polyline id="zig-r1"
+                points="134,58 140.8,49 154.5,67 168.2,49 181.8,67 195.5,49 209.2,67 216,58"
+                fill="none" stroke="var(--res-on)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" />
+
+              <!-- Resistor externo R2: zigzag vertical (x=268, y=114..196, centro 155, stroke-width fijo 1.8) -->
+              <polyline id="zig-r2"
+                points="268,114 277,120.8 259,134.5 277,148.2 259,161.8 277,175.5 259,189.2 268,196"
+                fill="none" stroke="var(--res-on)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" />
+
+              <!-- Resistor interno r: zigzag horizontal (x=84..144, centro 114, stroke-width fijo 1.8) -->
+              <polyline id="zig-ri"
+                points="84,266 90,258 102,274 114,258 126,274 138,258 144,266"
+                fill="none" stroke="var(--res-on)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" />
+
+              <!-- Batería / FEM ε: máscara negra + placa larga (+) en x=188 y corta gruesa (−) en x=200 -->
+              <rect x="188" y="248" width="12" height="36" fill="#000000" />
+              <line x1="188" y1="250" x2="188" y2="282" stroke="var(--ink-1)" stroke-width="1.8" stroke-linecap="round" />
+              <line x1="200" y1="258" x2="200" y2="274" stroke="var(--ink-1)" stroke-width="3.4" stroke-linecap="round" />
+
+              <!-- Contactos del interruptor S -->
+              <circle cx="64" cy="58" r="2.6" fill="#000000" stroke="var(--wire-hi)" stroke-width="1.5" />
+              <circle cx="98" cy="58" r="2.6" fill="#000000" stroke="var(--wire-hi)" stroke-width="1.5" />
+
+              <!-- Nodo V_A en (34, 114) -->
+              <circle id="node-va" cx="34" cy="114" r="3.6" fill="#000000" stroke="var(--ink-1)" stroke-width="1.6" />
+
+              <!-- Nodo C en (268, 58) -->
+              <circle id="node-c" cx="268" cy="58" r="3.8" fill="#000000" stroke="var(--ink-1)" stroke-width="1.6" />
+
+              <!-- Terminales del puente de Cortocircuito -->
+              <g id="short-nodes" opacity="0">
+                <circle cx="34" cy="162" r="3.2" fill="#000000" stroke="var(--ink-2)" stroke-width="1.5" />
+                <circle cx="268" cy="162" r="3.2" fill="#000000" stroke="var(--ink-2)" stroke-width="1.5" />
+              </g>
+
+              <!-- Bornes A (+) y B (−) -->
+              <circle cx="34" cy="266" r="4.2" fill="#000000" stroke="var(--ink-1)" stroke-width="1.8" />
+              <circle cx="268" cy="266" r="4.2" fill="#000000" stroke="var(--ink-2)" stroke-width="1.8" />
+
+              <!-- ==================== ETIQUETAS GARANTIZADAS SIN COLISIÓN ==================== -->
+              <!-- Interruptor S -->
+              <text id="lbl-sw" x="81" y="42" text-anchor="middle" fill="var(--ink-2)" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">S</text>
+
+              <!-- R1 -->
+              <g id="txt-r1">
+                <text id="lbl-r1-val" x="175" y="36" text-anchor="middle" fill="var(--ink-1)" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="500">R<tspan baseline-shift="sub" font-size="0.72em">1</tspan> = 4,0 Ω</text>
+                <text x="175" y="84" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">
+                  <tspan id="lbl-r1-drop" fill="var(--copper)">−6,00 V</tspan>
+                  <tspan fill="var(--ink-3)"> · </tspan>
+                  <tspan id="lbl-r1-pow" fill="#71717a">9,0 W</tspan>
+                </text>
+              </g>
+
+              <!-- Nodo C -->
+              <text id="lbl-c" x="278" y="52" text-anchor="start" fill="var(--ink-2)" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">C: 4,50 V</text>
+
+              <!-- R2 -->
+              <g id="txt-r2">
+                <text id="lbl-r2-val" x="282" y="140" text-anchor="start" fill="var(--ink-1)" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="500">R<tspan baseline-shift="sub" font-size="0.72em">2</tspan> = 3,0 Ω</text>
+                <text id="lbl-r2-drop" x="282" y="158" text-anchor="start" fill="var(--copper)" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">−4,50 V</text>
+                <text id="lbl-r2-pow" x="282" y="176" text-anchor="start" fill="#71717a" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">6,8 W</text>
+              </g>
+
+              <!-- Potencial V_A -->
+              <text id="lbl-va" x="44" y="118" text-anchor="start" fill="var(--ink-1)" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">V<tspan baseline-shift="sub" font-size="0.72em">A</tspan> = 10,50 V</text>
+
+              <!-- Leyenda central (visible en Cerrado y Abierto; oculta en Cortocircuito) -->
+              <g id="center-legend">
+                <line x1="94" y1="154" x2="118" y2="154" stroke="var(--ink-2)" stroke-width="1.3" />
+                <polyline points="113.5,151 118.5,154 113.5,157" fill="none" stroke="var(--ink-2)" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+                <text id="leg-i" x="125" y="158" fill="var(--ink-2)" font-family="system-ui, -apple-system, sans-serif" font-size="11">I (+ → −)</text>
+
+                <line x1="118" y1="173" x2="94" y2="173" stroke="var(--elec)" stroke-width="1.3" />
+                <polyline points="98.5,170 93.5,173 98.5,176" fill="none" stroke="var(--elec)" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+                <text id="leg-e" x="125" y="177" fill="var(--elec)" font-family="system-ui, -apple-system, sans-serif" font-size="11">e⁻ (− → +)</text>
+
+                <circle cx="106" cy="192" r="4.2" fill="none" stroke="var(--elec)" stroke-width="1.1" />
+                <circle cx="106" cy="192" r="1.8" fill="var(--elec)" />
+                <text x="125" y="196" fill="var(--ink-2)" font-family="system-ui, -apple-system, sans-serif" font-size="11">anillo = energía U<tspan baseline-shift="sub" font-size="0.72em">e</tspan></text>
+              </g>
+
+              <!-- Etiqueta de Cortocircuito centrada arriba del puente -->
+              <text id="short-label" x="151" y="152" text-anchor="middle" fill="var(--copper)" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" opacity="0">Cortocircuito · toda ε cae en r</text>
+
+              <!-- Cabecera de Fuente real -->
+              <text x="150" y="228" text-anchor="middle" fill="var(--ink-2)" font-family="system-ui, -apple-system, sans-serif" font-size="10.5">Fuente real (ε, r)</text>
+
+              <!-- Signos + y − discretos de ε -->
+              <text x="179" y="254" text-anchor="end" fill="var(--ink-2)" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5">+</text>
+              <text x="209" y="254" text-anchor="start" fill="var(--ink-2)" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5">−</text>
+
+              <!-- Etiquetas internas r (x=114) y ε (x=194) -->
+              <text id="lbl-ri-drop" x="114" y="284" text-anchor="middle" fill="var(--copper)" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5">r: −1,50 V</text>
+              <text id="lbl-ri-pow" x="114" y="297" text-anchor="middle" fill="#71717a" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">2,3 W</text>
+              <text id="lbl-emf" x="194" y="284" text-anchor="middle" fill="var(--ink-1)" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5">ε = 12,0 V</text>
+
+              <!-- Referencia derecha V_B = 0 V y bornes inferiores -->
+              <text x="278" y="270" text-anchor="start" fill="var(--ink-2)" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">V<tspan baseline-shift="sub" font-size="0.72em">B</tspan> = 0 V</text>
+              <text x="34" y="324" text-anchor="middle" fill="var(--ink-1)" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="500">A (+)</text>
+              <text x="268" y="324" text-anchor="middle" fill="var(--ink-1)" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="500">B (−)</text>
+            </g>
+          </svg>
+        </section>
+
+        <!-- 5) Matriz 2x2 compacta de 4 sliders -->
+        <section class="sliders-grid" aria-label="Parámetros del circuito">
+          <div class="slider-cell">
+            <div class="slider-head">
+              <label class="slider-label" for="sl-fem">FEM ε</label>
+              <span id="out-fem" class="slider-val">12,0 V</span>
+            </div>
+            <div class="slider-touch">
+              <input id="sl-fem" class="clean-range" type="range" min="3" max="24" step="0.5" value="12" />
+            </div>
+          </div>
+
+          <div class="slider-cell">
+            <div class="slider-head">
+              <label class="slider-label" for="sl-ri">Interna r</label>
+              <span id="out-ri" class="slider-val">1,00 Ω</span>
+            </div>
+            <div class="slider-touch">
+              <input id="sl-ri" class="clean-range" type="range" min="0.5" max="5" step="0.25" value="1" />
+            </div>
+          </div>
+
+          <div id="cell-r1" class="slider-cell">
+            <div class="slider-head">
+              <label class="slider-label" for="sl-r1">Resistor R<sub>1</sub></label>
+              <span id="out-r1" class="slider-val">4,0 Ω</span>
+            </div>
+            <div class="slider-touch">
+              <input id="sl-r1" class="clean-range" type="range" min="1" max="12" step="0.5" value="4" />
+            </div>
+          </div>
+
+          <div id="cell-r2" class="slider-cell">
+            <div class="slider-head">
+              <label class="slider-label" for="sl-r2">Resistor R<sub>2</sub></label>
+              <span id="out-r2" class="slider-val">3,0 Ω</span>
+            </div>
+            <div class="slider-touch">
+              <input id="sl-r2" class="clean-range" type="range" min="1" max="12" step="0.5" value="3" />
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- 6) Inspector inferior / lateral derecho -->
+      <aside class="inspector" aria-label="Análisis del laboratorio">
+        <div class="sub-tabs" role="tablist" aria-label="Secciones de análisis">
+          <button class="sub-tab active" data-sub="balance" role="tab" aria-selected="true" type="button">Balance</button>
+          <button class="sub-tab" data-sub="charts" role="tab" aria-selected="false" type="button">Gráficas</button>
+          <button class="sub-tab" data-sub="physics" role="tab" aria-selected="false" type="button">Física</button>
+        </div>
+
+        <!-- Pestaña Balance (lista tabular limpia, sin barras arbitrarias) -->
+        <div id="pane-balance" class="tab-pane">
+          <table class="bal-table">
+            <tbody>
+              <tr><td>Elevación FEM (+ε)</td><td id="bal-fem">+12,00 V</td></tr>
+              <tr><td>Caída interna (−Ir)</td><td id="bal-ri" class="is-copper">−1,50 V</td></tr>
+              <tr><td>Caída en R<sub>1</sub> (−IR<sub>1</sub>)</td><td id="bal-r1" class="is-copper">−6,00 V</td></tr>
+              <tr><td>Caída en R<sub>2</sub> (−IR<sub>2</sub>)</td><td id="bal-r2" class="is-copper">−4,50 V</td></tr>
+              <tr><td>Potencial en A (V<sub>A</sub>)</td><td id="bal-va">10,50 V</td></tr>
+              <tr><td>Potencial en C (V<sub>C</sub>)</td><td id="bal-vc">4,50 V</td></tr>
+              <tr><td>Resistencia total (R<sub>tot</sub>)</td><td id="bal-rtot">8,00 Ω</td></tr>
+              <tr><td>Potencia útil externa (P<sub>ext</sub>)</td><td id="bal-pext">15,75 W</td></tr>
+              <tr><td>Potencia disipada interna (P<sub>r</sub>)</td><td id="bal-pr" class="is-copper">2,25 W</td></tr>
+            </tbody>
+          </table>
+          <div id="kirchhoff-eq" class="kirchhoff-eq">12,0 V = 1,50 + 6,00 + 4,50 V</div>
+        </div>
+
+        <!-- Pestaña Gráficas (dos SVG planos sin degradados ni brillos) -->
+        <div id="pane-charts" class="tab-pane hidden">
+          <div class="chart-block">
+            <div class="chart-title">
+              <span>Escalera de potencial V(s)</span>
+              <span id="stair-max" class="mono">0 — 12,0 V</span>
+            </div>
+            <svg class="chart-svg" viewBox="0 0 340 128" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Escalera de potencial en la malla">
+              <line x1="34" y1="14" x2="34" y2="104" stroke="#2c2c32" stroke-width="1" />
+              <line x1="34" y1="104" x2="326" y2="104" stroke="#2c2c32" stroke-width="1" />
+              <line x1="34" y1="24" x2="326" y2="24" stroke="#27272a" stroke-width="1" stroke-dasharray="3 3" />
+              <text id="stair-ymax" x="28" y="28" text-anchor="end" fill="var(--ink-2)" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5">12</text>
+              <text x="28" y="107" text-anchor="end" fill="var(--ink-3)" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5">0</text>
+
+              <polyline id="stair-line" points="" fill="none" stroke="var(--ink-1)" stroke-width="1.8" stroke-linejoin="round" />
+
+              <circle id="st-pt-a" cx="146" cy="36" r="2.8" fill="#000000" stroke="var(--ink-1)" stroke-width="1.5" />
+              <circle id="st-pt-c" cx="232" cy="74" r="2.8" fill="#000000" stroke="var(--ink-2)" stroke-width="1.5" />
+
+              <text id="st-lbl-a" x="146" y="26" text-anchor="middle" fill="var(--ink-1)" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5">10,5 V</text>
+              <text id="st-lbl-c" x="232" y="64" text-anchor="middle" fill="var(--ink-2)" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5">4,5 V</text>
+
+              <g fill="var(--ink-3)" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9" text-anchor="middle">
+                <text x="48" y="120">B</text>
+                <text x="90" y="120">+ε</text>
+                <text x="146" y="120">A</text>
+                <text x="232" y="120">C</text>
+                <text x="314" y="120">B</text>
+              </g>
+            </svg>
+          </div>
+
+          <div class="chart-block">
+            <div class="chart-title">
+              <span>Curva V<sub>AB</sub> vs. corriente I</span>
+              <span id="vi-icc" class="mono">I<sub>cc</sub> = 12,0 A</span>
+            </div>
+            <svg class="chart-svg" viewBox="0 0 340 124" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Recta característica voltaje en bornes versus corriente">
+              <line x1="34" y1="14" x2="34" y2="98" stroke="#2c2c32" stroke-width="1" />
+              <line x1="34" y1="98" x2="326" y2="98" stroke="#2c2c32" stroke-width="1" />
+              <text id="vi-ymax" x="28" y="26" text-anchor="end" fill="var(--ink-2)" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5">12</text>
+              <text x="28" y="101" text-anchor="end" fill="var(--ink-3)" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5">0</text>
+              <text x="8" y="20" text-anchor="start" fill="var(--ink-3)" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.5">V<tspan baseline-shift="sub" font-size="0.72em">AB</tspan></text>
+              <text x="326" y="114" text-anchor="end" fill="var(--ink-3)" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9">I (A)</text>
+
+              <line x1="34" y1="22" x2="310" y2="98" stroke="var(--ink-2)" stroke-width="1.6" />
+              <line id="vi-px" x1="68" y1="32" x2="68" y2="98" stroke="#44444c" stroke-width="1" stroke-dasharray="3 3" />
+              <line id="vi-py" x1="34" y1="32" x2="68" y2="32" stroke="#44444c" stroke-width="1" stroke-dasharray="3 3" />
+
+              <circle id="vi-dot" cx="68" cy="32" r="3.4" fill="#000000" stroke="var(--ink-1)" stroke-width="1.8" />
+              <text id="vi-dot-lbl" x="78" y="29" text-anchor="start" fill="var(--ink-1)" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5">1,5 A · 10,5 V</text>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Pestaña Física -->
+        <div id="pane-physics" class="tab-pane hidden">
+          <div class="note-block">
+            <div class="note-title">1. Voltaje en bornes</div>
+            <p class="note-body">
+              Una fuente real posee resistencia interna r. Al circular corriente I, parte de la fuerza electromotriz ε cae en su interior y reduce el voltaje disponible entre A y B:
+              <br /><span class="note-eq">V<sub>AB</sub> = ε − I·r</span>
+            </p>
+          </div>
+          <div class="note-block">
+            <div class="note-title">2. Balance de malla (Kirchhoff)</div>
+            <p class="note-body">
+              La suma de las caídas de potencial en todos los resistores de la malla cerrada iguala exactamente la elevación de la FEM:
+              <br /><span class="note-eq">ε = I·r + I·R<sub>1</sub> + I·R<sub>2</sub></span>
+            </p>
+          </div>
+          <div class="note-block">
+            <div class="note-title">3. Conservación de corriente vs. energía U<sub>e</sub></div>
+            <p class="note-body">
+              En serie la corriente I es idéntica en toda la malla (el núcleo de los electrones nunca se atenúa). Lo que decrece al atravesar R<sub>2</sub>, R<sub>1</sub> y r es su energía potencial eléctrica U<sub>e</sub> (anillo concéntrico), cedida como calor Joule P = I²R y restituida en ε.
+            </p>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ======================================================================
+         ESTADO Y UTILIDADES
+         ====================================================================== */
+      const DEFAULTS = {
+        mode: "closed",
+        fem: 12.0,
+        ri: 1.0,
+        r1: 4.0,
+        r2: 3.0,
+        slow: false,
+        mono: false
+      };
+
+      const state = { ...DEFAULTS };
+
+      function fmt(val, dec) {
+        return val.toFixed(dec).replace(".", ",");
+      }
+
+      function clamp(v, lo, hi) {
+        return Math.max(lo, Math.min(hi, v));
+      }
+
+      function lerpHex(hexA, hexB, t) {
+        const a = parseInt(hexA.slice(1), 16);
+        const b = parseInt(hexB.slice(1), 16);
+        const r = Math.round(((a >> 16) & 255) + (((b >> 16) & 255) - ((a >> 16) & 255)) * t);
+        const g = Math.round(((a >> 8) & 255) + (((b >> 8) & 255) - ((a >> 8) & 255)) * t);
+        const bl = Math.round((a & 255) + ((b & 255) - (a & 255)) * t);
+        return `rgb(${r},${g},${bl})`;
+      }
+
+      // Acento tipográfico EXCLUSIVO para los vatios (W): gris #71717a -> cobre #c88352 (o #fafafa en Mono)
+      function powerTextColor(watts, isMono) {
+        const t = clamp(Math.pow(watts / 24, 0.7), 0, 1);
+        return lerpHex("#71717a", isMono ? "#fafafa" : "#c88352", t);
+      }
+
+      // Luminancia del cable según potencial V (alto #eaeaea -> bajo #52525b)
+      function wireGray(frac) {
+        const v = Math.round(82 + clamp(frac, 0, 1) * 152);
+        return `rgb(${v},${v},${Math.min(240, v + 2)})`;
+      }
+
+      function setSubText(node, pre, sub, post) {
+        node.innerHTML = `${pre}<tspan baseline-shift="sub" font-size="0.72em">${sub}</tspan>${post}`;
+      }
+
+      /* ======================================================================
+         REFERENCIAS DOM
+         ====================================================================== */
+      const el = {
+        btnSlow: document.getElementById("btn-slow"),
+        btnMono: document.getElementById("btn-mono"),
+        btnReset: document.getElementById("btn-reset"),
+        modeTabs: document.querySelectorAll(".mode-tab"),
+        subTabs: document.querySelectorAll(".sub-tab"),
+
+        mVab: document.getElementById("m-vab"),
+        mCurr: document.getElementById("m-curr"),
+        mEff: document.getElementById("m-eff"),
+
+        slFem: document.getElementById("sl-fem"),
+        slRi: document.getElementById("sl-ri"),
+        slR1: document.getElementById("sl-r1"),
+        slR2: document.getElementById("sl-r2"),
+        outFem: document.getElementById("out-fem"),
+        outRi: document.getElementById("out-ri"),
+        outR1: document.getElementById("out-r1"),
+        outR2: document.getElementById("out-r2"),
+        cellR1: document.getElementById("cell-r1"),
+        cellR2: document.getElementById("cell-r2"),
+
+        // SVG
+        outerWires: document.getElementById("outer-wires"),
+        wireALow: document.getElementById("wire-a-low"),
+        wireREmf: document.getElementById("wire-r-emf"),
+        wireLeftUp: document.getElementById("wire-left-up"),
+        wireSR1: document.getElementById("wire-s-r1"),
+        wireMid: document.getElementById("wire-mid"),
+        swBlade: document.getElementById("sw-blade"),
+        lblSw: document.getElementById("lbl-sw"),
+
+        zigR1: document.getElementById("zig-r1"),
+        zigR2: document.getElementById("zig-r2"),
+        zigRi: document.getElementById("zig-ri"),
+
+        txtR1: document.getElementById("txt-r1"),
+        txtR2: document.getElementById("txt-r2"),
+        lblR1Val: document.getElementById("lbl-r1-val"),
+        lblR1Drop: document.getElementById("lbl-r1-drop"),
+        lblR1Pow: document.getElementById("lbl-r1-pow"),
+        lblR2Val: document.getElementById("lbl-r2-val"),
+        lblR2Drop: document.getElementById("lbl-r2-drop"),
+        lblR2Pow: document.getElementById("lbl-r2-pow"),
+        lblRiDrop: document.getElementById("lbl-ri-drop"),
+        lblRiPow: document.getElementById("lbl-ri-pow"),
+        lblEmf: document.getElementById("lbl-emf"),
+        lblC: document.getElementById("lbl-c"),
+        lblVa: document.getElementById("lbl-va"),
+        nodeC: document.getElementById("node-c"),
+
+        shortBridge: document.getElementById("short-bridge"),
+        shortNodes: document.getElementById("short-nodes"),
+        shortLabel: document.getElementById("short-label"),
+        centerLegend: document.getElementById("center-legend"),
+        legI: document.getElementById("leg-i"),
+        legE: document.getElementById("leg-e"),
+        electronsLayer: document.getElementById("electrons-layer"),
+
+        // Inspector
+        paneBalance: document.getElementById("pane-balance"),
+        paneCharts: document.getElementById("pane-charts"),
+        panePhysics: document.getElementById("pane-physics"),
+        balFem: document.getElementById("bal-fem"),
+        balRi: document.getElementById("bal-ri"),
+        balR1: document.getElementById("bal-r1"),
+        balR2: document.getElementById("bal-r2"),
+        balVa: document.getElementById("bal-va"),
+        balVc: document.getElementById("bal-vc"),
+        balRtot: document.getElementById("bal-rtot"),
+        balPext: document.getElementById("bal-pext"),
+        balPr: document.getElementById("bal-pr"),
+        kirchhoffEq: document.getElementById("kirchhoff-eq"),
+
+        stairMax: document.getElementById("stair-max"),
+        stairYmax: document.getElementById("stair-ymax"),
+        stairLine: document.getElementById("stair-line"),
+        stPtA: document.getElementById("st-pt-a"),
+        stPtC: document.getElementById("st-pt-c"),
+        stLblA: document.getElementById("st-lbl-a"),
+        stLblC: document.getElementById("st-lbl-c"),
+
+        viIcc: document.getElementById("vi-icc"),
+        viYmax: document.getElementById("vi-ymax"),
+        viPx: document.getElementById("vi-px"),
+        viPy: document.getElementById("vi-py"),
+        viDot: document.getElementById("vi-dot"),
+        viDotLbl: document.getElementById("vi-dot-lbl")
+      };
+
+      function syncSliderTrack(input) {
+        const min = parseFloat(input.min);
+        const max = parseFloat(input.max);
+        const val = parseFloat(input.value);
+        const pct = ((val - min) / (max - min)) * 100;
+        const fill = state.mono ? "#ffffff" : "#d4d4d8";
+        input.style.background = `linear-gradient(to right, ${fill} 0%, ${fill} ${pct}%, #27272a ${pct}%, #27272a 100%)`;
+      }
+
+      /* ======================================================================
+         CÁLCULO FÍSICO
+         ====================================================================== */
+      function computePhysics() {
+        const { mode, fem, ri, r1, r2 } = state;
+        const Icc = fem / ri;
+        let I = 0, dRi = 0, dR1 = 0, dR2 = 0, vA = fem, vC = 0;
+        let pRi = 0, pR1 = 0, pR2 = 0, pExt = 0, rTot = Infinity, eff = null;
+
+        if (mode === "closed") {
+          rTot = ri + r1 + r2;
+          I = fem / rTot;
+          dRi = I * ri;
+          dR1 = I * r1;
+          dR2 = I * r2;
+          vA = fem - dRi;
+          vC = dR2;
+          pRi = I * I * ri;
+          pR1 = I * I * r1;
+          pR2 = I * I * r2;
+          pExt = pR1 + pR2;
+          eff = (vA / fem) * 100;
+        } else if (mode === "open") {
+          I = 0;
+          vA = fem;
+          vC = 0;
+          rTot = Infinity;
+          eff = null;
+        } else {
+          rTot = ri;
+          I = Icc;
+          dRi = fem;
+          vA = 0;
+          vC = 0;
+          pRi = I * I * ri;
+          pExt = 0;
+          eff = 0;
+        }
+
+        return { fem, ri, r1, r2, Icc, I, dRi, dR1, dR2, vA, vC, pRi, pR1, pR2, pExt, rTot, eff };
+      }
+
+      let phys = computePhysics();
+
+      /* ======================================================================
+         ACTUALIZACIÓN DE UI, CIRCUITO Y GRÁFICAS
+         ====================================================================== */
+      function updateAll() {
+        phys = computePhysics();
+        const { mode, fem, ri, r1, r2, mono } = state;
+        const isClosed = mode === "closed";
+        const isOpen = mode === "open";
+        const isShort = mode === "short";
+
+        // 1. Métricas
+        el.mVab.textContent = `${fmt(phys.vA, 2)} V`;
+        el.mCurr.textContent = `${fmt(phys.I, 2)} A`;
+        el.mCurr.classList.toggle("is-accent", isShort);
+        el.mEff.textContent = isOpen ? "—" : `${fmt(phys.eff, 1)} %`;
+
+        // 2. Sliders
+        el.outFem.textContent = `${fmt(fem, 1)} V`;
+        el.outRi.textContent = `${fmt(ri, 2)} Ω`;
+        el.outR1.textContent = `${fmt(r1, 1)} Ω`;
+        el.outR2.textContent = `${fmt(r2, 1)} Ω`;
+        syncSliderTrack(el.slFem);
+        syncSliderTrack(el.slRi);
+        syncSliderTrack(el.slR1);
+        syncSliderTrack(el.slR2);
+        el.cellR1.classList.toggle("dimmed", !isClosed);
+        el.cellR2.classList.toggle("dimmed", !isClosed);
+
+        // 3. Interruptor S (-18° en Abierto: pivote 64,58, largo 34)
+        if (isOpen) {
+          el.swBlade.setAttribute("x2", "96.3");
+          el.swBlade.setAttribute("y2", "47.5");
+        } else {
+          el.swBlade.setAttribute("x2", "98");
+          el.swBlade.setAttribute("y2", "58");
+        }
+
+        // 4. Símbolos zigzag: SIEMPRE stroke-width="1.8" y color neutro limpio (#d4d4d8 / #3f3f46)
+        const resOn = mono ? "#e4e4e7" : "#d4d4d8";
+        const resOff = "#3f3f46";
+        el.zigR1.setAttribute("stroke", isClosed ? resOn : resOff);
+        el.zigR2.setAttribute("stroke", isClosed ? resOn : resOff);
+        el.zigRi.setAttribute("stroke", isOpen ? resOff : resOn);
+
+        // Visibilidad rama exterior y cortocircuito
+        const outerOp = isShort ? "0.24" : "1";
+        el.outerWires.setAttribute("opacity", outerOp);
+        el.txtR1.setAttribute("opacity", outerOp);
+        el.txtR2.setAttribute("opacity", outerOp);
+        el.nodeC.setAttribute("opacity", outerOp);
+        el.lblC.setAttribute("opacity", outerOp);
+
+        el.shortBridge.setAttribute("opacity", isShort ? "1" : "0");
+        el.shortNodes.setAttribute("opacity", isShort ? "1" : "0");
+        el.shortLabel.setAttribute("opacity", isShort ? "1" : "0");
+        el.centerLegend.setAttribute("opacity", isShort ? "0" : (isOpen ? "0.45" : "1"));
+
+        // 5. Luminancia de cables según potencial V
+        const colA = isShort ? "#52525b" : wireGray(phys.vA / fem);
+        const colC = isClosed ? wireGray(phys.vC / fem) : "#52525b";
+        const colAfterS = isOpen ? "#52525b" : colA;
+
+        el.wireALow.setAttribute("stroke", colA);
+        el.wireREmf.setAttribute("stroke", mono ? "#ffffff" : "#eaeaea");
+        el.wireLeftUp.setAttribute("stroke", colA);
+        el.wireSR1.setAttribute("stroke", colAfterS);
+        el.wireMid.setAttribute("stroke", colC);
+
+        // 6. Etiquetas con subíndices tipográficos reales y acento solo en W / caídas activas
+        setSubText(el.lblR1Val, "R", "1", ` = ${fmt(r1, 1)} Ω`);
+        el.lblR1Drop.textContent = isClosed ? `−${fmt(phys.dR1, 2)} V` : "0,00 V";
+        el.lblR1Drop.setAttribute("fill", isClosed ? "var(--copper)" : "var(--ink-3)");
+        el.lblR1Pow.textContent = `${fmt(phys.pR1, 1)} W`;
+        el.lblR1Pow.setAttribute("fill", powerTextColor(phys.pR1, mono));
+
+        setSubText(el.lblR2Val, "R", "2", ` = ${fmt(r2, 1)} Ω`);
+        el.lblR2Drop.textContent = isClosed ? `−${fmt(phys.dR2, 2)} V` : "0,00 V";
+        el.lblR2Drop.setAttribute("fill", isClosed ? "var(--copper)" : "var(--ink-3)");
+        el.lblR2Pow.textContent = `${fmt(phys.pR2, 1)} W`;
+        el.lblR2Pow.setAttribute("fill", powerTextColor(phys.pR2, mono));
+
+        el.lblRiDrop.textContent = isOpen ? "r: 0,00 V" : `r: −${fmt(phys.dRi, 2)} V`;
+        el.lblRiDrop.setAttribute("fill", isOpen ? "var(--ink-3)" : "var(--copper)");
+        el.lblRiPow.textContent = `${fmt(phys.pRi, 1)} W`;
+        el.lblRiPow.setAttribute("fill", powerTextColor(phys.pRi, mono));
+
+        el.lblEmf.textContent = `ε = ${fmt(fem, 1)} V`;
+        el.lblC.textContent = `C: ${fmt(phys.vC, 2)} V`;
+        setSubText(el.lblVa, "V", "A", ` = ${fmt(phys.vA, 2)} V`);
+
+        // 7. Inspector: Balance tabular puro
+        el.balFem.textContent = `+${fmt(fem, 2)} V`;
+        el.balRi.textContent = isOpen ? "0,00 V" : `−${fmt(phys.dRi, 2)} V`;
+        el.balR1.textContent = isClosed ? `−${fmt(phys.dR1, 2)} V` : "0,00 V";
+        el.balR2.textContent = isClosed ? `−${fmt(phys.dR2, 2)} V` : "0,00 V";
+        el.balVa.textContent = `${fmt(phys.vA, 2)} V`;
+        el.balVc.textContent = `${fmt(phys.vC, 2)} V`;
+        el.balRtot.textContent = isOpen ? "∞" : `${fmt(phys.rTot, 2)} Ω`;
+        el.balPext.textContent = `${fmt(phys.pExt, 2)} W`;
+        el.balPr.textContent = `${fmt(phys.pRi, 2)} W`;
+
+        if (isOpen) {
+          el.kirchhoffEq.innerHTML = `V<sub>AB</sub> = ε = ${fmt(fem, 1)} V &nbsp; (I = 0,00 A)`;
+        } else if (isShort) {
+          el.kirchhoffEq.textContent = `${fmt(fem, 1)} V = ${fmt(phys.dRi, 2)} V   (caída íntegra en r)`;
+        } else {
+          el.kirchhoffEq.textContent = `${fmt(fem, 1)} V = ${fmt(phys.dRi, 2)} + ${fmt(phys.dR1, 2)} + ${fmt(phys.dR2, 2)} V`;
+        }
+
+        // 8. Gráficas
+        updateCharts();
+      }
+
+      function updateCharts() {
+        const { mode, fem } = state;
+        const y0 = 104;
+        const yTop = 24;
+        const mapY = (v) => y0 - clamp(v / fem, 0, 1) * (y0 - yTop);
+
+        el.stairMax.textContent = `0 — ${fmt(fem, 1)} V`;
+        el.stairYmax.textContent = fmt(fem, 0);
+
+        const yFem = mapY(fem);
+        const yA = mapY(phys.vA);
+        const yC = mapY(phys.vC);
+
+        let pts;
+        if (mode === "open") {
+          pts = [[48, y0], [80, y0], [92, yFem], [146, yFem], [186, yFem], [198, y0], [314, y0]];
+        } else if (mode === "short") {
+          pts = [[48, y0], [80, y0], [92, yFem], [118, yFem], [146, y0], [314, y0]];
+        } else {
+          pts = [
+            [48, y0], [80, y0], [92, yFem], [118, yFem],
+            [146, yA], [202, yA], [232, yC], [286, yC],
+            [314, y0]
+          ];
+        }
+        el.stairLine.setAttribute("points", pts.map((p) => `${p[0]},${p[1].toFixed(1)}`).join(" "));
+        el.stPtA.setAttribute("cy", yA.toFixed(1));
+        el.stPtC.setAttribute("cy", yC.toFixed(1));
+        el.stLblA.textContent = `${fmt(phys.vA, 1)} V`;
+        el.stLblA.setAttribute("y", clamp(yA - 8, 16, 96).toFixed(1));
+        el.stLblC.textContent = `${fmt(phys.vC, 1)} V`;
+        el.stLblC.setAttribute("y", clamp(yC - 8, 16, 96).toFixed(1));
+
+        // Curva V_AB vs I
+        el.viIcc.innerHTML = `I<sub>cc</sub> = ${fmt(phys.Icc, 1)} A`;
+        el.viYmax.textContent = fmt(fem, 0);
+
+        const px = 34 + clamp(phys.I / Math.max(0.01, phys.Icc), 0, 1) * 276;
+        const py = 98 - clamp(phys.vA / fem, 0, 1) * 76;
+
+        el.viPx.setAttribute("x1", px.toFixed(1));
+        el.viPx.setAttribute("y1", py.toFixed(1));
+        el.viPx.setAttribute("x2", px.toFixed(1));
+        el.viPy.setAttribute("y1", py.toFixed(1));
+        el.viPy.setAttribute("x2", px.toFixed(1));
+        el.viPy.setAttribute("y2", py.toFixed(1));
+        el.viDot.setAttribute("cx", px.toFixed(1));
+        el.viDot.setAttribute("cy", py.toFixed(1));
+
+        const flip = px > 220;
+        el.viDotLbl.setAttribute("x", (flip ? px - 9 : px + 9).toFixed(1));
+        el.viDotLbl.setAttribute("y", (py < 28 ? py + 14 : py - 7).toFixed(1));
+        el.viDotLbl.setAttribute("text-anchor", flip ? "end" : "start");
+        el.viDotLbl.textContent = `${fmt(phys.I, 1)} A · ${fmt(phys.vA, 1)} V`;
+      }
+
+      /* ======================================================================
+         18 ELECTRONES: NÚCLEO FIJO AL 100 % + ANILLO CONCÉNTRICO U_e
+         Malla exacta: x=34..268, y=58..266 (sentido antihorario desde B(-))
+         ====================================================================== */
+      const PATH_CLOSED = [
+        [268, 266], [268, 58], [34, 58], [34, 266], [268, 266]
+      ];
+      const PATH_SHORT = [
+        [268, 266], [268, 162], [34, 162], [34, 266], [268, 266]
+      ];
+
+      function buildMetrics(pts) {
+        const segs = [];
+        let total = 0;
+        for (let i = 0; i < pts.length - 1; i++) {
+          const dx = pts[i + 1][0] - pts[i][0];
+          const dy = pts[i + 1][1] - pts[i][1];
+          const len = Math.hypot(dx, dy);
+          segs.push({ x1: pts[i][0], y1: pts[i][1], dx, dy, len, start: total });
+          total += len;
+        }
+        return { segs, total };
+      }
+
+      const mClosed = buildMetrics(PATH_CLOSED);
+      const mShort = buildMetrics(PATH_SHORT);
+
+      function samplePath(m, u) {
+        const d = (((u % 1) + 1) % 1) * m.total;
+        for (const s of m.segs) {
+          if (d <= s.start + s.len) {
+            const t = (d - s.start) / s.len;
+            return { x: s.x1 + s.dx * t, y: s.y1 + s.dy * t };
+          }
+        }
+        const last = m.segs[m.segs.length - 1];
+        return { x: last.x1 + last.dx, y: last.y1 + last.dy };
+      }
+
+      // Energía potencial eléctrica normalizada U_e ∈ [0..1]
+      function electronEnergy(x, y) {
+        const fem = state.fem;
+        if (state.mode === "open") return 0.35;
+
+        if (state.mode === "short") {
+          if (y < 262 || x < 84) return 1.0;
+          if (x <= 144) return 1.0 - (x - 84) / 60;
+          if (x < 188) return 0.0;
+          if (x <= 200) return (x - 188) / 12;
+          return 1.0;
+        }
+
+        const uC = (phys.dR1 + phys.dRi) / fem;
+        const uA = phys.dRi / fem;
+
+        // Rama derecha (x=268): sube de B(-) hacia R2 (y=196..114)
+        if (x > 264 && y >= 196) return 1.0;
+        if (x > 264 && y > 114 && y < 196) return 1.0 - ((196 - y) / 82) * (1.0 - uC);
+        if (x > 264 && y <= 114) return uC;
+
+        // Rama superior (y=58): de C hacia R1 (x=216..134)
+        if (y < 62 && x >= 216) return uC;
+        if (y < 62 && x > 134 && x < 216) return uC - ((216 - x) / 82) * (uC - uA);
+        if (y < 62 && x <= 134) return uA;
+
+        // Rama izquierda (x=34): baja hacia A(+)
+        if (x < 38) return uA;
+
+        // Rama inferior (y=266): A(+) -> r (84..144) -> ε (188..200) -> B(-)
+        if (x < 84) return uA;
+        if (x <= 144) return uA * (1.0 - (x - 84) / 60);
+        if (x < 188) return 0.0;
+        if (x <= 200) return (x - 188) / 12;
+        return 1.0;
+      }
+
+      const SVG_NS = "http://www.w3.org/2000/svg";
+      const electrons = [];
+      const COUNT = 18;
+
+      for (let i = 0; i < COUNT; i++) {
+        const g = document.createElementNS(SVG_NS, "g");
+        const ring = document.createElementNS(SVG_NS, "circle");
+        ring.setAttribute("fill", "none");
+        ring.setAttribute("stroke", "var(--elec)");
+        ring.setAttribute("stroke-width", "1");
+
+        const core = document.createElementNS(SVG_NS, "circle");
+        core.setAttribute("r", "3.0");
+        core.setAttribute("fill", "var(--elec)");
+        core.setAttribute("opacity", "1");
+
+        g.appendChild(ring);
+        g.appendChild(core);
+        el.electronsLayer.appendChild(g);
+        electrons.push({ u: i / COUNT, phase: i * 1.93, ring, core });
+      }
+
+      let prevTs = 0;
+      function tick(ts) {
+        if (!prevTs) prevTs = ts;
+        const dt = Math.min(0.05, (ts - prevTs) / 1000);
+        prevTs = ts;
+
+        const isOpen = state.mode === "open";
+        const isShort = state.mode === "short";
+        const metrics = isShort ? mShort : mClosed;
+
+        const baseSpeed = isOpen ? 0 : Math.min(0.28, 0.032 * Math.pow(phys.I, 0.72));
+        const speed = state.slow ? baseSpeed * 0.34 : baseSpeed;
+
+        for (const e of electrons) {
+          e.u = (e.u + speed * dt) % 1;
+          const pos = samplePath(metrics, e.u);
+          let x = pos.x;
+          let y = pos.y;
+
+          // Micro-oscilación transversal sutil (±1.5px) estrictamente en R2, R1 y r cuando I > 0
+          if (!isOpen && phys.I > 0.01) {
+            const inR2 = state.mode === "closed" && x > 264 && y > 114 && y < 196;
+            const inR1 = state.mode === "closed" && y < 62 && x > 134 && x < 216;
+            const inRi = y > 262 && x > 84 && x < 144;
+
+            if (inR2) {
+              x += Math.sin(ts * 0.04 + e.phase * 3.5) * 1.5;
+            } else if (inR1 || inRi) {
+              y += Math.sin(ts * 0.04 + e.phase * 3.5) * 1.5;
+            }
+          }
+
+          const en = clamp(electronEnergy(pos.x, pos.y), 0, 1);
+
+          // Núcleo siempre al 100 % de visibilidad y r = 3.0
+          e.core.setAttribute("cx", x.toFixed(1));
+          e.core.setAttribute("cy", y.toFixed(1));
+
+          // Anillo concéntrico fino (r: 3.2..8.6, opacidad: 0.12..0.85)
+          if (isOpen || en < 0.04) {
+            e.ring.setAttribute("opacity", "0");
+          } else {
+            const ringR = 3.2 + en * 5.4;
+            const ringOp = 0.12 + en * 0.73;
+            e.ring.setAttribute("cx", x.toFixed(1));
+            e.ring.setAttribute("cy", y.toFixed(1));
+            e.ring.setAttribute("r", ringR.toFixed(2));
+            e.ring.setAttribute("opacity", ringOp.toFixed(2));
+          }
+        }
+
+        requestAnimationFrame(tick);
+      }
+
+      /* ======================================================================
+         EVENTOS
+         ====================================================================== */
+      el.modeTabs.forEach((tab) => {
+        tab.addEventListener("click", () => {
+          state.mode = tab.dataset.mode;
+          el.modeTabs.forEach((t) => {
+            const act = t === tab;
+            t.classList.toggle("active", act);
+            t.setAttribute("aria-selected", String(act));
+          });
+          updateAll();
+        });
+      });
+
+      el.subTabs.forEach((tab) => {
+        tab.addEventListener("click", () => {
+          const target = tab.dataset.sub;
+          el.subTabs.forEach((t) => {
+            const act = t === tab;
+            t.classList.toggle("active", act);
+            t.setAttribute("aria-selected", String(act));
+          });
+          el.paneBalance.classList.toggle("hidden", target !== "balance");
+          el.paneCharts.classList.toggle("hidden", target !== "charts");
+          el.panePhysics.classList.toggle("hidden", target !== "physics");
+        });
+      });
+
+      el.btnSlow.addEventListener("click", () => {
+        state.slow = !state.slow;
+        el.btnSlow.classList.toggle("active", state.slow);
+        el.btnSlow.setAttribute("aria-pressed", String(state.slow));
+      });
+
+      el.btnMono.addEventListener("click", () => {
+        state.mono = !state.mono;
+        document.body.setAttribute("data-theme", state.mono ? "mono" : "copper");
+        el.btnMono.classList.toggle("active", state.mono);
+        el.btnMono.setAttribute("aria-pressed", String(state.mono));
+        updateAll();
+      });
+
+      el.btnReset.addEventListener("click", () => {
+        const keepMono = state.mono;
+        Object.assign(state, DEFAULTS, { mono: keepMono });
+        el.slFem.value = String(state.fem);
+        el.slRi.value = String(state.ri);
+        el.slR1.value = String(state.r1);
+        el.slR2.value = String(state.r2);
+        el.btnSlow.classList.remove("active");
+        el.btnSlow.setAttribute("aria-pressed", "false");
+        el.modeTabs.forEach((t) => {
+          const act = t.dataset.mode === state.mode;
+          t.classList.toggle("active", act);
+          t.setAttribute("aria-selected", String(act));
+        });
+        updateAll();
+      });
+
+      el.slFem.addEventListener("input", () => { state.fem = parseFloat(el.slFem.value); updateAll(); });
+      el.slRi.addEventListener("input", () => { state.ri = parseFloat(el.slRi.value); updateAll(); });
+      el.slR1.addEventListener("input", () => { state.r1 = parseFloat(el.slR1.value); updateAll(); });
+      el.slR2.addEventListener("input", () => { state.r2 = parseFloat(el.slR2.value); updateAll(); });
+
+      window.onload = function () {
+        updateAll();
+        requestAnimationFrame(tick);
+      };
+    })();
+  </script>
+</body>
+</html>

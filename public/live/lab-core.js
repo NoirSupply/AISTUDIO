@@ -73,6 +73,17 @@
       keywords: "electrolisis faraday anodo catodo cuba serie masa equivalente carga coulombs"
     },
     {
+      file: "quimica_s16_celdas_galvanicas_lab.html",
+      short: "Química S16",
+      course: "Química",
+      week: "S16",
+      title: "Celdas Galvánicas, Pilas Voltaicas y Nernst",
+      group: "Animados",
+      accent: "#d9915d",
+      summary: "Pila Daniell, pares Zn–Ag/Cu–Ag/Mg–Cu, puente salino KNO₃, ecuación de Nernst y escala de potenciales E°.",
+      keywords: "galvanica voltaica pila daniell nernst potencial reduccion puente salino anodo catodo gibbs fem"
+    },
+    {
       file: "quimica_s14_equilibrio_le_chatelier_lab.html",
       short: "Química S14",
       course: "Química",
@@ -1162,10 +1173,253 @@
     boot();
   }
 
+  // 6. Primitivos SVG planos unificados (ESTÁNDAR LIBRO AMOLED v31)
+  const PALETTE = {
+    canvas: "var(--bg, #000000)",
+    rule: "var(--line, #1a1a1a)",
+    ink: "var(--ink, #ededed)",
+    sub: "var(--ink-2, #8e8e93)",
+    muted: "var(--ink-3, #525257)",
+    steel: "var(--accent-e, #7fa8c9)",
+    copper: "var(--accent-cu, #c88352)",
+    // Alias compatibles con primitivos existentes (respetan data-theme="mono")
+    amber: "var(--accent-cu, #c88352)",
+    cyan: "var(--accent-e, #7fa8c9)",
+    green: "var(--ink, #ededed)"
+  };
+
+  function drawBattery(parent, opts = {}) {
+    // Orientación horizontal estándar: borne + a la izquierda (x - w/2), − a la derecha (x + w/2)
+    const cx = opts.cx ?? 0;
+    const cy = opts.cy ?? 0;
+    const gap = opts.gap ?? 14;
+    const longH = opts.longH ?? 34;
+    const shortH = opts.shortH ?? 16;
+    const posCol = opts.posColor || PALETTE.amber;
+    const negCol = opts.negColor || PALETTE.cyan;
+    const g = svgEl("g", { class: "prim-battery" }, parent);
+    const xPos = cx - gap / 2;
+    const xNeg = cx + gap / 2;
+    const platePos = svgEl("line", {
+      x1: xPos, y1: cy - longH / 2, x2: xPos, y2: cy + longH / 2,
+      stroke: posCol, "stroke-width": 2.2, "stroke-linecap": "round"
+    }, g);
+    const plateNeg = svgEl("line", {
+      x1: xNeg, y1: cy - shortH / 2, x2: xNeg, y2: cy + shortH / 2,
+      stroke: negCol, "stroke-width": 3.4, "stroke-linecap": "round"
+    }, g);
+    if (opts.signs !== false) {
+      svgEl("text", {
+        x: xPos - 10, y: cy - longH / 2 + 8, "text-anchor": "end",
+        "font-size": 12, "font-family": "var(--lab-mono)", "font-weight": 600, fill: posCol
+      }, g).textContent = "+";
+      svgEl("text", {
+        x: xNeg + 10, y: cy - longH / 2 + 8, "text-anchor": "start",
+        "font-size": 12, "font-family": "var(--lab-mono)", "font-weight": 600, fill: negCol
+      }, g).textContent = "−";
+    }
+    return { g, platePos, plateNeg, xPos, xNeg };
+  }
+
+  function drawResistor(parent, opts = {}) {
+    // Símbolo IEC plano (rectángulo limpio 2px, sin degradados 3D ni tapas metálicas)
+    const x = opts.x ?? 0;
+    const y = opts.y ?? 0;
+    const w = opts.w ?? 64;
+    const h = opts.h ?? 22;
+    const stroke = opts.stroke || PALETTE.ink;
+    const g = svgEl("g", { class: "prim-resistor" }, parent);
+    const body = svgEl("rect", {
+      x: x - w / 2, y: y - h / 2, width: w, height: h, rx: 1.5,
+      fill: PALETTE.canvas, stroke, "stroke-width": 2
+    }, g);
+    // Indicador plano opcional de disipación Joule (barra inferior de 2px)
+    const heatBar = svgEl("line", {
+      x1: x - w / 2 + 4, y1: y + h / 2 + 5, x2: x + w / 2 - 4, y2: y + h / 2 + 5,
+      stroke: PALETTE.amber, "stroke-width": 2, "stroke-linecap": "round", opacity: 0
+    }, g);
+    return { g, body, heatBar };
+  }
+
+  function drawCapacitorPlates(parent, opts = {}) {
+    const cx = opts.cx ?? 0;
+    const cy = opts.cy ?? 0;
+    const len = opts.len ?? 44;
+    const gap = opts.gap ?? 14;
+    const stroke = opts.stroke || PALETTE.ink;
+    const g = svgEl("g", { class: "prim-capacitor" }, parent);
+    const p1 = svgEl("line", {
+      x1: cx - gap / 2, y1: cy - len / 2, x2: cx - gap / 2, y2: cy + len / 2,
+      stroke, "stroke-width": 2.2, "stroke-linecap": "round"
+    }, g);
+    const p2 = svgEl("line", {
+      x1: cx + gap / 2, y1: cy - len / 2, x2: cx + gap / 2, y2: cy + len / 2,
+      stroke, "stroke-width": 2.2, "stroke-linecap": "round"
+    }, g);
+    return { g, p1, p2 };
+  }
+
+  function drawSwitch(parent, opts = {}) {
+    const x1 = opts.x ?? 0;
+    const y1 = opts.y ?? 0;
+    const span = opts.span ?? 40;
+    const stroke = opts.stroke || PALETTE.ink;
+    const g = svgEl("g", { class: "prim-switch", transform: `translate(${x1}, ${y1})` }, parent);
+    const leftDot = svgEl("circle", { cx: 0, cy: 0, r: 3.5, fill: PALETTE.canvas, stroke, "stroke-width": 1.8 }, g);
+    const rightDot = svgEl("circle", { cx: span, cy: 0, r: 3.5, fill: PALETTE.canvas, stroke, "stroke-width": 1.8 }, g);
+    const arm = svgEl("line", {
+      x1: 3.5, y1: 0, x2: span - 3.5, y2: 0,
+      stroke, "stroke-width": 2, "stroke-linecap": "round"
+    }, g);
+    return { g, leftDot, rightDot, arm, span };
+  }
+
+  function drawVectorArrow(parent, opts = {}) {
+    const x1 = opts.x1 ?? 0;
+    const y1 = opts.y1 ?? 0;
+    const x2 = opts.x2 ?? 40;
+    const y2 = opts.y2 ?? 0;
+    const color = opts.color || PALETTE.ink;
+    const width = opts.width ?? 1.8;
+    const headLen = opts.headLen ?? 7;
+    const headHalf = opts.headHalf ?? 3.6;
+    const g = svgEl("g", { class: "prim-vector" }, parent);
+    const line = svgEl("line", {
+      x1, y1, x2, y2, stroke: color, "stroke-width": width, "stroke-linecap": "round"
+    }, g);
+    const head = svgEl("polygon", { fill: color }, g);
+    function update(ax1, ay1, ax2, ay2) {
+      const dx = ax2 - ax1;
+      const dy = ay2 - ay1;
+      const len = Math.hypot(dx, dy) || 1;
+      const ux = dx / len;
+      const uy = dy / len;
+      const bx = ax2 - ux * headLen;
+      const by = ay2 - uy * headLen;
+      setAttrs(line, { x1: ax1.toFixed(1), y1: ay1.toFixed(1), x2: bx.toFixed(1), y2: by.toFixed(1) });
+      const px = -uy * headHalf;
+      const py = ux * headHalf;
+      head.setAttribute("points", `${ax2.toFixed(1)},${ay2.toFixed(1)} ${(bx + px).toFixed(1)},${(by + py).toFixed(1)} ${(bx - px).toFixed(1)},${(by - py).toFixed(1)}`);
+    }
+    update(x1, y1, x2, y2);
+    return { g, line, head, update };
+  }
+
+  function drawDimensionLine(parent, opts = {}) {
+    const x1 = opts.x1 ?? 0;
+    const y1 = opts.y1 ?? 0;
+    const x2 = opts.x2 ?? 0;
+    const y2 = opts.y2 ?? 40;
+    const color = opts.color || PALETTE.muted;
+    const tick = opts.tick ?? 5;
+    const g = svgEl("g", { class: "prim-dimension" }, parent);
+    const main = svgEl("line", { x1, y1, x2, y2, stroke: color, "stroke-width": 1.25 }, g);
+    const t1 = svgEl("line", { stroke: color, "stroke-width": 1.25 }, g);
+    const t2 = svgEl("line", { stroke: color, "stroke-width": 1.25 }, g);
+    function update(ax1, ay1, ax2, ay2) {
+      const dx = ax2 - ax1;
+      const dy = ay2 - ay1;
+      const len = Math.hypot(dx, dy) || 1;
+      const px = (-dy / len) * tick;
+      const py = (dx / len) * tick;
+      setAttrs(main, { x1: ax1.toFixed(1), y1: ay1.toFixed(1), x2: ax2.toFixed(1), y2: ay2.toFixed(1) });
+      setAttrs(t1, { x1: (ax1 - px).toFixed(1), y1: (ay1 - py).toFixed(1), x2: (ax1 + px).toFixed(1), y2: (ay1 + py).toFixed(1) });
+      setAttrs(t2, { x1: (ax2 - px).toFixed(1), y1: (ay2 - py).toFixed(1), x2: (ax2 + px).toFixed(1), y2: (ay2 + py).toFixed(1) });
+    }
+    update(x1, y1, x2, y2);
+    return { g, main, t1, t2, update };
+  }
+
+  function drawChargeDot(parent, opts = {}) {
+    const r = opts.r ?? 3.5;
+    const fill = opts.fill || PALETTE.cyan;
+    return svgEl("circle", {
+      cx: opts.cx ?? 0,
+      cy: opts.cy ?? 0,
+      r,
+      fill,
+      stroke: opts.stroke || PALETTE.canvas,
+      "stroke-width": opts.strokeWidth ?? 1
+    }, parent);
+  }
+
+  function drawNodeDot(parent, opts = {}) {
+    return svgEl("circle", {
+      cx: opts.cx ?? 0,
+      cy: opts.cy ?? 0,
+      r: opts.r ?? 3.8,
+      fill: PALETTE.canvas,
+      stroke: opts.stroke || PALETTE.ink,
+      "stroke-width": 1.8
+    }, parent);
+  }
+
+  // Validador automático de colisiones, bordes (< 8px) y guiones bajos literales usando getBBox()
+  function qaCheckBounds(svg, pad = 8) {
+    if (!svg || typeof svg.getBBox !== "function") return { ok: true, issues: [] };
+    const vb = getSvgViewBoxSize(svg);
+    const vbRaw = (svg.getAttribute("viewBox") || "").trim().split(/[\s,]+/).map(Number);
+    const vx0 = vbRaw.length === 4 ? vbRaw[0] : 0;
+    const vy0 = vbRaw.length === 4 ? vbRaw[1] : 0;
+    const vw = vb ? vb[0] : 600;
+    const vh = vb ? vb[1] : 320;
+    const issues = [];
+    const boxes = [];
+
+    svg.querySelectorAll("text").forEach((el) => {
+      const style = getComputedStyle(el);
+      if (style.display === "none" || style.visibility === "hidden" || parseFloat(style.opacity || "1") <= 0.05) return;
+      const txt = (el.textContent || "").trim();
+      if (!txt) return;
+      let bb;
+      try { bb = el.getBBox(); } catch { return; }
+      if (!bb || (bb.width === 0 && bb.height === 0)) return;
+      // Ignorar nodos dentro de grupos ocultos
+      let p = el.parentElement;
+      while (p && p !== svg) {
+        const ps = getComputedStyle(p);
+        if (ps.display === "none" || ps.visibility === "hidden" || parseFloat(ps.opacity || "1") <= 0.05) return;
+        p = p.parentElement;
+      }
+      if (bb.x < vx0 + pad || bb.y < vy0 + pad || bb.x + bb.width > vx0 + vw - pad || bb.y + bb.height > vy0 + vh - pad) {
+        issues.push({ type: "out-of-bounds", text: txt, box: bb, safe: { x: vx0 + pad, y: vy0 + pad, w: vw - pad * 2, h: vh - pad * 2 } });
+      }
+      if (/[A-Za-z0-9]_[A-Za-z0-9]/.test(txt)) {
+        issues.push({ type: "literal-underscore", text: txt });
+      }
+      boxes.push({ text: txt, bb });
+    });
+
+    for (let i = 0; i < boxes.length; i++) {
+      for (let j = i + 1; j < boxes.length; j++) {
+        const a = boxes[i].bb;
+        const b = boxes[j].bb;
+        const overlapX = Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x);
+        const overlapY = Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y);
+        if (overlapX > 1 && overlapY > 1) {
+          issues.push({ type: "overlap", a: boxes[i].text, b: boxes[j].text, overlapX, overlapY });
+        }
+      }
+    }
+    return { ok: issues.length === 0, issues };
+  }
+
   window.LabKit = {
     CATALOG: LAB_CATALOG,
     LAB_CATALOG,
     RECENT_KEY,
+    COLORS: PALETTE,
+    draw: {
+      battery: drawBattery,
+      resistor: drawResistor,
+      capacitorPlates: drawCapacitorPlates,
+      switchSymbol: drawSwitch,
+      vectorArrow: drawVectorArrow,
+      dimensionLine: drawDimensionLine,
+      chargeDot: drawChargeDot,
+      nodeDot: drawNodeDot
+    },
+    qaCheckBounds,
     clamp,
     lerp,
     fmt,
@@ -1192,6 +1446,7 @@
   window.__LAB_CORE__ = {
     syncRangeFill,
     compensateSvgText,
+    qaCheckBounds,
     LAB_CATALOG,
     catalog: LAB_CATALOG
   };

@@ -144,6 +144,16 @@ export const LAB_CATALOG: readonly LabItem[] = [
     keywords: ['electrolisis', 'faraday', 'anodo', 'catodo', 'cuba', 'serie', 'masa equivalente', 'carga', 'coulombs'],
   },
   {
+    file: 'quimica_s16_celdas_galvanicas_lab.html',
+    short: 'Química S16',
+    course: 'Química',
+    week: 'S16',
+    group: 'Animados',
+    title: 'Celdas Galvánicas, Pilas Voltaicas y Nernst',
+    summary: 'Pila Daniell, pares Zn–Ag/Cu–Ag/Mg–Cu, puente salino KNO₃, ecuación de Nernst y escala de potenciales E°.',
+    keywords: ['galvanica', 'voltaica', 'pila', 'daniell', 'nernst', 'potencial', 'reduccion', 'puente salino', 'anodo', 'catodo', 'gibbs'],
+  },
+  {
     file: 'quimica_s14_equilibrio_le_chatelier_lab.html',
     short: 'Química S14',
     course: 'Química',
